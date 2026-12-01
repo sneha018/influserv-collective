@@ -465,14 +465,14 @@ export default function FindInfluencersPage({
       />
 
     {/* ---------------------------------------------------------- Hero */}
-<section className="px-5 pb-16 pt-28 sm:px-12 sm:pb-24 sm:pt-36">
-  <div className="mx-auto grid max-w-[1400px] items-center gap-12 lg:grid-cols-[1.15fr_0.85fr] lg:gap-16">
-    <div>
-      <p className="fi-reveal text-[11px] font-bold uppercase tracking-[0.25em] text-[#EC4899] sm:text-xs">
+<section className="overflow-x-clip px-4 pb-14 pt-24 sm:px-12 sm:pb-24 sm:pt-36">
+  <div className="mx-auto grid max-w-[1400px] items-center gap-10 lg:grid-cols-[1.15fr_0.85fr] lg:gap-16">
+    <div className="min-w-0">
+      <p className="fi-reveal text-[11px] font-bold uppercase tracking-[0.22em] text-[#EC4899] sm:text-xs sm:tracking-[0.25em]">
         Find influencers
       </p>
 
-      <h1 className="fi-reveal font-display mt-3 text-5xl font-black leading-[0.94] tracking-[-0.04em] sm:text-7xl lg:text-8xl">
+      <h1 className="fi-reveal font-display mt-3 break-words text-4xl font-black leading-[0.96] tracking-[-0.03em] sm:text-6xl md:text-7xl lg:text-8xl lg:leading-[0.94] lg:tracking-[-0.04em]">
         {HERO_TITLE.map((line, lineIndex) => (
           <span key={line} className="block">
             {line.split(" ").map((word, index) => (
@@ -489,59 +489,64 @@ export default function FindInfluencersPage({
         ))}
       </h1>
 
-      <div className="fi-reveal mt-6 max-w-xl space-y-3 text-sm leading-7 text-white/65 sm:text-base">
+      <div className="fi-reveal mt-5 max-w-xl space-y-3 text-sm leading-6 text-white/65 sm:mt-6 sm:text-base sm:leading-7">
         {HERO_COPY.map((paragraph) => (
           <p key={paragraph}>{paragraph}</p>
         ))}
       </div>
 
-      <div className="fi-reveal mt-7 flex flex-wrap gap-3">
+      <div className="fi-reveal mt-6 flex flex-col gap-3 sm:mt-7 sm:flex-row sm:flex-wrap">
         <button
           type="button"
           onClick={() => onOpenInquiry?.("Talent Find")}
-          className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-[#EC4899] px-6 py-3.5 text-xs font-bold uppercase tracking-wider text-white transition hover:bg-white hover:text-[#120B1E] sm:text-sm"
+          className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[#EC4899] px-6 py-3.5 text-xs font-bold uppercase tracking-wider text-white transition hover:bg-white hover:text-[#120B1E] sm:w-auto sm:justify-start sm:text-sm"
         >
           Get started <ArrowUpRight size={15} />
         </button>
         <a
           href="#fi-top"
-          className="inline-flex items-center gap-2 rounded-full border border-white/25 px-6 py-3.5 text-xs font-bold uppercase tracking-wider transition hover:bg-white hover:text-[#120B1E] sm:text-sm"
+          className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-white/25 px-6 py-3.5 text-xs font-bold uppercase tracking-wider transition hover:bg-white hover:text-[#120B1E] sm:w-auto sm:justify-start sm:text-sm"
         >
           See top influencers
         </a>
       </div>
     </div>
 
-    {/* Floating photos */}
-    <div className="relative mx-auto hidden h-[460px] w-full max-w-md lg:block" aria-hidden="true">
-      {heroPhotos.map((person, index) => {
-        const positions = [
-          "left-0 top-6 w-48 rotate-[-6deg]",
-          "right-0 top-0 w-52 rotate-[5deg]",
-          "left-16 bottom-0 w-56 rotate-[-2deg]",
-        ];
-        return (
-          <div
-            key={person.name}
-            ref={(el) => (heroCardRefs.current[index] = el)}
-            className={`absolute ${positions[index]}`}
-          >
-            <div className="fi-float" style={{ animationDelay: `${index * -2}s` }}>
-              <div
-                className="rounded-[24px] p-2 shadow-[0_30px_60px_rgba(0,0,0,0.45)]"
-                style={{ backgroundColor: person.color }}
-              >
-                <img
-                  src={person.image}
-                  alt=""
-                  loading="lazy"
-                  className="aspect-[4/5] w-full rounded-[18px] object-cover"
-                />
+    {/* Floating photos: grid on mobile/tablet, layered floating stage on desktop */}
+    <div
+      className="relative mx-auto w-full max-w-md lg:h-[460px]"
+      aria-hidden="true"
+    >
+      <div className="grid grid-cols-3 gap-2.5 sm:gap-4 lg:block">
+        {heroPhotos.map((person, index) => {
+          const desktopPositions = [
+            "lg:absolute lg:left-0 lg:top-6 lg:w-48 lg:-rotate-6",
+            "lg:absolute lg:right-0 lg:top-0 lg:w-52 lg:rotate-[5deg]",
+            "lg:absolute lg:bottom-0 lg:left-16 lg:w-56 lg:-rotate-2",
+          ];
+          return (
+            <div
+              key={person.name}
+              ref={(el) => (heroCardRefs.current[index] = el)}
+              className={`min-w-0 ${desktopPositions[index] ?? ""}`}
+            >
+              <div className="fi-float" style={{ animationDelay: `${index * -2}s` }}>
+                <div
+                  className="rounded-[18px] p-1.5 shadow-[0_18px_36px_rgba(0,0,0,0.45)] sm:rounded-[24px] sm:p-2 lg:shadow-[0_30px_60px_rgba(0,0,0,0.45)]"
+                  style={{ backgroundColor: person.color }}
+                >
+                  <img
+                    src={person.image}
+                    alt=""
+                    loading="lazy"
+                    className="aspect-[4/5] w-full rounded-[14px] object-cover sm:rounded-[18px]"
+                  />
+                </div>
               </div>
             </div>
-          </div>
-        );
-      })}
+          );
+        })}
+      </div>
     </div>
   </div>
 </section>
