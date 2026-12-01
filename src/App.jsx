@@ -14,7 +14,10 @@ import ContactPage from "./pages/ContactPage";
 import CreatorsPage from "./pages/CreatorsPage";
 import FindInfluservPage from "./pages/FindInfluservPage";
 import TalentPage from "./pages/TalentPage";
+import TalentManagementPage from "./pages/TalentManagementPage";
+import ExperiencesPage from "./pages/ExperiencesPage";
 import AcademyPage from "./pages/AcademyPage";
+import SocialPage from "./pages/SocialPage";
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -110,6 +113,18 @@ export default function App() {
                   onSelectCreator={(creator) => setActiveCreator(creator)}
                 />
               }
+            />
+            <Route
+              path="/talent-management"
+              element={<TalentManagementPage onOpenInquiry={handleOpenInquiry} />}
+            />
+            <Route
+              path="/experiences"
+              element={<ExperiencesPage onOpenInquiry={handleOpenInquiry} />}
+            />
+            <Route
+              path="/social"
+              element={<SocialPage onOpenInquiry={handleOpenInquiry} />}
             />
           </Routes>
         </main>

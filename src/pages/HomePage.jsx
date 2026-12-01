@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
 import { ArrowUpRight, ArrowDown, Instagram, Plus, Minus } from "lucide-react";
 
 const SITE = "https://influservcollective.com";
@@ -23,6 +24,7 @@ const BRAND_LOGOS = [
 const services = [
   {
     title: "Talent Find",
+    to: "/talent-management",
     description:
       "We help brands discover the right talent for their campaigns, goals, and audience.",
     points: ["Talent discovery", "Audience and niche fit", "Brand matching"],
@@ -31,6 +33,7 @@ const services = [
   },
   {
     title: "Influencer Academy",
+    to: "/academy",
     description:
       "We help aspiring influencers build their skills, grow their presence, and create better content.",
     points: ["Content creation skills", "Personal branding", "Creator growth"],
@@ -39,11 +42,38 @@ const services = [
   },
   {
     title: "Creators",
+    to: "/creators",
     description:
       "We connect creators with brands and opportunities that fit their style, audience, and goals.",
     points: ["Creator community", "Brand collaborations", "Campaign opportunities"],
     image:
       "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=1000&q=85",
+  },
+  {
+    title: "Influserv Social",
+    to: "/social",
+    description:
+      "Digital content and news across Instagram, Facebook, and YouTube—covering breaking updates, culture, and completed brand campaigns.",
+    points: ["Digital content & reels", "News & culture", "Campaign showcase"],
+    image:
+"https://images.unsplash.com/photo-1516321497487-e288fb19713f?auto=format&fit=crop&w=1000&q=85",  },
+  {
+    title: "Influserv Talents",
+    to: "/talent",
+    description:
+      "Exclusive long-term talent representation, brand partnerships, commercial bookings, and career growth for selected artists.",
+    points: ["Exclusive representation", "Brand endorsements", "Shoot bookings"],
+    image:
+      "https://images.unsplash.com/photo-1542038784456-1ea8e935640e?auto=format&fit=crop&w=1000&q=80",
+  },
+  {
+    title: "Influserv Experiences",
+    to: "/experiences",
+    description:
+      "Brand solutions, creative concepts, and full project execution across fashion shows, corporate events, activations, ad films, and photoshoots.",
+    points: ["Fashion shows & events", "Ad films & photoshoots", "Creative direction"],
+    image:
+      "https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&w=1000&q=80",
   },
 ];
 
@@ -253,13 +283,14 @@ function CountUp({ value, active }) {
   return <>{shown}</>;
 }
 
-export default function HomePageTemplate({
+export default function HomePage({
   onOpenInquiry,
+  onSelectCreator,
   videoSrc = "/videos/INFLUERV%20LOW%20(2).mp4",
   routes = {
-    findInfluencers: "/find-influencers",
-    academy: "/influencer-academy",
-    talents: "/profile",
+    findInfluencers: "/find-influserv",
+    academy: "/academy",
+    talents: "/talent",
     creators: "/creators",
   },
 }) {
@@ -672,11 +703,11 @@ export default function HomePageTemplate({
       </div>
 
       {/* ----------------------------------------------- Services */}
-      <section
+ <section
         id="services"
-        className="rounded-t-[32px] bg-white px-4 py-16 text-[#120B1E] sm:rounded-t-[48px] sm:px-12 sm:py-24"
+        className="rounded-t-[32px] bg-white px-4 py-16 text-[#120B1E] sm:rounded-t-[48px] sm:px-10 sm:py-24"
       >
-        <div className="mx-auto max-w-[1350px]">
+        <div className="mx-auto max-w-[1400px]">
           <div
             data-scroll-item
             data-speed="0.03"
@@ -715,10 +746,10 @@ export default function HomePageTemplate({
                       if (event.pointerType === "mouse") setOpenService(index);
                     }}
                     onClick={() => handleRowClick(index)}
-                    className="group flex w-full items-center gap-3 py-5 text-left sm:gap-8 sm:py-7"
+                    className="group flex w-full cursor-pointer items-center gap-3 py-5 text-left sm:gap-8 sm:py-7"
                   >
                     <span className="w-6 shrink-0 text-xs font-bold tabular-nums text-[#120B1E]/45 sm:w-12 sm:text-sm">
-                      0{index + 1}
+                      {String(index + 1).padStart(2, "0")}
                     </span>
                     <span
                       className={`flex-1 text-xl font-black leading-tight tracking-tight transition-all duration-500 sm:text-4xl lg:text-5xl ${
@@ -773,13 +804,23 @@ export default function HomePageTemplate({
                               </span>
                             ))}
                           </div>
-                          <button
-                            type="button"
-                            onClick={() => onOpenInquiry?.(service.title)}
-                            className="mt-5 inline-flex w-fit items-center gap-2 rounded-full bg-[#120B1E] px-5 py-3 text-xs font-bold text-white transition hover:bg-[#EC4899] sm:mt-7 sm:px-6 sm:py-3.5 sm:text-sm"
-                          >
-                            Explore service <ArrowUpRight size={15} />
-                          </button>
+                          <div className="mt-5 flex flex-wrap items-center gap-3 sm:mt-7">
+                            {service.to && (
+                              <Link
+                                to={service.to}
+                                className="inline-flex w-fit items-center gap-2 rounded-full bg-[#120B1E] px-5 py-3 text-xs font-bold text-white transition hover:bg-[#EC4899] sm:px-6 sm:py-3.5 sm:text-sm"
+                              >
+                                Explore service <ArrowUpRight size={15} />
+                              </Link>
+                            )}
+                            <button
+                              type="button"
+                              onClick={() => onOpenInquiry?.(service.title)}
+                              className="inline-flex w-fit cursor-pointer items-center gap-2 rounded-full border border-[#120B1E]/25 px-5 py-3 text-xs font-bold text-[#120B1E] transition hover:border-[#EC4899] hover:text-[#EC4899] sm:px-6 sm:py-3.5 sm:text-sm"
+                            >
+                              Enquire now
+                            </button>
+                          </div>
                         </div>
                       </div>
                     </div>

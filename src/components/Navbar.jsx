@@ -11,10 +11,31 @@ const menuLinks = [
 ];
 
 const services = [
-  { name: "For Academy", to: "/academy", note: "Train the next wave of creators" },
-  { name: "Creator Campaigns", to: "/#services", note: "Brand and creator collaborations" },
-  { name: "Talent Management", to: "/talent", note: "Representation and growth" },
-  { name: "Find Influserv", to: "/find-influserv", note: "Discover who we work with" },
+  {
+    name: "Influserv Social",
+    to: "/social",
+    note: "Digital news, content & influencer activation showcase",
+  },
+  {
+    name: "Influserv Talents",
+    to: "/talent",
+    note: "Exclusive long-term talent representation & management",
+  },
+  {
+    name: "Influserv Talent Management",
+    to: "/talent-management",
+    note: "Open-market casting, talent sourcing & bookings",
+  },
+  {
+    name: "Influserv Talent Academy",
+    to: "/academy",
+    note: "Training, grooming & industry readiness",
+  },
+  {
+    name: "Influserv Experiences",
+    to: "/experiences",
+    note: "Fashion shows, events, shoots & brand experiences",
+  },
 ];
 
 const socials = [
@@ -310,20 +331,20 @@ export default function Navbar({ onOpenInquiry = () => {} }) {
                     <Link
                       to={s.to}
                       onClick={close}
-                      className="group flex items-center justify-between gap-6 py-6"
+                      className="group flex items-center justify-between gap-6 py-4"
                     >
                       <span>
                         <span
-                          className={`block text-2xl font-bold tracking-tight transition-colors ${
+                          className={`block text-xl font-bold tracking-tight transition-colors ${
                             active ? "text-[#EC4899]" : "text-white group-hover:text-[#EC4899]"
                           }`}
                         >
                           {s.name}
                         </span>
-                        <span className="mt-1 block text-sm text-white/50">{s.note}</span>
+                        <span className="mt-1 block text-xs text-white/50 sm:text-sm">{s.note}</span>
                       </span>
                       <ArrowUpRight
-                        size={22}
+                        size={20}
                         className="shrink-0 text-white/40 transition-all duration-300 group-hover:-translate-y-1 group-hover:translate-x-1 group-hover:text-[#EC4899]"
                       />
                     </Link>
