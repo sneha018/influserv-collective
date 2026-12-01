@@ -98,18 +98,18 @@ export default function LoaderLogo({ onDone = () => {}, minDuration = MIN_MS }) 
           }}
         >
           <div
-            className="lg-bounce grid h-16 w-16 place-items-center rounded-2xl bg-[#EC4899] shadow-lg shadow-pink-500/30 sm:h-20 sm:w-20"
+            className="lg-bounce grid h-16 w-16 place-items-center overflow-hidden rounded-2xl bg-[#EC4899] p-2 shadow-lg shadow-pink-500/30 sm:h-20 sm:w-20"
             style={{
               animation: growing ? "none" : "lg-bounce 1.1s cubic-bezier(.45,0,.55,1) infinite",
               transformOrigin: "50% 100%",
             }}
           >
-            <span
-              className="text-xl font-black text-white sm:text-2xl"
+            <img
+              src="/videos/logos/fav-icon.png"
+              alt="Influserv Collective"
+              className="h-full w-full object-contain"
               style={{ opacity: growing ? 0 : 1, transition: "opacity .2s ease" }}
-            >
-              IC
-            </span>
+            />
           </div>
         </div>
 

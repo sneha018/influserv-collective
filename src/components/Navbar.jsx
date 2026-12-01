@@ -61,6 +61,7 @@ function Socials({ tone = "light" }) {
 export default function Navbar({ onOpenInquiry = () => {} }) {
   const [open, setOpen] = useState(false);
   const [servicesOpen, setServicesOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const { pathname } = useLocation();
 
   const close = () => {
@@ -71,6 +72,13 @@ export default function Navbar({ onOpenInquiry = () => {} }) {
   useEffect(() => {
     close();
   }, [pathname]);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 20);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   useEffect(() => {
     if (!open) return;
@@ -94,7 +102,13 @@ export default function Navbar({ onOpenInquiry = () => {} }) {
   return (
     <>
       {/* ═════ TOP BAR: menu | logo | CTA ═════ */}
-      <header className="fixed inset-x-0 top-0 z-[70]">
+      <header
+        className={`fixed inset-x-0 top-0 z-[70] transition-all duration-300 ${
+          scrolled && !open
+            ? "border-b border-white/10 bg-black/60 backdrop-blur-md"
+            : "bg-transparent"
+        }`}
+      >
         <nav className="mx-auto grid max-w-[1600px] grid-cols-[1fr_auto_1fr] items-center px-3.5 py-3.5 sm:px-6 md:px-10 md:py-5">
           {/* Left: menu trigger */}
           <div className="flex">
@@ -131,18 +145,13 @@ export default function Navbar({ onOpenInquiry = () => {} }) {
             to="/"
             onClick={close}
             aria-label="Influserv Collective home"
-            className="flex flex-col items-center text-white"
+            className="flex items-center justify-center"
           >
-            <span className="font-display text-sm font-black tracking-wide sm:text-xl">
-              Influserv
-            </span>
-            <span
-              className={`-mt-0.5 text-[9px] font-semibold tracking-[0.28em] transition-colors sm:text-[10px] sm:tracking-[0.3em] ${
-                open ? "text-[#120B1E] lg:text-[#EC4899]" : "text-[#EC4899]"
-              }`}
-            >
-              collective
-            </span>
+            <img
+              src="/videos/logos/Untitled-3-01.png"
+              alt="Influserv Collective"
+              className="h-7 w-auto object-contain sm:h-9 md:h-10"
+            />
           </Link>
 
           {/* Right: CTA */}

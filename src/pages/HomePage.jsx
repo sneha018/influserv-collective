@@ -1174,12 +1174,13 @@ export default function HomePageTemplate({
       </section>
 
     {/* ------------------------------------------- Brands Work With Us */}
+{/* ------------------------------------------- Brands Work With Us */}
       <section className="overflow-hidden border-y border-white/10 bg-[#120B1E] px-5 py-14 text-white sm:px-10 sm:py-20">
         <style>{`
           .bw-logo-track {
             display: flex;
             width: max-content;
-            animation: bw-logo-scroll 26s linear infinite;
+            animation: bw-logo-scroll 42s linear infinite;
           }
           .bw-logo-track:hover {
             animation-play-state: paused;
@@ -1222,14 +1223,23 @@ export default function HomePageTemplate({
             <div className="bw-logo-track">
               {[0, 1].map((copy) => {
                 const items = [
-                  { name: "Aura Studio", logo: "/logos/aura-studio.png" },
-                  { name: "Kitchen & Roast", logo: "/logos/kitchen-roast.png" },
-                  { name: "Volt Labs", logo: "/logos/volt-labs.png" },
-                  { name: "Derma Pure", logo: "/logos/derma-pure.png" },
-                  { name: "Nomad Stay", logo: "/logos/nomad-stay.png" },
-                  { name: "Pulse Fit", logo: "/logos/pulse-fit.png" },
-                  { name: "Verve Home", logo: "/logos/verve-home.png" },
-                  { name: "Finedge", logo: "/logos/finedge.png" },
+                  { name: "Amukti", logo: "/videos/logos/828c35e3-7d5d-46f0-b81f-ca6e1a071600_AMUKTI.jpg" },
+                  { name: "Brio", logo: "/videos/logos/14012020053719409_brio.png" },
+                  { name: "Caprese", logo: "/videos/logos/Caprese-Logo-Horizontal_1509x.webp" },
+                  { name: "De Moza", logo: "/videos/logos/De-Moza-Logo.png" },
+                  { name: "DHM", logo: "/videos/logos/DHM_Composite_Color.png" },
+                  { name: "GICW", logo: "/videos/logos/GICW (1) (1).jpg" },
+                  { name: "HiLite Mall", logo: "/videos/logos/HiLiteMall-Calicut-Logo (1).jpg" },
+                  { name: "Joyalukkas", logo: "/videos/logos/JOY_ALUKKAS (1).png" },
+                  { name: "LuLu Celebrate", logo: "/videos/logos/Lulu-celebrate (1).jpg" },
+                  { name: "LuLu Fashion Week", logo: "/videos/logos/lulu-fashion-week (1) (1).png" },
+                  { name: "Malabar Gold", logo: "/videos/logos/malabarloogooo.jpg" },
+                  { name: "American Tourister", logo: "/videos/logos/New-AT-Logo-with-red-patch-scaled.jpg" },
+                  { name: "NSE", logo: "/videos/logos/NSE_EQ_INE611L01021.png" },
+                  { name: "Peter England", logo: "/videos/logos/peter-england-logo-png_seeklogo-...png" },
+                  { name: "Viviana Mall", logo: "/videos/logos/Ruff-Viviana-Mall-Thane-Mumbai.w...png" },
+                  { name: "Safari", logo: "/videos/logos/Safari-1920-x1080-px.jpg" },
+                  { name: "Times of India", logo: "/videos/logos/TIMES OF INDIA (1).png" },
                 ];
 
                 return (
@@ -1241,7 +1251,7 @@ export default function HomePageTemplate({
                     {items.map((brand) => (
                       <div
                         key={`${copy}-${brand.name}`}
-                        className="group flex h-20 w-40 shrink-0 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.03] px-5 transition duration-300 hover:border-[#EC4899]/60 hover:bg-white/[0.07] sm:h-24 sm:w-48"
+                        className="group flex h-20 w-40 shrink-0 items-center justify-center rounded-2xl border border-white/10 bg-white px-4 transition duration-300 hover:border-[#EC4899] hover:shadow-[0_0_24px_rgba(236,72,153,0.28)] sm:h-24 sm:w-48"
                       >
                         <img
                           src={brand.logo}
@@ -1252,9 +1262,9 @@ export default function HomePageTemplate({
                             const fallback = e.currentTarget.nextElementSibling;
                             if (fallback) fallback.style.display = "block";
                           }}
-                          className="max-h-9 w-auto max-w-full object-contain opacity-80 grayscale transition duration-300 group-hover:scale-105 group-hover:opacity-100 group-hover:grayscale-0 sm:max-h-11"
+                          className="max-h-11 w-auto max-w-full object-contain transition duration-300 group-hover:scale-105 sm:max-h-14"
                         />
-                        <span className="font-display hidden text-center text-xs font-bold uppercase tracking-wider text-white/75 group-hover:text-white sm:text-sm">
+                        <span className="font-display hidden text-center text-xs font-bold uppercase tracking-wider text-[#120B1E] sm:text-sm">
                           {brand.name}
                         </span>
                       </div>
@@ -1280,7 +1290,6 @@ export default function HomePageTemplate({
           </div>
         </div>
       </section>
-
 
       {/* -------------------------------------------------- Final CTA */}
       <section className="relative overflow-hidden bg-[#EC4899] px-5 py-16 text-white sm:px-10 sm:py-24">
