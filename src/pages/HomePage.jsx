@@ -1,1381 +1,553 @@
 import { useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
-import { ArrowUpRight, ArrowDown, Instagram, Plus, Minus } from "lucide-react";
 
-const SITE = "https://influservcollective.com";
+/* Influserv HOME PAGE content only. No header or footer (you have those separately).
+   Plain React, no extra libraries. Swap <a href> for <Link to> if you use react-router. */
+const U = (id, w = 900) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${w}&q=80`;
+const IM = { hero: "1524504388940-b1c1722653e1", a: "1522202176988-66273c2fd55f", b: "1534528741775-53994a69daeb", c: "1516321497487-e288fb19713f", d: "1542038784456-1ea8e935640e", e: "1540575467063-178a50c2df87", f: "1507003211169-0a1dd7228f2d", g: "1500648767791-00dcc994a43e", h: "1519085360753-af0119f7cbe7", i: "1517841905240-472988babdf9", j: "1506794778202-cad84cf45f1d", k: "1529626455594-4ff0802cfb7e" };
 
-const WORDMARK = "INFLUSERV".split("");
-const HEADLINE = ["Culture-first creators.", "Measurable brand impact."];
-const SUBTEXT =
-  "Influserv is a dynamic influencer marketing and talent collaboration platform that connects brands, creators, influencers, artists, and public personalities.";
-const SMALL_INTRO = "Influencer marketing & talent collaboration platform";
+const CSS = `
+@import url('https://fonts.googleapis.com/css2?family=Anton&family=Unbounded:wght@400;600;700&family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;700&display=swap');
+:root{--pk:#F2579A;--bl:#FFDCEA;--ub:'Unbounded',sans-serif;--sf:'Instrument Serif',serif}
+*{box-sizing:border-box;margin:0;padding:0}html{scroll-behavior:smooth}
+body{background:#050505;color:#fff;font-family:'Plus Jakarta Sans',sans-serif;line-height:1.65;overflow-x:hidden}
+a{color:inherit;text-decoration:none}img{display:block;max-width:100%}
+:focus-visible{outline:3px solid var(--pk);outline-offset:3px}
+.pad{padding-inline:clamp(18px,4.5vw,64px)}
+h1,h2,h3{font-family:var(--ub);font-weight:600;line-height:1.12;letter-spacing:-.02em}
+h2{font-size:clamp(1.7rem,3.6vw,3rem)}
+.sf{font-family:var(--sf);font-style:italic;font-weight:400;color:var(--pk);letter-spacing:0}
+.lab{display:inline-block;font-size:.7rem;letter-spacing:.26em;text-transform:uppercase;font-weight:700;color:var(--pk);margin-bottom:14px}
+.sub{max-width:52ch;opacity:.7;font-size:.98rem;margin-top:14px}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:14px 28px;border-radius:99px;background:var(--pk);color:#fff;font-weight:700;font-size:.9rem;border:2px solid var(--pk);transition:.3s}
+.btn:hover{background:#fff;color:#000;border-color:#fff;transform:translateY(-3px)}
+.btn.o{background:transparent;border-color:rgba(255,255,255,.5)}.btn.o:hover{background:#fff}
+.rv{opacity:0;transform:translate(var(--x,0),56px);transition:1s cubic-bezier(.2,.7,.2,1);transition-delay:var(--d,0s)}.rv.in{opacity:1;transform:none}
 
-const MARQUEE = ["INFLUSERV", "CREATOR HUB", "BRAND COLLABS", "TALENT NETWORK"];
+.bar{position:fixed;top:0;left:0;right:0;height:3px;background:var(--pk);transform-origin:left;transform:scaleX(var(--sp,0));z-index:200}
+.spot{position:fixed;inset:0;z-index:3;pointer-events:none;background:radial-gradient(420px circle at var(--mx,50%) var(--my,30%),rgba(242,87,154,.16),transparent 70%)}
+.cur{position:fixed;top:0;bottom:0;width:50.5%;z-index:300;background:repeating-linear-gradient(90deg,#d63b80 0 28px,var(--pk) 28px 56px);display:grid;place-items:center;font:600 .8rem var(--ub);letter-spacing:.4em;animation:cur 1.6s cubic-bezier(.7,0,.2,1) .5s forwards}
+.cur.l{left:0;--t:-101%}.cur.r{right:0;--t:101%}
+@keyframes cur{to{transform:translateX(var(--t));visibility:hidden}}
 
-const BRAND_LOGOS = [
-  { name: "Brand One", src: "/logos/brand-1.png" },
-  { name: "Brand Two", src: "/logos/brand-2.png" },
-  { name: "Brand Three", src: "/logos/brand-3.png" },
-  { name: "Brand Four", src: "/logos/brand-4.png" },
-  { name: "Brand Five", src: "/logos/brand-5.png" },
-  { name: "Brand Six", src: "/logos/brand-6.png" },
-];
+.nav{position:fixed;top:14px;left:0;right:0;z-index:150;display:flex;justify-content:center}
+.nav>div{width:min(1120px,92%);display:flex;justify-content:space-between;align-items:center;padding:9px 10px 9px 22px;background:rgba(10,10,10,.72);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.14);border-radius:99px}
+.nav b{font:700 1rem var(--ub);letter-spacing:.02em}.nav b i{color:var(--pk);font-style:normal}
+.nav nav{display:flex;gap:26px;font-size:.8rem;font-weight:600}.nav nav a:hover{color:var(--pk)}
+.nav .btn{padding:10px 22px;font-size:.8rem}
 
-const services = [
-  {
-    title: "Talent Find",
-    to: "/talent-management",
-    description:
-      "We help brands discover the right talent for their campaigns, goals, and audience.",
-    points: ["Talent discovery", "Audience and niche fit", "Brand matching"],
-    image:
-      "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=1000&q=85",
-  },
-  {
-    title: "Influencer Academy",
-    to: "/academy",
-    description:
-      "We help aspiring influencers build their skills, grow their presence, and create better content.",
-    points: ["Content creation skills", "Personal branding", "Creator growth"],
-    image:
-      "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=1000&q=85",
-  },
-  {
-    title: "Creators",
-    to: "/creators",
-    description:
-      "We connect creators with brands and opportunities that fit their style, audience, and goals.",
-    points: ["Creator community", "Brand collaborations", "Campaign opportunities"],
-    image:
-      "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=1000&q=85",
-  },
-  {
-    title: "Influserv Social",
-    to: "/social",
-    description:
-      "Digital content and news across Instagram, Facebook, and YouTube—covering breaking updates, culture, and completed brand campaigns.",
-    points: ["Digital content & reels", "News & culture", "Campaign showcase"],
-    image:
-"https://images.unsplash.com/photo-1516321497487-e288fb19713f?auto=format&fit=crop&w=1000&q=85",  },
-  {
-    title: "Influserv Talents",
-    to: "/talent",
-    description:
-      "Exclusive long-term talent representation, brand partnerships, commercial bookings, and career growth for selected artists.",
-    points: ["Exclusive representation", "Brand endorsements", "Shoot bookings"],
-    image:
-      "https://images.unsplash.com/photo-1542038784456-1ea8e935640e?auto=format&fit=crop&w=1000&q=80",
-  },
-  {
-    title: "Influserv Experiences",
-    to: "/experiences",
-    description:
-      "Brand solutions, creative concepts, and full project execution across fashion shows, corporate events, activations, ad films, and photoshoots.",
-    points: ["Fashion shows & events", "Ad films & photoshoots", "Creative direction"],
-    image:
-      "https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&w=1000&q=80",
-  },
-];
+/* hero */
+.hero{position:relative;height:100vh;min-height:640px;overflow:hidden;display:grid;place-items:center;text-align:center}
+.vcs{position:absolute;inset:-10% 0;display:flex;gap:14px;padding-inline:14px;transform:rotate(-6deg) scale(1.15)}
+.vc{flex:1;overflow:hidden}.vi{display:flex;flex-direction:column;gap:14px;animation:vm var(--du,50s) linear infinite}.vc.dn .vi{animation-direction:reverse}
+@keyframes vm{to{transform:translateY(-50%)}}
+.vi img{width:100%;border-radius:16px;object-fit:cover;filter:saturate(1.05)}
+.hero:after{content:"";position:absolute;inset:0;background:radial-gradient(60% 55% at 50% 50%,rgba(0,0,0,.88),rgba(0,0,0,.55) 70%,rgba(0,0,0,.8));z-index:1}
+.hc{position:relative;z-index:5;max-width:820px;padding:0 20px}
+.hc h1{font-size:clamp(2rem,5.2vw,4.3rem);margin:8px 0 22px}.hc p{max-width:52ch;margin:0 auto 30px;opacity:.8}
+.hc .row{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+.pass{position:absolute;z-index:6;background:#fff;color:#000;border-radius:14px;padding:12px 16px;font-size:.72rem;font-weight:700;box-shadow:6px 6px 0 var(--pk);animation:fy 6s ease-in-out infinite;transform:rotate(var(--r))}
+@keyframes fy{50%{transform:translateY(-14px) rotate(var(--r))}}
+.scr{position:absolute;bottom:22px;left:50%;z-index:6;transform:translateX(-50%);font-size:.65rem;letter-spacing:.3em;display:flex;flex-direction:column;align-items:center;gap:8px;opacity:.7}
+.scr i{width:1px;height:38px;background:var(--pk);animation:ln 2s infinite;transform-origin:top}@keyframes ln{50%{transform:scaleY(.3)}}
 
-const whyFeatures = [
-  "Data-driven matchmaking for creators",
-  "Verified micro & macro influencers",
-  "Industry segmentation: fashion, tech, beauty, etc.",
-  "Real-time campaign tracking & insights",
-  "AI-powered influencer discovery tools",
-];
+.tick{background:var(--pk);color:#000;overflow:hidden;padding:14px 0;transform:rotate(-1deg);margin-inline:-2%;position:relative;z-index:6}
+.tick div{display:flex;gap:40px;width:max-content;animation:mq 34s linear infinite;font:700 .95rem var(--ub);text-transform:uppercase}
+@keyframes mq{to{transform:translateX(-50%)}}
 
-const reach = [
-  {
-    title: "Micro Influencers",
-    range: "1k – 50k",
-    text: "High-engagement, niche marketing. Best for authentic and targeted campaigns.",
-    color: "#EC4899",
-    dark: false,
-  },
-  {
-    title: "Macro Influencers",
-    range: "50k – 500k",
-    text: "Balance reach and relatability — ideal for growing visibility at scale.",
-    color: "#EC4899",
-    dark: false,
-  },
-  {
-    title: "Celebrity Influencers",
-    range: "500k+",
-    text: "Star-powered campaigns perfect for big brand launches and events.",
-    color: "#C7B5F5",
-    dark: true,
-  },
-];
+/* deck */
+.deck{padding-block:120px 60px}
+.dk{position:sticky;top:calc(84px + var(--n)*16px);min-height:64vh;margin-bottom:5vh;border-radius:30px;display:grid;grid-template-columns:.9fr 1.1fr;overflow:hidden;transform-origin:top center;will-change:transform,filter;box-shadow:0 -20px 60px rgba(0,0,0,.4)}
+.dk .im{position:relative;overflow:hidden;min-height:260px}.dk .im img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform 1.2s}.dk:hover .im img{transform:scale(1.06)}
+.dk .tx{padding:clamp(24px,4vw,52px);display:flex;flex-direction:column;justify-content:space-between;gap:20px;position:relative}
+.dk .tx:before{content:"";position:absolute;left:-14px;top:50%;width:28px;height:28px;border-radius:50%;background:#050505;margin-top:-14px}
+.dk .no{font:700 .72rem var(--ub);letter-spacing:.2em;display:flex;justify-content:space-between}
+.dk h3{font-size:clamp(1.6rem,3vw,2.5rem);margin:6px 0 10px}.dk p{opacity:.8;max-width:46ch;font-size:.95rem}
+.dk ul{list-style:none;display:flex;flex-wrap:wrap;gap:8px}.dk li{border:1.5px solid currentColor;border-radius:99px;padding:6px 14px;font-size:.78rem;font-weight:600}
+.dk a.go{font-weight:800;font-size:.9rem}.dk a.go:hover{text-decoration:underline}
+.t0{background:var(--pk);color:#000}.t1{background:var(--bl);color:#000}.t2{background:#fff;color:#000}.t3{background:#151515;color:#fff;border:1px solid rgba(255,255,255,.18)}.t4{background:var(--pk);color:#000}
+.t1 .no,.t2 .no{color:var(--pk)}
 
-const steps = [
-  "Create your brand profile",
-  "Define your campaign goals",
-  "Use smart filters to find influencers",
-  "Shortlist, chat, and negotiate",
-  "Launch your campaign – with or without our help",
-];
+/* collage */
+.cg{height:280vh;position:relative}
+.cg .st{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;justify-content:center;gap:26px;overflow:hidden}
+.cg .hd{text-align:center;position:relative;z-index:3}.cg .hd .sub{margin-inline:auto}
+.gr{display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:1fr 1fr;gap:14px;height:56vh}
+.gr div{border-radius:18px;overflow:hidden;will-change:transform;box-shadow:0 20px 40px rgba(0,0,0,.5)}.gr img{width:100%;height:100%;object-fit:cover}
 
-const IMG = `${SITE}/assets/img/influencer`;
-const creators = [
-  {
-    name: "Alex Carter",
-    category: "Fashion Icon",
-    location: "Mumbai, India",
-    followers: "240K+ Followers",
-    handle: "alexcarter",
-    bio: "Fashion storyteller blending streetwear aesthetics with high-editorial brand campaigns.",
-    image: `${IMG}/makeup.jpg`,
-    color: "#EC4899",
-  },
-  {
-    name: "Pallavi",
-    category: "Food Blogger",
-    location: "Kochi, Kerala",
-    followers: "180K+ Followers",
-    handle: "pallavi",
-    bio: "Exploring regional culinary gems, café culture, and visual food storytelling across South India.",
-    image: `${IMG}/pallavi.jpg`,
-    color: "#B9E4C9",
-  },
-  {
-    name: "Matin",
-    category: "Fitness Guru",
-    location: "Bengaluru, India",
-    followers: "310K+ Followers",
-    handle: "matin",
-    bio: "Functional training coach and lifestyle creator inspiring high-energy wellness communities.",
-    image: `${IMG}/matin.jpg`,
-    color: "#C7B5F5",
-  },
-  {
-    name: "Ava Thompson",
-    category: "Travel Blogger",
-    location: "Goa & Global",
-    followers: "420K+ Followers",
-    handle: "avathompson",
-    bio: "Capturing slow travel, boutique stays, and cinematic destination guides for modern explorers.",
-    image: `${IMG}/travel.jpg`,
-    color: "#EC4899",
-  },
-  {
-    name: "Rohan Nair",
-    category: "Tech & Gadgets",
-    location: "Kochi, Kerala",
-    followers: "150K+ Followers",
-    handle: "rohannair",
-    bio: "Breaking down consumer tech, creator gear, and AI workflows with crisp, honest reviews.",
-    image:
-      "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=900&q=85",
-    color: "#EC4899",
-  },
-  {
-    name: "Meera Krishnan",
-    category: "Beauty & Skincare",
-    location: "Chennai, India",
-    followers: "290K+ Followers",
-    handle: "meerakrishnan",
-    bio: "Ingredient-first skincare educator and bridal beauty artist trusted by conscious shoppers.",
-    image:
-      "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=900&q=85",
-    color: "#C7B5F5",
-  },
-  {
-    name: "Kabir Verma",
-    category: "Lifestyle & Comedy",
-    location: "Delhi, India",
-    followers: "510K+ Followers",
-    handle: "kabirverma",
-    bio: "Relatable everyday humor and high-retention short-form sketches built for viral brand recall.",
-    image:
-      "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=900&q=85",
-    color: "#B9E4C9",
-  },
-  {
-    name: "Diya Menon",
-    category: "Art & Design",
-    location: "Bengaluru, India",
-    followers: "135K+ Followers",
-    handle: "diyamenon",
-    bio: "Visual artist and DIY design creator turning everyday spaces into vibrant aesthetic studios.",
-    image:
-      "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=900&q=85",
-    color: "#EC4899",
-  },
-  {
-    name: "Arjun Menon",
-    category: "Automobile & Bikes",
-    location: "Ernakulam, Kerala",
-    followers: "215K+ Followers",
-    handle: "arjunmenon",
-    bio: "Automotive reviewer and highway touring creator covering performance bikes, road trips, and rider gear.",
-    image:
-      "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=900&q=85",
-    color: "#EC4899",
-  },
-  {
-    name: "Ananya Sharma",
-    category: "Dance & Reels",
-    location: "Mumbai, India",
-    followers: "460K+ Followers",
-    handle: "ananyasharma",
-    bio: "Choreographer and high-energy reel creator known for trending audio hooks and brand dance challenges.",
-    image:
-      "https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=900&q=85",
-    color: "#C7B5F5",
-  },
-  {
-    name: "Vikramaditya Rao",
-    category: "Finance & Career",
-    location: "Hyderabad, India",
-    followers: "195K+ Followers",
-    handle: "vikramrao",
-    bio: "Simplifying personal finance, creator economy trends, and young-professional career moves in crisp reels.",
-    image:
-      "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=900&q=85",
-    color: "#B9E4C9",
-  },
-  {
-    name: "Zoya Siddiqui",
-    category: "Modest Fashion",
-    location: "Bengaluru, India",
-    followers: "275K+ Followers",
-    handle: "zoyasiddiqui",
-    bio: "Curating chic everyday styling, capsule wardrobes, and festive edits with strong community engagement.",
-    image:
-      "https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e?auto=format&fit=crop&w=900&q=85",
-    color: "#EC4899",
-  },
-];
 
-const clamp = (n, min = 0, max = 1) => Math.min(max, Math.max(min, n));
-const easeIn = (t) => t * t;
+.sx{padding-block:110px}.sx .hd2{max-width:640px;margin-bottom:10px}.sx h2{font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;letter-spacing:-.03em;line-height:1.08}.ph .l h2,.rg h2,.gl h2,.sbd h2,.bw h2,.bb h2,.cs h2{font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;letter-spacing:-.03em;line-height:1.08;font-size:clamp(1.8rem,3.6vw,3rem)}
+.dark{background:#050505}.wh{background:#fff;color:#000}.bl{background:var(--bl);color:#000}
+.wh .lab,.bl .lab{color:#c2185b}
 
-function Tag({ children }) {
-  return (
-    <p className="text-[11px] font-bold uppercase tracking-[0.25em] text-[#EC4899] sm:text-xs">
-      {children}
-    </p>
+/* doors */
+.doors{display:flex;gap:14px;height:min(76vh,640px);margin-top:44px}
+.door{flex:1;position:relative;border-radius:28px;overflow:hidden;transition:flex .9s cubic-bezier(.2,.7,.2,1);cursor:pointer;display:flex;flex-direction:column;justify-content:flex-end;padding:28px}
+.door.on{flex:2.8}
+.door img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform 1.4s,filter .7s;filter:grayscale(.8) brightness(.6)}.door.on img{transform:scale(1.06);filter:none}
+.door:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.92),transparent 70%)}
+.door>*{position:relative;z-index:2}.door small{font:700 .7rem var(--ub);letter-spacing:.2em;color:var(--pk)}.door h3{font-size:clamp(1.3rem,2.4vw,2rem);margin:6px 0}
+.door .mo{max-height:0;opacity:0;overflow:hidden;transition:.7s}.door.on .mo{max-height:260px;opacity:1}.door .mo p{font-size:.92rem;opacity:.85;margin:6px 0 16px;max-width:42ch}
+
+/* phone */
+.ph{height:380vh;position:relative}
+.ph .st{position:sticky;top:0;height:100vh;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:50px;overflow:hidden}
+.ph .l h2{margin:8px 0 12px;min-height:2.4em}.ph .l p{opacity:.75;max-width:36ch;min-height:4.8em}
+.ph .l .sw{transition:.5s}
+.phone{width:290px;height:590px;border-radius:46px;background:#0b0b0b;padding:11px;box-shadow:0 50px 90px -30px rgba(248, 245, 247, 0.7),0 0 0 2px #222;position:relative;transform:rotate(-3deg)}
+.phone:before{content:"";position:absolute;top:19px;left:50%;width:84px;height:24px;border-radius:99px;background:#000;transform:translateX(-50%);z-index:5}
+.scr2{width:100%;height:100%;border-radius:36px;overflow:hidden;background:#fff;color:#000;position:relative}
+.scr2 .bar2{position:absolute;top:0;left:0;right:0;height:52px;background:#fff;z-index:4;display:flex;align-items:end;justify-content:center;padding-bottom:6px;font:700 .8rem var(--ub)}
+.fd{padding-top:52px;will-change:transform}
+.pst{border-bottom:8px solid #f3f3f3}.pst .h{display:flex;gap:8px;align-items:center;padding:10px 12px;font:700 .72rem 'Plus Jakarta Sans'}.pst .h i{width:26px;height:26px;border-radius:50%;background:conic-gradient(var(--pk),#ffa27a,var(--pk))}
+.pst img{width:100%;aspect-ratio:1/1;object-fit:cover}.pst .a{padding:8px 12px 0;font-size:1.05rem;display:flex;gap:12px}.pst p{padding:4px 12px 12px;font-size:.72rem}
+.ph .r{display:flex;flex-direction:column;gap:12px;align-items:flex-start}
+.pl{display:flex;align-items:center;gap:12px;padding:12px 22px;border-radius:99px;border:2px solid #000;font-weight:700;font-size:.9rem;transition:.4s}.pl i{width:9px;height:9px;border-radius:50%;background:var(--pk);animation:pu 1.4s infinite}@keyframes pu{50%{transform:scale(1.7);opacity:.4}}
+.pl.on{background:#000;color:#fff;transform:translateX(10px)}
+
+/* roles reel */
+.rl2{height:440vh;position:relative;background:#050505}
+.rl2 .st{position:sticky;top:0;height:100vh;overflow:hidden;display:grid;place-items:center;text-align:center}
+.rl2 .bgs img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.08);transition:opacity 1s,transform 5s linear;filter:grayscale(.3) brightness(.42)}.rl2 .bgs img.on{opacity:1;transform:none}
+.rl2 .c{position:relative;z-index:2;padding:0 20px}
+.rl2 .pre,.rl2 .post{font:600 clamp(1.1rem,2.4vw,1.8rem) 'Plus Jakarta Sans',sans-serif;letter-spacing:-.01em}
+.rl2 .win{height:1.12em;overflow:hidden;font:400 clamp(4rem,15vw,12.5rem)/1.12 Anton,var(--ub);text-transform:uppercase;margin:8px auto}
+.rl2 .strip{transform:translateY(calc(var(--ri,0) * -1.12em));will-change:transform}
+.rl2 .strip span{display:block;height:1.12em;color:var(--pk)}
+.rl2 .sm{max-width:50ch;margin:22px auto 26px;opacity:.78;font-size:.95rem}
+.rl2 .cnt{position:absolute;left:clamp(20px,5vw,64px);bottom:28px;font:600 .72rem var(--ub);letter-spacing:.2em;z-index:2}
+
+/* creators: names filled with photos */
+.sx h2.an{font:400 clamp(2.6rem,6.4vw,5.4rem)/.95 Anton,var(--ub);text-transform:uppercase;letter-spacing:-.005em}
+.nmx{background:#f4efea;color:#0f0b12}
+.nmx .intro{max-width:50ch;opacity:.65;font-size:.95rem;margin:14px 0 44px}
+.nmx .row{display:flex;align-items:center;justify-content:space-between;gap:20px;border-top:1px solid rgba(15,11,18,.2)}
+.nmx .row:last-of-type{border-bottom:1px solid rgba(15,11,18,.2)}
+.nm{position:relative;display:inline-block;font:400 clamp(4rem,15vw,13rem)/1.02 Anton,var(--ub);text-transform:uppercase;letter-spacing:-.01em;cursor:pointer;user-select:none}
+.nm .o{-webkit-text-stroke:2px #0f0b12;color:transparent;display:block}
+.nm .f{position:absolute;left:0;top:0;display:block;background-size:cover;background-position:center 30%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;clip-path:inset(0 100% 0 0);transition:clip-path .9s cubic-bezier(.7,0,.2,1)}
+.row.on .f{clip-path:inset(0 0 0 0)}
+.nmx .mt{text-align:right;flex:none}.nmx .mt b{display:block;font:400 clamp(1.1rem,2vw,1.6rem) var(--sf)}.nmx .mt span{font-size:.7rem;letter-spacing:.18em;text-transform:uppercase;font-weight:700;color:#c2185b}
+.nmx .mt a{display:inline-block;margin-top:8px;font-size:.8rem;font-weight:700;border-bottom:1.5px solid currentColor;opacity:0;transition:opacity .4s}.row.on .mt a{opacity:1}
+.nmx .all{display:inline-block;margin-top:40px;font-weight:700;border-bottom:2px solid #0f0b12;padding-bottom:6px}
+
+/* experiences: full-screen posters wipe over each other */
+.xw{height:520vh;position:relative;background:#050505}
+.xw .st{position:sticky;top:0;height:100vh;overflow:hidden}
+.xp{position:absolute;inset:0;overflow:hidden;will-change:clip-path}
+.xp img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;will-change:transform}
+.xp:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.85),rgba(0,0,0,.1) 55%,rgba(0,0,0,.45))}
+.xp .tt{position:absolute;z-index:2;left:clamp(20px,5vw,64px);right:clamp(20px,5vw,64px);bottom:8vh}
+.xp h3{font:400 clamp(3.4rem,12vw,11rem)/.92 Anton,var(--ub);text-transform:uppercase;letter-spacing:-.005em;max-width:9em}
+.xp .in2{display:flex;justify-content:space-between;align-items:flex-end;gap:26px;margin-top:22px;flex-wrap:wrap}
+.xp p{max-width:44ch;opacity:.88;font-size:.95rem}
+.xp .tg{display:flex;gap:8px;flex-wrap:wrap}.xp .tg span{border:1px solid rgba(255,255,255,.6);border-radius:99px;padding:5px 14px;font-size:.74rem;font-weight:600}
+.xw .hd4{position:absolute;z-index:5;top:13vh;left:clamp(20px,5vw,64px);font:700 .72rem var(--ub);letter-spacing:.22em}
+.xw .ix{position:absolute;z-index:5;right:clamp(14px,3vw,40px);top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:12px;font:700 .7rem var(--ub)}.xw .ix span{opacity:.4;transition:.4s}.xw .ix span.on{opacity:1;color:var(--pk);transform:translateX(-6px)}
+.spot {
+  position: fixed;
+  left: var(--mx, -100px);
+  top: var(--my, -100px);
+  width: 44px;
+  height: 44px;
+  margin: -22px 0 0 -22px;
+  border-radius: 50%;
+  border: 1.25px solid rgba(236, 72, 153, 0.78);
+  background: radial-gradient(
+    circle,
+    #ec4899 0 2.2px,
+    rgba(236, 72, 153, 0.12) 2.5px,
+    transparent 100%
   );
+  z-index: 999;
+  pointer-events: none;
+  transition: transform 0.14s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
+@media (max-width: 900px) { .spot { display: none; } }
+/* academy: a spotlight you move over the photo */
+.spl{background:#050505}
+.spl .g{display:grid;grid-template-columns:1.05fr .95fr;gap:70px;align-items:center}
+.spw{position:relative;aspect-ratio:4/5;max-height:78vh;overflow:hidden;border-radius:6px;cursor:crosshair;touch-action:pan-y;width:100%}
+.spw img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.spw .dm{filter:grayscale(1) brightness(.32)}
+.spw .lt2{-webkit-mask-image:radial-gradient(circle 150px at var(--sx,50%) var(--sy,50%),#000 30%,transparent 100%);mask-image:radial-gradient(circle 150px at var(--sx,50%) var(--sy,50%),#000 30%,transparent 100%)}
+.spw .rg{position:absolute;left:var(--sx,50%);top:var(--sy,50%);width:300px;height:300px;margin:-150px;border-radius:50%;border:1px solid rgba(255,255,255,.35);pointer-events:none;box-shadow:0 0 80px rgba(242,87,154,.35)}
+.spw small{position:absolute;left:18px;bottom:16px;font:700 .66rem var(--ub);letter-spacing:.2em;opacity:.7;z-index:3}
+.spl .sub{margin:16px 0 0}
+.spl ol{list-style:none;counter-reset:c;margin:26px 0 30px;columns:2;column-gap:30px}
+.spl li{counter-increment:c;break-inside:avoid;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.18);font-size:.95rem;font-weight:600;display:flex;gap:14px;transition:.3s}
+.spl li:before{content:"0" counter(c);color:var(--pk);font:700 .7rem var(--ub);padding-top:.3em}.spl li:hover{color:var(--pk);padding-left:8px}
+.fine{font-size:.76rem;opacity:.55;margin-top:16px;max-width:46ch}
 
-function CountUp({ value, active }) {
-  const [shown, setShown] = useState(0);
+/* brands: a heap of logos you can pick up */
+.bpl{background:var(--pk);color:#000;overflow:hidden}
+.bpl .top{display:flex;justify-content:space-between;align-items:flex-end;gap:30px;flex-wrap:wrap}
+.bpl .cn{font:400 clamp(6rem,20vw,17rem)/.82 Anton,var(--ub)}
+.bpl .top p{max-width:34ch;font-weight:600;margin-top:12px}
+.pile{display:flex;flex-wrap:wrap;justify-content:center;align-content:flex-end;min-height:min(70vh,560px);margin-top:20px;padding:30px 0 10px}
+.tl2{all:unset;box-sizing:border-box;width:clamp(120px,15vw,180px);height:clamp(72px,9vw,104px);margin:-9px -4px;background:#fff;border-radius:18px;display:grid;place-items:center;padding:14px;cursor:grab;touch-action:none;box-shadow:0 14px 30px -14px rgba(0,0,0,.55);rotate:var(--r);opacity:0;user-select:none;transition:scale .25s}
+.pile.in .tl2{animation:drop 1.1s cubic-bezier(.3,.6,.4,1) both;animation-delay:var(--d);opacity:1}
+@keyframes drop{0%{translate:0 -110vh;rotate:calc(var(--r) * 5);opacity:1}62%{translate:0 0;rotate:var(--r)}76%{translate:0 -26px}88%{translate:0 0}94%{translate:0 -8px}100%{translate:0 0;rotate:var(--r);opacity:1}}
+.tl2 img{max-width:100%;max-height:100%;object-fit:contain;pointer-events:none;display:block}.tl2 .fb{display:none;font:400 1.1rem Anton,var(--ub);text-transform:uppercase;text-align:center;pointer-events:none}
 
-  useEffect(() => {
-    if (!active) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setShown(value);
-      return;
-    }
-    let raf = 0;
-    const start = performance.now();
-    const tick = (now) => {
-      const k = Math.min(1, (now - start) / 1200);
-      setShown(Math.round(value * (1 - Math.pow(1 - k, 3))));
-      if (k < 1) raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [value, active]);
-
-  return <>{shown}</>;
+/* contact: hello in seven languages */
+.cx{background:#050505;position:relative;overflow:hidden;padding-block:110px 70px}
+.cxm{position:relative}
+.hrow{display:flex;overflow:hidden;white-space:nowrap}
+.hrow .trk{display:flex;width:max-content;animation:mq 60s linear infinite}.hrow.rv2 .trk{animation-direction:reverse;animation-duration:75s}
+.hrow .grp{display:flex}
+.hrow span{font:400 clamp(4.5rem,14vw,12rem)/1.08 Anton,"Noto Sans Malayalam","Noto Sans Devanagari","Noto Sans Tamil","Noto Sans Telugu","Noto Sans Kannada","Noto Sans Bengali",sans-serif;text-transform:uppercase;padding-right:.5em;-webkit-text-stroke:1.5px rgba(255,255,255,.3);color:transparent}
+.hrow span:nth-child(3n){-webkit-text-stroke-color:var(--pk)}
+.mag{position:absolute;left:50%;top:50%;width:clamp(130px,16vw,190px);height:clamp(130px,16vw,190px);margin:calc(clamp(130px,16vw,190px) / -2);border-radius:50%;background:var(--pk);color:#fff;display:grid;place-items:center;text-align:center;font:800 1rem/1.3 'Plus Jakarta Sans',sans-serif;border:0;cursor:pointer;z-index:3;transition:background .3s,color .3s;will-change:transform;box-shadow:0 0 0 14px rgba(242,87,154,.2),0 0 0 32px rgba(242,87,154,.1)}
+.mag:hover{background:#fff;color:#000}.mag:focus-visible{outline:3px solid #fff;outline-offset:6px}
+.cl2{display:grid;grid-template-columns:repeat(3,1fr);margin-top:70px;border-top:1px solid rgba(255,255,255,.2)}
+.cl2 a{padding:26px 0 0;display:flex;flex-direction:column;gap:6px;transition:color .3s}.cl2 a+a{padding-left:28px;border-left:1px solid rgba(255,255,255,.2)}
+.cl2 small{font:700 .66rem var(--ub);letter-spacing:.2em;opacity:.5}.cl2 b{font:400 clamp(1.3rem,2.4vw,2rem) var(--sf)}.cl2 a:hover{color:var(--pk)}
+@media(max-width:900px){
+ .dk{grid-template-columns:1fr;top:calc(76px + var(--n)*10px)}.dk .tx:before{display:none}.dk .im{min-height:200px}
+ .gr{grid-template-columns:1fr 1fr;grid-template-rows:repeat(4,1fr);height:60vh}.pass{display:none}.vc:nth-child(n+4){display:none}
+ .doors{flex-direction:column;height:auto}.door{flex:none;min-height:110px}.door.on{min-height:400px}
+ .ph .st{grid-template-columns:1fr;gap:0;justify-items:center;align-content:center}.ph .r{display:none}.ph .l{text-align:center;order:-1;padding:0 20px;margin-bottom:-20px;z-index:2}.ph .l h2{min-height:0;font-size:1.3rem}.ph .l p{min-height:0;font-size:.85rem;margin:auto}.phone{scale:.72;margin-block:-70px}
+ .cs .g,.gl .g,.bb .g{grid-template-columns:1fr}.bd2{grid-template-columns:repeat(3,1fr)}.fms{grid-template-columns:1fr 1fr}.fm:not(:nth-child(3n)):after{display:none}.bw .grid{grid-template-columns:repeat(3,1fr)}
 }
+@media(max-width:520px){.bd2{grid-template-columns:1fr 1fr}.fms{grid-template-columns:1fr}.bw .grid{grid-template-columns:1fr 1fr}.cur2{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.vi,.tick div,.pass,.scr i,.pl i{animation:none}.cur{display:none}.rv{opacity:1;transform:none;transition:none}}
+@media(max-width:900px){.spl .g{grid-template-columns:1fr}.spl ol{columns:1}.cl2{grid-template-columns:1fr}.cl2 a+a{padding-left:0;border-left:0;border-top:1px solid rgba(255,255,255,.2);margin-top:20px}.nmx .mt a{opacity:1}.xp .in2{flex-direction:column;align-items:flex-start}.xw .ix{display:none}}
+`;
 
-export default function HomePage({
-  onOpenInquiry,
-  onSelectCreator,
-  videoSrc = "/videos/INFLUERV%20LOW%20(2).mp4",
-  routes = {
-    findInfluencers: "/find-influserv",
-    academy: "/academy",
-    talents: "/talent",
-    creators: "/creators",
-  },
-}) {
-  const pageRef = useRef(null);
-  const bannerRef = useRef(null);
-  const overlayRef = useRef(null);
-  const textRef = useRef(null);
-  const introRef = useRef(null);
-  const copyRef = useRef(null);
-  const shadeRef = useRef(null);
+const DIVS = [
+  ["Influserv Social", "Digital news, content and the showcase for every campaign, on Instagram, Facebook and YouTube.", IM.c, ["News", "Reels", "Campaign portfolio"], "/social"],
+  ["Influserv Talents", "Exclusive, long-term management for models, actors, creators and artists.", IM.d, ["Branding", "Endorsements", "Career growth"], "/talent"],
+  ["Talent Management", "Open-market casting and bookings for brands, agencies and productions across India.", IM.k, ["Casting", "Bookings", "Brand pitching"], "/talent-management"],
+  ["Talent Academy", "Runway, pageant, acting, makeup and grooming. Skills, confidence and a portfolio.", IM.i, ["Runway", "Pageant", "Acting"], "/academy"],
+  ["Experiences", "Fashion shows, ad films, brand events and creative campaigns, from idea to delivery.", IM.e, ["Fashion week", "Ad films", "Activations"], "/experiences"],
+];
+const WALL = [[IM.hero, -60, -50, -12], [IM.b, 20, -70, 9], [IM.f, 70, -40, -7], [IM.g, 50, -60, 14], [IM.k, -70, 60, 10], [IM.i, -20, 70, -9], [IM.h, 30, 60, 6], [IM.a, 70, 50, -13]];
+const HCOLS = [[IM.a, IM.b, IM.c, IM.d], [IM.e, IM.f, IM.g, IM.h], [IM.i, IM.j, IM.k, IM.hero], [IM.b, IM.d, IM.f, IM.h], [IM.c, IM.e, IM.g, IM.i]];
+const HR = ["3/4", "1/1", "4/5", "3/5"];
 
-  const stepsRef = useRef(null);
-  const lineRef = useRef(null);
-  const stepRefs = useRef([]);
-  const trustRef = useRef(null);
-  const creatorsSectionRef = useRef(null);
-  const lastPointer = useRef("mouse");
 
-  const [still, setStill] = useState(false);
-  const [openService, setOpenService] = useState(0);
-  const [trustActive, setTrustActive] = useState(false);
-  const [openCreator, setOpenCreator] = useState(null);
-  const [creatorsVisible, setCreatorsVisible] = useState(false);
+const DOORS = [
+  ["I'm a brand", "Campaigns, casting, events, ad films", IM.e, "Share a brief and we run it end to end: concept, talent, production and delivery.", "Start a project", "/contact"],
+  ["I'm a creator", "Management or bookings", IM.b, "Sign for long-term management with Influserv Talents, or get booked per assignment through Talent Management.", "Join the roster", "/talent"],
+  ["I'm just starting", "Train and get ready", IM.i, "Runway, pageant, acting, makeup and portfolio training at the Talent Academy. Bookings are never guaranteed.", "Join the Academy", "/academy"],
+];
+const POSTS = [["Breaking", "Live updates from across India.", IM.c], ["Fashion week", "Backstage and runway, as it happens.", IM.e], ["Creator collab", "A new campaign with our creators.", IM.b], ["Brand film", "Behind the scenes of a shoot.", IM.h], ["Launch day", "A brand launch, live.", IM.d]];
+const PHT = [["Breaking & national news", "Real-time updates and developments from India and the wider world."], ["Fashion, lifestyle & tech", "Entertainment, business and trending topics, every day, in reels and short video."], ["Campaign showcase", "Influencer activations, creator collaborations and completed brand work."]];
+// Sample creators: replace with your real roster
+const CRE = [["Alex Carter", "Fashion", IM.hero], ["Zoya Siddiqui", "Style", IM.k], ["Meera Krishnan", "Beauty", IM.b], ["Rohan Nair", "Tech", IM.f], ["Vikram Rao", "Finance", IM.j], ["Ananya Sharma", "Dance", IM.i], ["Kabir Verma", "Comedy", IM.g], ["Arjun Menon", "Auto", IM.h]];
+const CURR = ["Runway & ramp walk", "Pageant preparation", "Acting & camera", "Hair & makeup", "Photography", "Personality & etiquette", "Portfolio & test shoots", "Audition prep"];
+// Logos from your site. If an image fails to load, the brand name shows instead.
+// NOTE: two file names were cut off in what you sent (Peter England, Viviana Mall). Put the full file names.
+const ROLES_R = [["model", IM.hero], ["actor", IM.g], ["influencer", IM.b], ["artist", IM.i], ["host", IM.f], ["celebrity", IM.d]];
+const XP = [
+  ["Fashion shows", "Show concept, production and management for fashion events and fashion week.", IM.e, ["Runway", "Production", "Fashion week"]],
+  ["Ad films", "Advertising campaigns, ad films and branded content productions.", IM.h, ["Ad films", "Branded content"]],
+  ["Brand launches", "Promotional events, experiential marketing and on-ground activations.", IM.d, ["Launch events", "Activations"]],
+  ["Celebrity campaigns", "Celebrity-, model- and influencer-led campaigns matched to your audience.", IM.b, ["Celebrities", "Models", "Influencers"]],
+  ["Photoshoots", "Fashion, lifestyle and commercial shoots with creative direction and production planning.", IM.k, ["Fashion", "Lifestyle", "Commercial"]],
+];
+const HELLO = ["Hello", "നമസ്കാരം", "नमस्ते", "வணக்கம்", "హలో", "ಹಲೋ", "হ্যালো"];
+const L = "/videos/logos/";
+const BRANDS = [
+  ["Amukti", "828c35e3-7d5d-46f0-b81f-ca6e1a071600_AMUKTI.jpg"], ["Brio", "14012020053719409_brio.png"], ["Caprese", "Caprese-Logo-Horizontal_1509x.webp"],
+  ["De Moza", "De-Moza-Logo.png"], ["DHM", "DHM_Composite_Color.png"], ["GICW", "GICW (1) (1).jpg"], ["HiLite Mall", "HiLiteMall-Calicut-Logo (1).jpg"],
+  ["Joyalukkas", "JOY_ALUKKAS (1).png"], ["LuLu Celebrate", "Lulu-celebrate (1).jpg"], ["LuLu Fashion Week", "lulu-fashion-week (1) (1).png"],
+  ["Malabar Gold", "malabarloogooo.jpg"], ["American Tourister", "New-AT-Logo-with-red-patch-scaled.jpg"], ["NSE", "NSE_EQ_INE611L01021.png"],
+  ["Peter England", "peter-england-logo-png_seeklogo-...png"], ["Viviana Mall", "Ruff-Viviana-Mall-Thane-Mumbai.w...png"], ["Safari", "Safari-1920-x1080-px.jpg"], ["Times of India", "TIMES OF INDIA (1).png"],
+].map(([n, f]) => [n, encodeURI(L + f)]);
+
+export default function InfluservHome({ onOpenInquiry }) {
+  const root = useRef(null);
+  const [dr, setDr] = useState(0), [phI, setPhI] = useState(0), [ri, setRi] = useState(0), [cn, setCn] = useState(0), [xi, setXi] = useState(0);
+  const magRef = useRef(null);
 
   useEffect(() => {
-    const el = creatorsSectionRef.current;
-    if (!el) return;
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        setCreatorsVisible(entry.isIntersecting);
-      },
-      { threshold: 0.12 }
-    );
-
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
-
-  useEffect(() => {
-    const reduceMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)"
-    ).matches;
-
-    if (reduceMotion) {
-      setStill(true);
-      setTrustActive(true);
-      setCreatorsVisible(true);
-    }
-
-    const page = pageRef.current;
-    const items = page ? page.querySelectorAll(".hm-reveal") : [];
-
-    if (reduceMotion) {
-      items.forEach((el) => el.classList.add("is-visible"));
-      stepRefs.current.forEach(
-        (el) => el && el.setAttribute("data-active", "true")
-      );
-      if (lineRef.current) lineRef.current.style.transform = "scaleY(1)";
-      return;
-    }
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (!entry.isIntersecting) return;
-          entry.target.classList.add("is-visible");
-          if (entry.target === trustRef.current) setTrustActive(true);
-          observer.unobserve(entry.target);
-        });
-      },
-      { threshold: 0.15, rootMargin: "0px 0px -40px 0px" }
-    );
-    items.forEach((el) => observer.observe(el));
-
-    let raf = 0;
-    const update = () => {
+    const el = root.current, q = (s) => el.querySelector(s), qa = (s) => [...el.querySelectorAll(s)];
+    const cl = (v) => Math.min(1, Math.max(0, v)), ease = (t) => 1 - Math.pow(1 - t, 3), sm = (t) => t * t * (3 - 2 * t);
+    const io = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && e.target.classList.add("in")), { threshold: 0.2 });
+    qa(".rv,.pile").forEach((n) => io.observe(n));
+    const deck = qa(".dk"), tiles = qa(".gr div"), fd = q(".fd"), scr = q(".scr2"), rows = qa(".nmx .row"), xps = qa(".xp");
+    let raf = 0, lp = -1, lr = -1, lc = -1, lx = -1;
+    const tick = () => {
       raf = 0;
-      const vh = window.innerHeight;
-
-      const section = bannerRef.current;
-      if (section) {
-        const rect = section.getBoundingClientRect();
-        const total = rect.height - vh;
-        const p = total > 0 ? clamp(-rect.top / total) : 0;
-
-        const scale = 1 + 11 * easeIn(clamp(p / 0.7));
-        if (textRef.current) textRef.current.style.transform = `scale(${scale})`;
-
-        const overlayOpacity = 1 - clamp((p - 0.35) / 0.3);
-        if (overlayRef.current)
-          overlayRef.current.style.opacity = String(overlayOpacity);
-
-        const introOpacity = 1 - clamp(p / 0.15);
-        if (introRef.current)
-          introRef.current.style.opacity = String(introOpacity);
-
-        const copyOpacity = clamp((p - 0.72) / 0.2);
-        if (copyRef.current) {
-          copyRef.current.style.opacity = String(copyOpacity);
-          copyRef.current.style.transform = `translateY(${
-            (1 - copyOpacity) * 30
-          }px)`;
-          copyRef.current.style.pointerEvents =
-            copyOpacity > 0.5 ? "auto" : "none";
-        }
-        if (shadeRef.current) shadeRef.current.style.opacity = String(copyOpacity);
-      }
-
-      const list = stepsRef.current;
-      if (list) {
-        const rect = list.getBoundingClientRect();
-        const p = clamp((vh * 0.65 - rect.top) / rect.height);
-        if (lineRef.current) lineRef.current.style.transform = `scaleY(${p})`;
-        stepRefs.current.forEach((el, i) => {
-          if (!el) return;
-          el.setAttribute(
-            "data-active",
-            p >= i / (steps.length - 1) - 0.02 ? "true" : "false"
-          );
-        });
-      }
+      const vh = innerHeight;
+      deck.forEach((c, i) => { const nx = deck[i + 1]; const t = nx ? cl(1 - nx.getBoundingClientRect().top / vh) : 0; c.style.transform = `scale(${1 - t * 0.07})`; c.style.filter = `brightness(${1 - t * 0.45})`; });
+      const cg = q(".cg").getBoundingClientRect(), p = ease(cl((-cg.top / (cg.height - vh)) * 1.6));
+      tiles.forEach((t, i) => { const [, x, y, r] = WALL[i]; t.style.transform = `translate(${x * (1 - p)}vw,${y * (1 - p)}vh) rotate(${r * (1 - p)}deg) scale(${0.8 + 0.2 * p})`; });
+      const ph = q(".ph").getBoundingClientRect(), pp = cl(-ph.top / (ph.height - vh));
+      fd.style.transform = `translateY(${-pp * Math.max(0, fd.scrollHeight - scr.clientHeight)}px)`;
+      const pi = Math.min(2, Math.floor(pp * 3)); if (pi !== lp) { lp = pi; setPhI(pi); }
+      // talent reel: the word rolls as you scroll
+      const rl = q(".rl2").getBoundingClientRect(), rpp = cl(-rl.top / (rl.height - vh)) * (ROLES_R.length - 1), fl = Math.floor(rpp), pos = fl + sm(cl((rpp - fl - 0.3) / 0.4));
+      el.style.setProperty("--ri", pos); const rr = Math.round(pos); if (rr !== lr) { lr = rr; setRi(rr); }
+      // creators: the name nearest the middle of the screen fills with its photo
+      let best = 0, bd = 1e9; rows.forEach((r, i) => { const b = r.getBoundingClientRect(), d = Math.abs(b.top + b.height / 2 - vh / 2); if (d < bd) { bd = d; best = i; } });
+      if (best !== lc) { lc = best; setCn(best); }
+      // experiences: posters wipe up over each other
+      const xw = q(".xw").getBoundingClientRect(), xpp = cl(-xw.top / (xw.height - vh)) * (XP.length - 1);
+      xps.forEach((pn, i) => { const t = i ? cl(xpp - (i - 1)) : 1; if (i) pn.style.clipPath = `inset(${(1 - t) * 100}% 0 0 0)`; pn.firstChild.style.transform = `scale(${1.2 - 0.2 * t})`; });
+      const xr = Math.round(xpp); if (xr !== lx) { lx = xr; setXi(xr); }
     };
-
-    const onScroll = () => {
-      if (!raf) raf = requestAnimationFrame(update);
-    };
-
-    update();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
-
-    return () => {
-      observer.disconnect();
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
-      if (raf) cancelAnimationFrame(raf);
-    };
+    const on = () => !raf && (raf = requestAnimationFrame(tick));
+    const mm = (e) => { el.style.setProperty("--mx", e.clientX + "px"); el.style.setProperty("--my", e.clientY + "px"); };
+    tick();
+    addEventListener("scroll", on, { passive: true }); addEventListener("resize", on); addEventListener("mousemove", mm);
+    return () => { io.disconnect(); removeEventListener("scroll", on); removeEventListener("resize", on); removeEventListener("mousemove", mm); };
   }, []);
 
-  const handleRowClick = (index) => {
-    if (lastPointer.current === "mouse") setOpenService(index);
-    else setOpenService((current) => (current === index ? -1 : index));
-  };
+  // academy spotlight: drifts on its own until you move over it
+  useEffect(() => {
+    const w = root.current.querySelector(".spw"); let ux = false, raf = 0; const t0 = performance.now();
+    const set = (x, y) => { w.style.setProperty("--sx", x + "px"); w.style.setProperty("--sy", y + "px"); };
+    const loop = (t) => { if (!ux) { const r = w.getBoundingClientRect(), k = (t - t0) / 1000; set(r.width * (0.5 + 0.3 * Math.sin(k * 0.7)), r.height * (0.5 + 0.3 * Math.sin(k * 0.5 + 1))); } raf = requestAnimationFrame(loop); };
+    raf = requestAnimationFrame(loop);
+    const mv = (e) => { ux = true; const r = w.getBoundingClientRect(); set(e.clientX - r.left, e.clientY - r.top); }, lv = () => { ux = false; };
+    w.addEventListener("pointermove", mv); w.addEventListener("pointerleave", lv);
+    return () => { cancelAnimationFrame(raf); w.removeEventListener("pointermove", mv); w.removeEventListener("pointerleave", lv); };
+  }, []);
 
-  const handleTilt = (event) => {
-    if (event.pointerType !== "mouse") return;
-    const el = event.currentTarget;
-    const rect = el.getBoundingClientRect();
-    const px = (event.clientX - rect.left) / rect.width - 0.5;
-    const py = (event.clientY - rect.top) / rect.height - 0.5;
-    el.style.setProperty("--rx", `${(-py * 9).toFixed(2)}deg`);
-    el.style.setProperty("--ry", `${(px * 11).toFixed(2)}deg`);
+  // brand logos can be picked up and moved
+  const drag = {
+    down: (e) => { const t = e.currentTarget; t.setPointerCapture(e.pointerId); t._d = { sx: e.clientX - (t._x || 0), sy: e.clientY - (t._y || 0) }; t.style.zIndex = 20; t.style.cursor = "grabbing"; t.style.scale = "1.08"; },
+    move: (e) => { const t = e.currentTarget; if (!t._d) return; t._x = e.clientX - t._d.sx; t._y = e.clientY - t._d.sy; t.style.transform = `translate(${t._x}px,${t._y}px)`; },
+    up: (e) => { const t = e.currentTarget; t._d = null; t.style.scale = ""; t.style.cursor = ""; },
   };
-
-  const resetTilt = (event) => {
-    event.currentTarget.style.setProperty("--rx", "0deg");
-    event.currentTarget.style.setProperty("--ry", "0deg");
-  };
+  // the round contact button leans toward your cursor
+  const mag = (e) => { const b = magRef.current; if (!b) return; const r = b.parentNode.getBoundingClientRect(), dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2); b.style.transform = Math.hypot(dx, dy) < 300 ? `translate(${dx * 0.25}px,${dy * 0.25}px)` : ""; };
+  const unmag = () => { if (magRef.current) magRef.current.style.transform = ""; };
+  const talk = () => (onOpenInquiry ? onOpenInquiry(null) : (location.href = "mailto:hello@influserv.com"));
 
   return (
-    <div
-      ref={pageRef}
-      className="relative isolate w-full overflow-x-clip bg-[#120B1E] text-white"
-    >
-      <style>{`
-        .hb-letter {
-          display: inline-block;
-          transform: translateY(105%);
-          animation: hb-rise 1100ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
-        }
-        @keyframes hb-rise {
-          to { transform: none; }
-        }
-        .hb-mask {
-          display: inline-block;
-          overflow: hidden;
-          padding: 0.02em 0.01em 0.12em;
-        }
-        .hb-bob {
-          animation: hb-bob 2.2s ease-in-out infinite;
-        }
-        @keyframes hb-bob {
-          0%, 100% { transform: translateY(0); }
-          50% { transform: translateY(8px); }
-        }
+    <div ref={root}>
+      <style>{CSS}</style>
+      {/* <div className="spot" aria-hidden="true" />
+      <div className="cur l" aria-hidden="true">INFLU</div><div className="cur r" aria-hidden="true">SERV</div> */}
 
-        .hm-reveal {
-          opacity: 0;
-          transform: translateY(40px);
-          transition: opacity 800ms cubic-bezier(0.22, 1, 0.36, 1), transform 800ms cubic-bezier(0.22, 1, 0.36, 1);
-        }
-        .hm-reveal.is-visible { opacity: 1; transform: none; }
-
-        .hm-outline { -webkit-text-stroke: 1.5px rgb(255 255 255 / 35%); color: transparent; transition: color 300ms ease, -webkit-text-stroke-color 300ms ease; }
-
-        .hm-marquee-track { display: flex; width: max-content; animation: hm-marquee 38s linear infinite; }
-        .hm-marquee-track.slow { animation-duration: 55s; animation-direction: reverse; }
-        @keyframes hm-marquee { to { transform: translateX(-50%); } }
-
-        .ic-brand-track {
-          display: flex;
-          width: max-content;
-          animation: ic-brand-scroll 28s linear infinite;
-        }
-        .ic-brand-track:hover {
-          animation-play-state: paused;
-        }
-        @keyframes ic-brand-scroll {
-          0% { transform: translateX(0); }
-          100% { transform: translateX(-50%); }
-        }
-
-        .hm-svc-panel { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 550ms cubic-bezier(0.22, 1, 0.36, 1); }
-        .hm-svc-panel[data-open="true"] { grid-template-rows: 1fr; }
-        .hm-svc-panel > div { overflow: hidden; }
-        .hm-svc-body { opacity: 0; transform: translateY(16px); transition: opacity 450ms ease 100ms, transform 550ms cubic-bezier(0.22, 1, 0.36, 1) 100ms; }
-        .hm-svc-panel[data-open="true"] .hm-svc-body { opacity: 1; transform: none; }
-        .hm-svc-image { transform: scale(1.12); transition: transform 1100ms cubic-bezier(0.22, 1, 0.36, 1); }
-        .hm-svc-panel[data-open="true"] .hm-svc-image { transform: scale(1); }
-
-        .hm-why-row { transition: padding 400ms cubic-bezier(0.22, 1, 0.36, 1), background-color 300ms ease; }
-        .hm-why-row:hover { padding-left: 18px; background-color: rgb(255 255 255 / 4%); }
-        .hm-why-row:hover .hm-outline { color: #ec4899; -webkit-text-stroke-color: #ec4899; }
-
-        .hm-card { transition: transform 500ms cubic-bezier(0.34, 1.4, 0.64, 1), box-shadow 300ms ease; }
-        .hm-card:hover { transform: translateY(-10px) rotate(-1deg); box-shadow: 0 30px 60px rgb(0 0 0 / 40%); }
-
-        .hm-dot { transition: background-color 400ms ease, color 400ms ease, border-color 400ms ease, transform 500ms cubic-bezier(0.34, 1.56, 0.64, 1); }
-        [data-active="true"] .hm-dot { background-color: #ec4899; border-color: #ec4899; color: #fff; transform: scale(1.12); }
-        .hm-step-text { opacity: 0.35; transform: translateX(-8px); transition: opacity 500ms ease, transform 600ms cubic-bezier(0.22, 1, 0.36, 1); }
-        [data-active="true"] .hm-step-text { opacity: 1; transform: none; }
-
-        .hm-tilt { transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform 250ms cubic-bezier(0.2, 0.7, 0.2, 1); }
-        .hm-creator-img { transition: transform 700ms cubic-bezier(0.22, 1, 0.36, 1); }
-        .hm-creator:hover .hm-creator-img { transform: scale(1.08); }
-
-        @media (prefers-reduced-motion: reduce) {
-          .hb-letter { transform: none; animation: none; }
-          .hb-bob { animation: none; }
-          .hm-reveal { opacity: 1; transform: none; transition: none; }
-          .hm-marquee-track, .ic-brand-track { animation: none; }
-          .ic-brand-track { flex-wrap: wrap; width: 100%; }
-          .hm-svc-panel, .hm-svc-body, .hm-svc-image, .hm-why-row, .hm-card, .hm-dot, .hm-step-text, .hm-tilt, .hm-creator-img { transition: none; }
-          .hm-step-text { opacity: 1; transform: none; }
-        }
-      `}</style>
-
-      {/* --------------------------------------------------- Home Banner */}
-<section
-        ref={bannerRef}
-        aria-label="Influserv Collective"
-        className="relative bg-[#120B1E] text-white"
-        style={{ height: still ? "100svh" : "220svh" }}
-      >
-        <div className="sticky top-0 isolate h-[100svh] w-full overflow-hidden">
-          <div
-            className="absolute inset-0"
-            style={{ background: "linear-gradient(135deg, #EC4899, #EC4899)" }}
-          >
-            <video
-              className="h-full w-full object-cover"
-              src={videoSrc}
-              autoPlay
-              muted
-              loop
-              playsInline
-            />
-          </div>
-
-          <div
-            ref={overlayRef}
-            aria-hidden="true"
-            className="absolute inset-0 grid place-items-center bg-[#120B1E] px-4"
-            style={{ mixBlendMode: "multiply", opacity: still ? 0.88 : 1 }}
-          >
-            {!still && (
-              <div
-                ref={textRef}
-                className="font-display w-full max-w-full select-none text-center text-3xl font-black uppercase leading-none tracking-[0.04em] text-white will-change-transform sm:whitespace-nowrap sm:px-12 sm:text-6xl lg:text-8xl"
-              >
-                {WORDMARK.map((letter, index) => (
-                  <span key={index} className="hb-mask">
-                    <span
-                      className="hb-letter"
-                      style={{ animationDelay: `${index * 70}ms` }}
-                    >
-                      {letter}
-                    </span>
-                  </span>
-                ))}
+      <main>
+        {/* HERO: columns drifting up and down */}
+        <section className="hero">
+          <div className="vcs" aria-hidden="true">
+            {HCOLS.map((c, i) => (
+              <div className={"vc" + (i % 2 ? " dn" : "")} key={i} style={{ "--du": 46 + i * 7 + "s", marginTop: i % 2 ? -120 : 0 }}>
+                <div className="vi">{[...c, ...c].map((im, k) => <img key={k} src={U(im, 500)} alt="" style={{ aspectRatio: HR[(k + i) % 4] }} />)}</div>
               </div>
-            )}
-          </div>
-
-          <h1 className="sr-only">
-            Influserv Collective: culture-first creators, measurable brand impact
-          </h1>
-
-          {!still && (
-            <div
-              ref={introRef}
-              className="pointer-events-none absolute inset-x-0 bottom-0 z-10 flex items-end justify-between px-5 pb-7 sm:px-12 sm:pb-12"
-            >
-              <p className="max-w-[14rem] text-[10px] font-bold uppercase tracking-[0.18em] text-white/80 sm:max-w-xs sm:text-xs">
-                {SMALL_INTRO}
-              </p>
-
-              <div className="flex items-center gap-3">
-                <span className="hidden text-[11px] font-bold uppercase tracking-[0.2em] text-white/80 sm:block">
-                  Scroll
-                </span>
-                <span className="hb-bob grid h-10 w-10 place-items-center rounded-full border border-white/40 sm:h-12 sm:w-12">
-                  <ArrowDown size={16} />
-                </span>
-              </div>
-            </div>
-          )}
-
-          <div
-            ref={shadeRef}
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#120B1E] via-[#120B1E]/60 to-transparent"
-            style={{ opacity: still ? 1 : 0 }}
-          />
-
-          <div
-            ref={copyRef}
-            className="absolute inset-x-0 bottom-14 z-20 px-5 sm:bottom-24 sm:px-12"
-            style={{
-              opacity: still ? 1 : 0,
-              pointerEvents: still ? "auto" : "none",
-            }}
-          >
-            <div
-              data-scroll-item
-              data-speed="0.04"
-              className="mx-auto flex w-full max-w-[1350px] flex-col justify-between gap-5 lg:flex-row lg:items-end lg:gap-7"
-            >
-              <div>
-                <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-[#EC4899] sm:text-xs">
-                  Influserv Collective
-                </p>
-                <p className="font-display mt-2 max-w-3xl text-2xl font-black leading-[1.08] tracking-[-0.03em] sm:mt-3 sm:text-5xl lg:text-6xl">
-                  {HEADLINE.map((line) => (
-                    <span key={line} className="block">
-                      {line}
-                    </span>
-                  ))}
-                </p>
-              </div>
-
-              <div className="max-w-md">
-                <p className="text-xs leading-6 text-white/85 sm:text-base sm:leading-7">
-                  {SUBTEXT}
-                </p>
-                <div className="mt-4 flex flex-wrap gap-2.5 sm:mt-6 sm:gap-3">
-                  <button
-                    type="button"
-                    onClick={() => onOpenInquiry?.(null)}
-                    className="inline-flex items-center gap-2 rounded-full bg-[#EC4899] px-5 py-3 text-xs font-bold uppercase tracking-wider text-white transition hover:bg-white hover:text-[#120B1E] sm:px-7 sm:py-4 sm:text-sm"
-                  >
-                    Partner with us <ArrowUpRight size={15} />
-                  </button>
-                  <a
-                    href={routes.findInfluencers}
-                    className="inline-flex items-center gap-2 rounded-full border border-white/40 px-5 py-3 text-xs font-bold uppercase tracking-wider text-white backdrop-blur-sm transition hover:bg-white hover:text-[#120B1E] sm:px-7 sm:py-4 sm:text-sm"
-                  >
-                    Find influencers
-                  </a>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ------------------------------------------------- Marquee */}
-      <div
-        className="space-y-2 overflow-hidden border-y border-white/10 py-4"
-        aria-hidden="true"
-      >
-        {[false, true].map((slow) => (
-          <div key={String(slow)} className="overflow-hidden">
-            <div className={`hm-marquee-track ${slow ? "slow" : ""}`}>
-              {[0, 1].map((copy) => (
-                <ul key={copy} className="flex shrink-0 items-center">
-                  {[...MARQUEE, ...MARQUEE].map((word, index) => (
-                    <li
-                      key={`${copy}-${index}`}
-                      className="flex shrink-0 items-center"
-                    >
-                      <span
-                        className={`whitespace-nowrap px-6 text-2xl font-black uppercase tracking-tight sm:px-10 sm:text-4xl lg:text-5xl ${
-                          slow ? "hm-outline" : "text-white/85"
-                        }`}
-                      >
-                        {word}
-                      </span>
-                      <span className="text-xl text-[#EC4899] sm:text-2xl lg:text-3xl">
-                        ✦
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              ))}
-            </div>
-          </div>
-        ))}
-      </div>
-
-      {/* ----------------------------------------------- Services */}
- <section
-        id="services"
-        className="rounded-t-[32px] bg-white px-4 py-16 text-[#120B1E] sm:rounded-t-[48px] sm:px-10 sm:py-24"
-      >
-        <div className="mx-auto max-w-[1400px]">
-          <div
-            data-scroll-item
-            data-speed="0.03"
-            className="hm-reveal mb-10 flex flex-col justify-between gap-5 md:mb-14 md:flex-row md:items-end"
-          >
-            <div>
-              <Tag>The services</Tag>
-              <h2 className="font-display mt-3 max-w-3xl text-2xl font-black leading-[1.08] tracking-tight sm:text-4xl lg:text-5xl">
-                We make creator things happen
-                <span className="text-[#EC4899]">.</span>
-              </h2>
-            </div>
-            <p className="max-w-sm text-xs leading-6 text-[#120B1E]/65 sm:text-sm sm:leading-7 lg:text-base">
-              From discovering standout talent to helping creators grow, we bring
-              people and brands together.
-            </p>
-          </div>
-
-          <ul>
-            {services.map((service, index) => {
-              const isOpen = openService === index;
-              return (
-                <li
-                  key={service.title}
-                  className="hm-reveal border-t border-[#120B1E]/15 last:border-b"
-                >
-                  <button
-                    type="button"
-                    aria-expanded={isOpen}
-                    aria-controls={`hm-service-${index}`}
-                    onPointerDown={(event) => {
-                      lastPointer.current = event.pointerType;
-                    }}
-                    onPointerEnter={(event) => {
-                      lastPointer.current = event.pointerType;
-                      if (event.pointerType === "mouse") setOpenService(index);
-                    }}
-                    onClick={() => handleRowClick(index)}
-                    className="group flex w-full cursor-pointer items-center gap-3 py-5 text-left sm:gap-8 sm:py-7"
-                  >
-                    <span className="w-6 shrink-0 text-xs font-bold tabular-nums text-[#120B1E]/45 sm:w-12 sm:text-sm">
-                      {String(index + 1).padStart(2, "0")}
-                    </span>
-                    <span
-                      className={`flex-1 text-xl font-black leading-tight tracking-tight transition-all duration-500 sm:text-4xl lg:text-5xl ${
-                        isOpen
-                          ? "text-[#120B1E]"
-                          : "text-[#120B1E]/25 group-hover:translate-x-2"
-                      }`}
-                    >
-                      {service.title}
-                    </span>
-                    <span
-                      className={`grid h-9 w-9 shrink-0 place-items-center rounded-full border transition-all duration-500 sm:h-12 sm:w-12 lg:h-14 lg:w-14 ${
-                        isOpen
-                          ? "rotate-45 border-[#EC4899] bg-[#EC4899] text-white"
-                          : "border-[#120B1E]/25"
-                      }`}
-                    >
-                      <ArrowUpRight size={18} />
-                    </span>
-                  </button>
-
-                  <div
-                    id={`hm-service-${index}`}
-                    className="hm-svc-panel"
-                    data-open={isOpen}
-                  >
-                    <div>
-                      <div className="hm-svc-body grid gap-5 pb-6 sm:grid-cols-[1.1fr_0.9fr] sm:gap-10 sm:pb-12 sm:pl-20">
-                        <div
-                          data-scroll-item
-                          data-speed="0.04"
-                          className="h-48 overflow-hidden rounded-xl sm:h-72 sm:rounded-2xl"
-                        >
-                          <img
-                            src={service.image}
-                            alt={service.title}
-                            loading="lazy"
-                            className="hm-svc-image h-full w-full object-cover"
-                          />
-                        </div>
-                        <div className="flex flex-col justify-center">
-                          <p className="text-xs leading-6 text-[#120B1E]/70 sm:text-sm sm:leading-7 lg:text-base">
-                            {service.description}
-                          </p>
-                          <div className="mt-4 flex flex-wrap gap-1.5 sm:mt-5 sm:gap-2">
-                            {service.points.map((point) => (
-                              <span
-                                key={point}
-                                className="rounded-full border border-[#120B1E]/20 px-2.5 py-1.5 text-[10px] font-semibold sm:px-3 sm:py-2 sm:text-xs"
-                              >
-                                {point}
-                              </span>
-                            ))}
-                          </div>
-                          <div className="mt-5 flex flex-wrap items-center gap-3 sm:mt-7">
-                            {service.to && (
-                              <Link
-                                to={service.to}
-                                className="inline-flex w-fit items-center gap-2 rounded-full bg-[#120B1E] px-5 py-3 text-xs font-bold text-white transition hover:bg-[#EC4899] sm:px-6 sm:py-3.5 sm:text-sm"
-                              >
-                                Explore service <ArrowUpRight size={15} />
-                              </Link>
-                            )}
-                            <button
-                              type="button"
-                              onClick={() => onOpenInquiry?.(service.title)}
-                              className="inline-flex w-fit cursor-pointer items-center gap-2 rounded-full border border-[#120B1E]/25 px-5 py-3 text-xs font-bold text-[#120B1E] transition hover:border-[#EC4899] hover:text-[#EC4899] sm:px-6 sm:py-3.5 sm:text-sm"
-                            >
-                              Enquire now
-                            </button>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
-      </section>
-
-    {/* ---------------------------------------------------- Why */}
-      <section className="px-5 py-16 sm:px-10 sm:py-24">
-        <div className="mx-auto grid max-w-[1350px] gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
-          <div
-            data-scroll-item
-            data-speed="-0.03"
-            className="lg:sticky lg:top-28 lg:self-start"
-          >
-            <div className="hm-reveal">
-              <Tag>Why Influserv</Tag>
-            </div>
-            <h2 className="hm-reveal font-display mt-2 text-2xl font-black leading-[1.08] tracking-[-0.03em] sm:text-4xl lg:text-5xl">
-              Your best brand collaboration platform
-              <span className="text-[#EC4899]">.</span>
-            </h2>
-            <p className="hm-reveal mt-4 max-w-sm text-xs leading-6 text-white/65 sm:text-sm sm:leading-7">
-              Influserv is more than a brand collaboration platform. We focus on:
-            </p>
-            <p className="hm-reveal mt-6 max-w-sm rounded-2xl border border-[#EC4899]/40 bg-[#EC4899]/10 p-4 text-xs font-semibold leading-6 text-[#EC4899]">
-              All influencers are reviewed for performance and authenticity — not
-              just follower counts.
-            </p>
-          </div>
-
-          <ol data-scroll-item data-speed="0.04">
-            {whyFeatures.map((feature, index) => (
-              <li
-                key={feature}
-                className="hm-reveal hm-why-row flex items-center gap-4 border-t border-white/15 py-5 last:border-b sm:gap-6 sm:py-6"
-                style={{ transitionDelay: `${index * 80}ms` }}
-              >
-                <span className="hm-outline text-2xl font-black leading-none tracking-[-0.04em] sm:text-4xl lg:text-5xl">
-                  0{index + 1}
-                </span>
-                <span className="text-base font-bold tracking-tight sm:text-xl lg:text-2xl">
-                  {feature}
-                </span>
-              </li>
             ))}
-          </ol>
-        </div>
-      </section>
-
-      {/* -------------------------------------------------- Reach */}
-      <section className="px-5 pb-16 sm:px-10 sm:pb-24">
-        <div className="mx-auto max-w-[1350px]">
-          <div
-            data-scroll-item
-            data-speed="0.03"
-            className="hm-reveal mb-8 sm:mb-10"
-          >
-            <Tag>Find influencers</Tag>
-            <h2 className="font-display mt-2 text-2xl font-black leading-[1.08] tracking-[-0.03em] sm:text-4xl lg:text-5xl">
-              Pick your reach<span className="text-[#EC4899]">.</span>
-            </h2>
           </div>
-
-          <div
-            data-scroll-item
-            data-speed="0.04"
-            className="grid items-end gap-4 sm:gap-5 lg:grid-cols-3"
-          >
-            {reach.map((tier, index) => {
-              const heights = [
-                "lg:min-h-[260px]",
-                "lg:min-h-[320px]",
-                "lg:min-h-[380px]",
-              ];
-              const cardBg =
-                tier.color === "#FFD928" ? "#F472B6" : tier.color;
-              const isDark =
-                tier.color === "#FFD928" ? false : tier.dark;
-
-              return (
-                <article
-                  key={tier.title}
-                  className={`hm-reveal hm-card flex min-h-[220px] flex-col justify-between rounded-2xl p-6 sm:p-7 ${heights[index]}`}
-                  style={{
-                    backgroundColor: cardBg,
-                    color: isDark ? "#120B1E" : "#fff",
-                    transitionDelay: `${index * 120}ms`,
-                  }}
-                >
-                  <p className="text-[10px] font-bold uppercase tracking-[0.2em] opacity-70 sm:text-[11px]">
-                    Tier 0{index + 1}
-                  </p>
-                  <div>
-                    <p className="font-display text-3xl font-black leading-none tracking-[-0.04em] sm:text-4xl lg:text-5xl">
-                      {tier.range}
-                    </p>
-                    <h3 className="mt-3 text-lg font-black tracking-[-0.02em] sm:text-xl lg:text-2xl">
-                      {tier.title}
-                    </h3>
-                    <p className="mt-2 max-w-xs text-xs leading-5 opacity-80 sm:text-sm sm:leading-6">
-                      {tier.text}
-                    </p>
-                    <button
-                      type="button"
-                      onClick={() => onOpenInquiry?.(tier.title)}
-                      className="mt-5 inline-flex items-center gap-1.5 rounded-full px-4 py-2.5 text-xs font-bold transition hover:opacity-80"
-                      style={{
-                        backgroundColor: isDark ? "#120B1E" : "#fff",
-                        color: isDark ? "#fff" : "#120B1E",
-                      }}
-                    >
-                      Find them <ArrowUpRight size={14} />
-                    </button>
-                  </div>
-                </article>
-              );
-            })}
+          <div className="pass" style={{ "--r": "-6deg", left: "9vw", top: "30vh" }}>✓ Verified creator</div>
+          <div className="pass" style={{ "--r": "5deg", right: "9vw", top: "58vh", animationDelay: "-3s" }}>★ Now booking</div>
+          <div className="hc">
+            <span className="lab">Influencers · Talent · Media · Experiences</span>
+            <h1>Where creators become <span className="sf">household names.</span></h1>
+            <p>Influserv connects brands, creators, models, artists and media. We train, represent, book and showcase talent, and run the campaigns that get them seen.</p>
+            <div className="row"><a href="/contact" className="btn">Partner with us →</a><a href="/creators" className="btn o">Meet the creators</a></div>
           </div>
-        </div>
-      </section>
+          <div className="scr">SCROLL<i /></div>
+        </section>
 
-      {/* ----------------------------------------------- Creators */}
-      <section
-        ref={creatorsSectionRef}
-        className="rounded-t-[28px] bg-white px-5 py-16 text-[#120B1E] sm:rounded-t-[40px] sm:px-10 sm:py-20"
+        <div className="tick" aria-hidden="true"><div>{[0, 1].map((k) => ["Influencers", "Models", "Actors", "Creators", "Artists", "Brands", "Fashion shows", "Ad films"].map((t) => <span key={t + k}>{t} ✦</span>))}</div></div>
+
+        {/* DIVISIONS: stacked deck */}
+        <section className="deck pad" id="divisions">
+          <span className="lab">Five divisions</span>
+          <h2 className="rv">One ecosystem, <span className="sf">five stages.</span></h2>
+          <div style={{ marginTop: 50 }}>
+            {DIVS.map(([n, t, im, pts, href], i) => (
+              <article className={`dk t${i}`} style={{ "--n": i }} key={n}>
+                <div className="im"><img src={U(im, 1000)} alt={n} loading="lazy" /></div>
+                <div className="tx">
+                  <div className="no"><span>ADMIT ONE</span><span>0{i + 1} / 05</span></div>
+                  <div><h3>{n}</h3><p>{t}</p></div>
+                  <ul>{pts.map((p) => <li key={p}>{p}</li>)}</ul>
+                  <a className="go" href={href}>Explore →</a>
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        {/* COLLAGE: scroll-scrubbed assemble */}
+        <section className="cg">
+          <div className="st pad">
+            <div className="hd"><span className="lab">Everything connects</span><h2>Scattered talent. <span className="sf">One ecosystem.</span></h2><p className="sub">Keep scrolling and watch it come together: media, talent, training and experiences, working as one.</p></div>
+            <div className="gr">{WALL.map(([im], i) => <div key={i}><img src={U(im, 600)} alt="" loading="lazy" /></div>)}</div>
+          </div>
+        </section>
+
+
+        {/* THREE DOORS */}
+        <section className="sx pad dark" id="doors">
+          <h2 className="hd2 rv">Brand, creator, or just starting out?</h2>
+          <div className="doors">
+            {DOORS.map(([t, s, im, d, cta, href], i) => (
+              <article className={"door" + (dr === i ? " on" : "")} key={t} tabIndex={0} onMouseEnter={() => setDr(i)} onFocus={() => setDr(i)} onClick={() => setDr(i)}>
+                <img src={U(im, 1000)} alt="" loading="lazy" />
+                <small>0{i + 1}</small><h3>{t}</h3><span style={{ fontSize: ".82rem", opacity: .8 }}>{s}</span>
+                <div className="mo"><p>{d}</p><a href={href} className="btn">{cta} →</a></div>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        {/* INFLUSERV SOCIAL: phone feed */}
+       {/* INFLUSERV SOCIAL: phone feed */}
+<section className="ph bg-white text-[#120B1E]" id="social">
+  <div className="st pad">
+    <div className="l">
+      <h2 key={"h" + phI} className="sw text-[#120B1E]">
+        {PHT[phI][0]}
+      </h2>
+      <p key={"p" + phI} className="sw text-neutral-600">
+        {PHT[phI][1]}
+      </p>
+      <a
+        href="/social"
+        className="btn text-white"
+        style={{ background: "#000", borderColor: "#000" }}
       >
-        <div className="mx-auto max-w-[1350px]">
-          <div
-            data-scroll-item
-            data-speed="0.03"
-            className="mb-8 flex flex-col justify-between gap-4 sm:mb-10 sm:flex-row sm:items-end"
-            style={{
-              opacity: creatorsVisible ? 1 : 0,
-              transform: creatorsVisible
-                ? "translateY(0px)"
-                : "translateY(32px)",
-              transition:
-                "opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1)",
-            }}
-          >
-            <div>
-              <Tag>Top influencers</Tag>
-              <h2 className="font-display mt-2 text-2xl font-black leading-[1.08] tracking-[-0.03em] sm:text-4xl lg:text-5xl">
-                The trendsetters<span className="text-[#EC4899]">.</span>
-              </h2>
+        Follow Influserv Social →
+      </a>
+    </div>
+
+    <div className="phone shadow-2xl" aria-hidden="true">
+      <div className="scr2">
+        <div className="bar2">influserv.social</div>
+        <div className="fd">
+          {POSTS.map(([t, c, im]) => (
+            <div className="pst" key={t}>
+              <div className="h">
+                <i />
+                influserv.social · {t}
+              </div>
+              <img src={U(im, 500)} alt="" loading="lazy" />
+              <div className="a">♡ ✉ ➤</div>
+              <p>{c}</p>
             </div>
-            <a
-              href={routes?.creators || "#"}
-              className="inline-flex w-fit items-center gap-2 rounded-full bg-[#120B1E] px-5 py-3 text-xs font-bold uppercase tracking-wider text-white transition hover:bg-[#EC4899]"
-            >
-              View all creators <ArrowUpRight size={14} />
-            </a>
-          </div>
-
-          <div className="grid grid-cols-2 gap-3.5 sm:gap-5 lg:grid-cols-4">
-            {creators.map((person, index) => {
-              const isOpen = openCreator === index;
-              const cleanName = String(person?.name || "Creator");
-              const rawHandle = String(person?.handle || cleanName)
-                .replace("@", "")
-                .toLowerCase()
-                .replace(/[^a-z0-9._]/g, "");
-              const instaUrl =
-                person?.instagram || `https://instagram.com/${rawHandle}`;
-              const cardDelay = `${(index % 4) * 80 + Math.floor(index / 4) * 120 + 60}ms`;
-
-              return (
-                <article
-                  key={cleanName + index}
-                  style={{
-                    opacity: creatorsVisible ? 1 : 0,
-                    transform: creatorsVisible
-                      ? "translateY(0px) scale(1)"
-                      : "translateY(42px) scale(0.96)",
-                    transition: `opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1) ${
-                      creatorsVisible ? cardDelay : "0ms"
-                    }, transform 0.6s cubic-bezier(0.22, 1, 0.36, 1) ${
-                      creatorsVisible ? cardDelay : "0ms"
-                    }`,
-                  }}
-                >
-                  <div className="group relative aspect-[4/5] w-full overflow-hidden rounded-none bg-[#120B1E] shadow-sm">
-                    <img
-                      src={person?.image || ""}
-                      alt={cleanName}
-                      loading="lazy"
-                      className="h-full w-full rounded-none object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-                      style={{
-                        transform: isOpen ? "scale(1.08)" : undefined,
-                      }}
-                    />
-
-                    <div
-                      className="pointer-events-none absolute inset-0 rounded-none"
-                      style={{
-                        background:
-                          "linear-gradient(to top, rgba(18,11,30,0.85) 0%, rgba(18,11,30,0.15) 55%, transparent 100%)",
-                      }}
-                    />
-
-                    <div
-                      className="absolute inset-x-3.5 bottom-3.5 z-10 flex items-end justify-between gap-2 transition-all duration-300 sm:inset-x-4 sm:bottom-4"
-                      style={{
-                        opacity: isOpen ? 0 : 1,
-                        transform: isOpen ? "translateY(10px)" : "translateY(0)",
-                        pointerEvents: isOpen ? "none" : "auto",
-                      }}
-                    >
-                      <div className="text-white">
-                        <h3 className="text-sm font-extrabold leading-tight sm:text-base lg:text-lg">
-                          {cleanName}
-                        </h3>
-                        <p className="mt-0.5 text-[11px] font-medium text-white/80 sm:text-xs">
-                          {person?.location || person?.category || ""}
-                        </p>
-                      </div>
-
-                      <button
-                        type="button"
-                        onClick={() => setOpenCreator(index)}
-                        aria-label={`Open ${cleanName} details`}
-                        className="grid h-8 w-8 shrink-0 cursor-pointer place-items-center rounded-full bg-white text-[#120B1E] shadow-md transition-transform duration-300 hover:scale-110 active:scale-95 sm:h-9 sm:w-9"
-                      >
-                        <Plus size={16} strokeWidth={2.5} />
-                      </button>
-                    </div>
-
-                    <div
-                      className="absolute inset-0 z-20 flex flex-col justify-between rounded-none p-4 text-white sm:p-5"
-                      style={{
-                        backgroundColor: "#EC4899",
-                        transform: isOpen ? "translateY(0%)" : "translateY(100%)",
-                        transition:
-                          "transform 0.48s cubic-bezier(0.22, 1, 0.36, 1)",
-                        pointerEvents: isOpen ? "auto" : "none",
-                      }}
-                    >
-                      <div>
-                        <p
-                          className="text-xs font-semibold leading-5 text-white"
-                          style={{
-                            opacity: isOpen ? 1 : 0,
-                            transform: isOpen
-                              ? "translateY(0)"
-                              : "translateY(12px)",
-                            transition: isOpen
-                              ? "opacity 0.4s ease 0.12s, transform 0.4s cubic-bezier(0.22, 1, 0.36, 1) 0.12s"
-                              : "none",
-                          }}
-                        >
-                          {person?.bio ||
-                            person?.description ||
-                            `${cleanName} is a ${
-                              person?.category || "featured"
-                            } creator crafting culture-first campaigns and audience-driven stories.`}
-                        </p>
-
-                        {(person?.location || person?.category) && (
-                          <p
-                            className="mt-3 text-[11px] font-bold text-white/90 sm:text-xs"
-                            style={{
-                              opacity: isOpen ? 1 : 0,
-                              transform: isOpen
-                                ? "translateY(0)"
-                                : "translateY(12px)",
-                              transition: isOpen
-                                ? "opacity 0.4s ease 0.2s, transform 0.4s cubic-bezier(0.22, 1, 0.36, 1) 0.2s"
-                                : "none",
-                            }}
-                          >
-                            {person?.location || person?.category}
-                          </p>
-                        )}
-
-                        <div
-                          className="mt-4 flex items-center gap-2"
-                          style={{
-                            opacity: isOpen ? 1 : 0,
-                            transform: isOpen
-                              ? "translateY(0)"
-                              : "translateY(12px)",
-                            transition: isOpen
-                              ? "opacity 0.4s ease 0.28s, transform 0.4s cubic-bezier(0.22, 1, 0.36, 1) 0.28s"
-                              : "none",
-                          }}
-                        >
-                          <a
-                            href={instaUrl}
-                            target="_blank"
-                            rel="noreferrer"
-                            aria-label={`${cleanName} Instagram`}
-                            className="grid h-8 w-8 place-items-center rounded-md border border-white/60 text-white transition-all duration-200 hover:-translate-y-0.5 hover:bg-white hover:text-[#EC4899]"
-                          >
-                            <Instagram size={15} />
-                          </a>
-                        </div>
-                      </div>
-
-                      <div className="flex items-center justify-between pt-3">
-                        <span className="text-[11px] font-extrabold uppercase tracking-wider text-white/90">
-                          {person?.followers || ""}
-                        </span>
-
-                        <button
-                          type="button"
-                          onClick={() => setOpenCreator(null)}
-                          aria-label={`Close ${cleanName} details`}
-                          className="grid h-8 w-8 shrink-0 cursor-pointer place-items-center rounded-full bg-white text-[#120B1E] shadow-md transition-transform duration-300 hover:scale-110 active:scale-95 sm:h-9 sm:w-9"
-                          style={{
-                            transform: isOpen ? "rotate(0deg)" : "rotate(90deg)",
-                          }}
-                        >
-                          <Minus size={16} strokeWidth={2.5} />
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                </article>
-              );
-            })}
-          </div>
+          ))}
         </div>
-      </section>
+      </div>
+    </div>
 
-      {/* -------------------------------------------------- Steps */}
-      <section className="px-5 py-16 sm:px-10 sm:py-24">
-        <div className="mx-auto grid max-w-[1350px] gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
-          <div
-            data-scroll-item
-            data-speed="-0.03"
-            className="lg:sticky lg:top-28 lg:self-start"
-          >
-            <div className="hm-reveal">
-              <Tag>How it works</Tag>
-            </div>
-            <h2 className="hm-reveal font-display mt-2 text-2xl font-black leading-[1.08] tracking-[-0.03em] sm:text-4xl lg:text-5xl">
-              Get started in minutes<span className="text-[#EC4899]">.</span>
-            </h2>
-
-            <div
-              ref={trustRef}
-              className="hm-reveal mt-8 max-w-sm rounded-2xl bg-[#EC4899] p-6 text-white"
-            >
-              <p className="font-display text-3xl font-black leading-none tracking-[-0.04em] sm:text-4xl lg:text-5xl">
-                <CountUp value={50} active={trustActive} />+
-              </p>
-              <p className="mt-2 text-xs font-black uppercase tracking-wider">
-                Trusted by 50+ brands in India
-              </p>
-              <p className="mt-2.5 text-xs leading-6 text-white/90 sm:text-sm">
-                From fashion to tech, Influserv helps brands influence better.
-                Join those amplifying their brand voice with authentic creators.
-              </p>
-            </div>
-          </div>
-
-          <div className="relative">
-            <div
-              className="absolute bottom-5 left-[17px] top-5 w-[2px] bg-white/15"
-              aria-hidden="true"
-            >
-              <div
-                ref={lineRef}
-                className="h-full w-full origin-top bg-[#EC4899]"
-                style={{ transform: "scaleY(0)" }}
-              />
-            </div>
-            <ol ref={stepsRef} className="relative space-y-7 sm:space-y-9">
-              {steps.map((step, index) => (
-                <li
-                  key={step}
-                  ref={(el) => (stepRefs.current[index] = el)}
-                  data-active="false"
-                  className="flex items-center gap-4 sm:gap-6"
-                >
-                  <span className="hm-dot grid h-9 w-9 shrink-0 place-items-center rounded-full border border-white/25 bg-[#120B1E] text-xs font-black">
-                    0{index + 1}
-                  </span>
-                  <span className="hm-step-text text-base font-bold tracking-tight sm:text-lg lg:text-xl">
-                    {step}
-                  </span>
-                </li>
-              ))}
-            </ol>
-          </div>
+    <div className="r text-[#120B1E]">
+      {["Instagram", "Facebook", "YouTube"].map((p, i) => (
+        <div className={"pl" + (phI === i ? " on" : "")} key={p}>
+          <i />
+          {p}
         </div>
-      </section>
+      ))}
+      <span className="text-neutral-500" style={{ fontSize: ".8rem", marginTop: 8 }}>
+        News · Reels · Campaign portfolio
+      </span>
+    </div>
+  </div>
+</section>
 
-    {/* ------------------------------------------- Brands Work With Us */}
-{/* ------------------------------------------- Brands Work With Us */}
-      <section className="overflow-hidden border-y border-white/10 bg-[#120B1E] px-5 py-14 text-white sm:px-10 sm:py-20">
-        <style>{`
-          .bw-logo-track {
-            display: flex;
-            width: max-content;
-            animation: bw-logo-scroll 42s linear infinite;
-          }
-          .bw-logo-track:hover {
-            animation-play-state: paused;
-          }
-          @keyframes bw-logo-scroll {
-            0% { transform: translateX(0); }
-            100% { transform: translateX(-50%); }
-          }
-          @media (prefers-reduced-motion: reduce) {
-            .bw-logo-track {
-              animation: none;
-              flex-wrap: wrap;
-              width: 100%;
-            }
-          }
-        `}</style>
-
-        <div className="mx-auto max-w-[1400px]">
-          {/* Header */}
-          <div
-            data-scroll-item
-            data-speed="0.03"
-            className="hm-reveal flex flex-col justify-between gap-4 lg:flex-row lg:items-end"
-          >
-            <div>
-              <Tag>Brands work with us</Tag>
-              <h2 className="font-display mt-2 max-w-2xl text-2xl font-black uppercase leading-tight tracking-tight sm:text-3xl lg:text-4xl">
-                Trusted by modern brands<span className="text-[#EC4899]">.</span>
-              </h2>
+        {/* TALENT MANAGEMENT: the word rolls as you scroll */}
+        <section className="rl2" id="casting">
+          <div className="st">
+            <div className="bgs" aria-hidden="true">{ROLES_R.map(([, im], i) => <img key={i} className={ri === i ? "on" : ""} src={U(im, 1400)} alt="" loading="lazy" />)}</div>
+            <div className="c">
+              <p className="pre">Need a</p>
+              <div className="win" aria-hidden="true"><div className="strip">{ROLES_R.map(([r]) => <span key={r}>{r}</span>)}</div></div>
+              <p className="post">for your next project?</p>
+              <p className="sm">Talent Management sources and books models, actors, influencers, artists and celebrities across India. Freelancers and non-exclusive talent included.</p>
+              <a className="btn" href="/talent-management">Request talent →</a>
             </div>
-
-            <p className="max-w-md text-xs leading-6 text-white/65 sm:text-sm">
-              From emerging D2C labels to established consumer names, brands partner
-              with Influserv to launch creator-led campaigns that convert.
-            </p>
+            <div className="cnt" aria-hidden="true">0{ri + 1} / 0{ROLES_R.length}</div>
           </div>
+        </section>
 
-          {/* Auto-Moving Logo Strip */}
-          <div className="relative mt-8 overflow-hidden">
-            <div className="bw-logo-track">
-              {[0, 1].map((copy) => {
-                const items = [
-                  { name: "Amukti", logo: "/videos/logos/828c35e3-7d5d-46f0-b81f-ca6e1a071600_AMUKTI.jpg" },
-                  { name: "Brio", logo: "/videos/logos/14012020053719409_brio.png" },
-                  { name: "Caprese", logo: "/videos/logos/Caprese-Logo-Horizontal_1509x.webp" },
-                  { name: "De Moza", logo: "/videos/logos/De-Moza-Logo.png" },
-                  { name: "DHM", logo: "/videos/logos/DHM_Composite_Color.png" },
-                  { name: "GICW", logo: "/videos/logos/GICW (1) (1).jpg" },
-                  { name: "HiLite Mall", logo: "/videos/logos/HiLiteMall-Calicut-Logo (1).jpg" },
-                  { name: "Joyalukkas", logo: "/videos/logos/JOY_ALUKKAS (1).png" },
-                  { name: "LuLu Celebrate", logo: "/videos/logos/Lulu-celebrate (1).jpg" },
-                  { name: "LuLu Fashion Week", logo: "/videos/logos/lulu-fashion-week (1) (1).png" },
-                  { name: "Malabar Gold", logo: "/videos/logos/malabarloogooo.jpg" },
-                  { name: "American Tourister", logo: "/videos/logos/New-AT-Logo-with-red-patch-scaled.jpg" },
-                  { name: "NSE", logo: "/videos/logos/NSE_EQ_INE611L01021.png" },
-                  { name: "Peter England", logo: "/videos/logos/peter-england-logo-png_seeklogo-...png" },
-                  { name: "Viviana Mall", logo: "/videos/logos/Ruff-Viviana-Mall-Thane-Mumbai.w...png" },
-                  { name: "Safari", logo: "/videos/logos/Safari-1920-x1080-px.jpg" },
-                  { name: "Times of India", logo: "/videos/logos/TIMES OF INDIA (1).png" },
-                ];
-
-                return (
-                  <div
-                    key={copy}
-                    className="flex shrink-0 items-center gap-4 pr-4 sm:gap-5 sm:pr-5"
-                    aria-hidden={copy === 1}
-                  >
-                    {items.map((brand) => (
-                      <div
-                        key={`${copy}-${brand.name}`}
-                        className="group flex h-20 w-40 shrink-0 items-center justify-center rounded-2xl border border-white/10 bg-white px-4 transition duration-300 hover:border-[#EC4899] hover:shadow-[0_0_24px_rgba(236,72,153,0.28)] sm:h-24 sm:w-48"
-                      >
-                        <img
-                          src={brand.logo}
-                          alt={brand.name}
-                          loading="lazy"
-                          onError={(e) => {
-                            e.currentTarget.style.display = "none";
-                            const fallback = e.currentTarget.nextElementSibling;
-                            if (fallback) fallback.style.display = "block";
-                          }}
-                          className="max-h-11 w-auto max-w-full object-contain transition duration-300 group-hover:scale-105 sm:max-h-14"
-                        />
-                        <span className="font-display hidden text-center text-xs font-bold uppercase tracking-wider text-[#120B1E] sm:text-sm">
-                          {brand.name}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Bottom CTA Strip */}
-          <div className="hm-reveal mt-8 flex flex-col items-start justify-between gap-4 rounded-2xl border border-white/10 bg-white/[0.03] px-5 py-4 text-white sm:flex-row sm:items-center sm:px-7">
-            <p className="text-xs font-medium text-white/80">
-              Looking to run a creator campaign for your brand?
-            </p>
-            <button
-              type="button"
-              onClick={() => onOpenInquiry?.("Brand Campaign")}
-              className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-[#EC4899] px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-white transition hover:bg-white hover:text-[#120B1E]"
-            >
-              Work with us <ArrowUpRight size={14} />
-            </button>
-          </div>
-        </div>
-      </section>
-
-      {/* -------------------------------------------------- Final CTA */}
-      <section className="relative overflow-hidden bg-[#EC4899] px-5 py-16 text-white sm:px-10 sm:py-24">
-        <span
-          aria-hidden="true"
-          data-scroll-item
-          data-speed="-0.06"
-          className="pointer-events-none absolute -bottom-8 left-1/2 -translate-x-1/2 select-none whitespace-nowrap font-display font-black leading-none tracking-[-0.04em] text-white/10"
-          style={{ fontSize: "min(22vw, 18rem)" }}
-        >
-          INFLUSERV
-        </span>
-
+  {/* CREATORS: giant names fill with photos */}
+<section
+  className="sx pad nmx"
+  id="creators"
+  style={{ backgroundColor: "#ffffff", color: "#120B1E" }}
+>
+  <h2 className="an rv" style={{ color: "#120B1E" }}>
+    The roster
+  </h2>
+  <p className="intro" style={{ color: "rgba(18, 11, 30, 0.7)" }}>
+    Scroll, or hover a name. Sample roster, replace with your own creators and photos.
+  </p>
+  <div>
+    {CRE.map(([n, t, im], i) => {
+      const [f, l] = n.split(" ");
+      return (
         <div
-          data-scroll-item
-          data-speed="0.04"
-          className="relative mx-auto max-w-[1350px] text-center"
+          className={"row" + (cn === i ? " on" : "")}
+          key={n}
+          onMouseEnter={() => setCn(i)}
         >
-          <h2 className="hm-reveal font-display mx-auto max-w-3xl text-2xl font-black leading-[1.08] tracking-[-0.03em] sm:text-4xl lg:text-5xl">
-            Let&apos;s make something people talk about.
-          </h2>
-          <p className="hm-reveal mx-auto mt-4 max-w-lg text-xs leading-6 text-white/90 sm:text-sm sm:leading-7 lg:text-base">
-            Whether you&apos;re a brand looking for the right voice or a creator
-            ready to grow, start the conversation today.
-          </p>
-
-          <div className="hm-reveal mt-8 flex flex-wrap items-center justify-center gap-3">
-            <button
-              type="button"
-              onClick={() => onOpenInquiry?.(null)}
-              className="inline-flex items-center gap-2 rounded-full bg-[#120B1E] px-6 py-3 text-xs font-bold uppercase tracking-wider text-white transition hover:bg-white hover:text-[#120B1E]"
+          <a className="nm" href="/creators" aria-label={n}>
+            <span className="o" aria-hidden="true">
+              {f}
+            </span>
+            <span
+              className="f"
+              aria-hidden="true"
+              style={{ backgroundImage: `url(${U(im, 900)})` }}
             >
-              Partner with us <ArrowUpRight size={15} />
-            </button>
-            <a
-              href={routes.academy}
-              className="inline-flex items-center gap-2 rounded-full border border-white/70 px-6 py-3 text-xs font-bold uppercase tracking-wider text-white transition hover:bg-white hover:text-[#EC4899]"
-            >
-              Join as a creator
-            </a>
+              {f}
+            </span>
+          </a>
+          <div className="mt">
+            <b>{l}</b>
+            <span>{t}</span>
+            <br />
+            <a href="/creators">View profile →</a>
           </div>
         </div>
-      </section>
+      );
+    })}
+  </div>
+  <a className="all" href="/creators">
+    See all creators →
+  </a>
+</section>
 
-  
+        {/* EXPERIENCES: full-screen posters wipe over each other */}
+        <section className="xw" id="experiences">
+          <div className="st">
+            {XP.map(([t, d, im, tg], i) => (
+              <div className="xp" key={t} style={i ? { clipPath: "inset(100% 0 0 0)" } : undefined}>
+                <img src={U(im, 1600)} alt="" loading="lazy" />
+                <div className="tt"><h3>{t}</h3><div className="in2"><p>{d}</p><div className="tg">{tg.map((x) => <span key={x}>{x}</span>)}</div><a className="btn" href="/experiences">Explore →</a></div></div>
+              </div>
+            ))}
+            <div className="hd4">INFLUSERV EXPERIENCES</div>
+            <div className="ix" aria-hidden="true">{XP.map((_, i) => <span key={i} className={xi === i ? "on" : ""}>0{i + 1}</span>)}</div>
+          </div>
+        </section>
+
+        {/* ACADEMY: move the spotlight */}
+        <section className="sx pad spl" id="academy">
+          <div className="g">
+            <div className="spw" aria-hidden="true"><img className="dm" src={U(IM.k, 1000)} alt="" /><img className="lt2" src={U(IM.k, 1000)} alt="" /><div className="rg" /><small>TALENT ACADEMY</small></div>
+            <div>
+              <h2 className="an rv">Step into the light</h2>
+              <p className="sub">Practical training in presentation, performance and professional readiness for fashion, pageant, entertainment and media.</p>
+              <ol>{CURR.map((c) => <li key={c}>{c}</li>)}</ol>
+              <a href="/academy" className="btn">Join the Academy →</a>
+              <p className="fine">A course does not create an exclusive agreement or guarantee bookings. Selected participants may be introduced to opportunities through our talent divisions.</p>
+            </div>
+          </div>
+        </section>
+
+        {/* BRANDS: a heap of logos you can pick up */}
+        <section className="sx pad bpl" id="brands">
+          <div className="top">
+            <div className="cn rv">{BRANDS.length}</div>
+            <div><h2 className="an rv">brands we've<br />worked with</h2><p>Drag a logo around. They're not glued down.</p></div>
+          </div>
+          <div className="pile">{BRANDS.map(([n, src], i) => (
+            <button className="tl2" key={n} style={{ "--r": ((i * 37) % 29) - 14 + "deg", "--d": ((i * 53) % 17) * 0.07 + "s" }} onPointerDown={drag.down} onPointerMove={drag.move} onPointerUp={drag.up} onPointerCancel={drag.up} aria-label={n}>
+              <img src={src} alt={n} draggable="false" onError={(e) => { e.currentTarget.style.display = "none"; e.currentTarget.nextElementSibling.style.display = "block"; }} />
+              <span className="fb">{n}</span>
+            </button>
+          ))}</div>
+        </section>
+
+     
+      </main>
     </div>
   );
 }
