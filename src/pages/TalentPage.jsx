@@ -1,695 +1,324 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowUpRight, Mail, MessageCircle, Phone } from "lucide-react";
 
-/* ------------------------------------------------------------------ */
-/* CONTENT (unchanged)                                                  */
-/* ------------------------------------------------------------------ */
+/* INFLUSERV TALENT MANAGEMENT page content only (no header / footer).
+   Content comes from https://influservcollective.com/profile/ (verified talent, categories,
+   creative minds, director, strengths, why choose us, featured profiles, testimonials, contact).
+   Same family as Home / Social / Talents: black / pink / white, Anton + Plus Jakarta.
+   Plain React, no extra libraries. Pass onOpenInquiry to open your inquiry modal. */
+const U = (id, w = 900) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${w}&q=80`;
+const IM = { hero: "1524504388940-b1c1722653e1", a: "1522202176988-66273c2fd55f", b: "1534528741775-53994a69daeb", c: "1516321497487-e288fb19713f", d: "1542038784456-1ea8e935640e", e: "1540575467063-178a50c2df87", f: "1507003211169-0a1dd7228f2d", g: "1500648767791-00dcc994a43e", h: "1519085360753-af0119f7cbe7", i: "1517841905240-472988babdf9", j: "1506794778202-cad84cf45f1d", k: "1529626455594-4ff0802cfb7e" };
+const SITE = "https://influservcollective.com/profile/";
+const A = (f) => encodeURI(SITE + "assets/images/" + f); // your own images on the live site
 
-const BASE = "https://influservcollective.com/profile";
-const IMG = `${BASE}/assets/images`;
-
-const categories = [
-  { label: "Female models", href: `${BASE}/category/1/female-models-` },
-  { label: "Male models", href: `${BASE}/category/2/male-models-` },
-  { label: "Actors", href: `${BASE}/category/4/actors` },
-  { label: "Creators", href: `${BASE}/category/5/creators-` },
-  { label: "Creative Artist", href: `${BASE}/category/8/creative-artist` },
-];
-
-const INTRO_TITLE = "Your connection to verified talent";
-const INTRO_SUB =
-  "A curated talent ecosystem built for brands, agencies, and creative teams.";
-const INTRO_COPY = [
-  "Over the years, Influserv has established itself as one of India’s most reliable talent management agencies by building a powerful ecosystem of verified models, actors, influencers, and celebrities. Every profile on Influserv is carefully shortlisted through strict quality checks to ensure professionalism, authenticity, and brand compatibility — making every connection performance-driven and purpose-led.",
-  "Influserv goes beyond talent discovery. We manage the complete campaign lifecycle — from strategic planning and precise talent alignment to coordination, execution, and delivery. This end-to-end approach allows brands and agencies to operate with confidence, clarity, and consistency across every collaboration.",
-  "Whether it’s a high-fashion production, a branded digital campaign, or a large-scale event, Influserv simplifies talent sourcing while elevating creative impact. Our ecosystem is designed for teams seeking more than visibility — delivering accountability, creative excellence, and measurable results at every stage.",
-];
-
-const heroImages = [
-  `${IMG}/swarna.jpg`,
-  `${IMG}/Crafted%20in%20soft%20pastels%20with%20flora.jpg`,
-  `${IMG}/High.jpg`,
-];
-const introImage = `${IMG}/download%20(66).jpg`;
-
-const talentTypes = [
-  {
-    title: "Models & Faces",
-    text: "Female and male models curated for high-impact visuals.",
-    image: heroImages[0],
-    links: [
-      { label: "Female models", href: `${BASE}/category/1/female-models-` },
-      { label: "Male models", href: `${BASE}/category/2/male-models-` },
-      { label: "Women", href: `${BASE}/category/1/women` },
-      { label: "Men", href: `${BASE}/category/2/men` },
-    ],
-  },
-  {
-    title: "Actors & Digital Talent",
-    text: "Actors and creators shaping powerful brand narratives.",
-    image: heroImages[1],
-    links: [
-      { label: "Actors", href: `${BASE}/category/4/actors` },
-      { label: "Creators", href: `${BASE}/category/5/creators-` },
-    ],
-  },
-  {
-    title: "Creative Professionals",
-    text: "Stylists, MUAs, photographers & creative specialists.",
-    image: heroImages[2],
-    links: [{ label: "Creative Artist", href: `${BASE}/category/8/creative-artist` }],
-  },
-];
-
-const creativeRoles = [
-  { label: "Show Directors", href: `${BASE}/show-directors.php` },
-  { label: "Creative Directors", href: `${BASE}/creative-directors.html` },
-  { label: "Photographers", href: `${BASE}/photographers.html` },
-  { label: "Stylists", href: `${BASE}/stylists.html` },
-  { label: "Hair & Makeup Artists", href: `${BASE}/hair-makeup-artists.html` },
-  { label: "Fashion & Music Producers", href: `${BASE}/fashion-music-producers.html` },
-  { label: "Visual Artists", href: `${BASE}/visual-artists.html` },
-];
-
-const whyChoose = [
-  {
-    title: "Verified profiles",
-    text: "Our network consists only of verified talent, organically ensuring authentic reach and engagement.",
-  },
-  {
-    title: "All-round execution",
-    text: "From ideation to pre-production and execution, our team manages every step seamlessly.",
-  },
-  {
-    title: "Brand safety first",
-    text: "Clear, transparent contracts that protect brands and ensure smooth collaborations.",
-  },
-  {
-    title: "Pan-India reach",
-    text: "Connect with talent across major cities and creative hubs throughout India.",
-  },
-];
-
-const featuredProfiles = [
-  { name: "Vismaya", tag: "Model", href: `${BASE}/profile-detail.html`, image: null },
-  { name: "New talent", tag: "Coming soon", soon: true },
-  { name: "New talent", tag: "Coming soon", soon: true },
-  { name: "New talent", tag: "Coming soon", soon: true },
-];
-
-const testimonials = [
-  {
-    quote:
-      "Influserv helped us find the perfect talent for our campaign. The process was smooth, professional, and highly effective.",
-    name: "Anjali Menon",
-    role: "Brand Manager",
-  },
-  {
-    quote:
-      "As a creator, the exposure and opportunities I received through Influserv were genuinely game-changing.",
-    name: "Rahul S",
-    role: "Fashion Photographer",
-  },
-  {
-    quote:
-      "From models to creative artists, Influserv connects you with talent that truly elevates your brand.",
-    name: "Neha Kapoor",
-    role: "Creative Director",
-  },
-];
-
-const DIRECTOR = {
-  role: "Director",
-  name: "Rayyana Masoom Reaz",
-  bio: "Known for directing high-fashion runways, luxury brand launches, and immersive live experiences, Rayyana Masoom Reaz is the director and creative strategic force behind Influserv. With years of experience, discipline, and visual storytelling, she brings structure and vision to every production she leads.",
-  href: `${BASE}/ryyana-masoom.php`,
-  phone: "+919947246447",
-};
-
-const TALENT_EMAIL = "talent@influservcollective.com";
-const WHATSAPP = "https://wa.me/917025083904";
-
-const socials = [
-  {
-    label: "Instagram",
-    href: "https://www.instagram.com/influservtalentofficial/",
-    icon: (
-      <>
-        <rect x="3" y="3" width="18" height="18" rx="5" />
-        <circle cx="12" cy="12" r="4" />
-        <circle cx="17.5" cy="6.5" r="0.7" fill="currentColor" />
-      </>
-    ),
-  },
-  {
-    label: "Facebook",
-    href: "https://www.facebook.com/influservtalentofficial",
-    icon: <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />,
-  },
-  {
-    label: "YouTube",
-    href: "https://www.youtube.com/@influservtalentofficial",
-    icon: (
-      <>
-        <rect x="2" y="5" width="20" height="14" rx="4" />
-        <path d="M10 9.5v5l4.5-2.5z" />
-      </>
-    ),
-  },
-  {
-    label: "LinkedIn",
-    href: "https://www.linkedin.com/company/influserv",
-    icon: (
-      <>
-        <rect x="3" y="3" width="18" height="18" rx="3" />
-        <path d="M8 11v5" />
-        <circle cx="8" cy="8" r="0.7" fill="currentColor" />
-        <path d="M12 16v-5" />
-        <path d="M12 13a2.5 2.5 0 0 1 5 0v3" />
-      </>
-    ),
-  },
-];
-
-const ROTATE_MS = 7000;
-
-/* ------------------------------------------------------------------ */
-/* Helpers                                                              */
-/* ------------------------------------------------------------------ */
-
-function CategoryItem({ category, onSelect, onOpenInquiry, className, children }) {
-  const handleClick = (e) => {
-    e.preventDefault();
-    if (onOpenInquiry) {
-      onOpenInquiry(category.label);
-    } else if (onSelect) {
-      onSelect(category);
-    }
-  };
-
-  return (
-    <button type="button" onClick={handleClick} className={className}>
-      {children}
-    </button>
-  );
+// uses the real image; if it fails to load, falls back to a placeholder photo
+function Im({ src, fb, alt = "", ...p }) {
+  return <img src={src} alt={alt} loading="lazy" onError={(e) => { if (!e.currentTarget.dataset.f) { e.currentTarget.dataset.f = 1; e.currentTarget.src = U(fb, 900); } }} {...p} />;
 }
 
-function Duo({ src, alt = "", className = "" }) {
-  return (
-    <div className={`tb-duo relative overflow-hidden bg-black ${className}`}>
-      <img
-        src={src}
-        alt={alt}
-        loading="lazy"
-        className="tb-duo-img h-full w-full object-cover"
-      />
-      <span className="tb-duo-tint pointer-events-none absolute inset-0 bg-[#EC4899]" />
-    </div>
-  );
-}
+const CSS = `
+@import url('https://fonts.googleapis.com/css2?family=Anton&family=Plus+Jakarta+Sans:wght@400;500;700;800&family=Instrument+Serif:ital@0;1&display=swap');
+:root{--pk:#F2579A;--bl:#FFDCEA;--an:Anton,'Plus Jakarta Sans',sans-serif;--sf:'Instrument Serif',serif}
+*{box-sizing:border-box;margin:0;padding:0}html{scroll-behavior:smooth}
+body{background:#050505;color:#fff;font-family:'Plus Jakarta Sans',sans-serif;line-height:1.6;overflow-x:hidden}
+a{color:inherit;text-decoration:none}img{display:block;max-width:100%}button{font:inherit}
+:focus-visible{outline:3px solid var(--pk);outline-offset:3px}
+.pad{padding-inline:clamp(18px,4.5vw,64px)}.sx{padding-block:110px}
+h1.an,h2.an{font:400 clamp(2.6rem,6.4vw,5.4rem)/.95 var(--an);text-transform:uppercase;letter-spacing:-.005em}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:14px 28px;border-radius:99px;background:var(--pk);color:#fff;font-weight:700;font-size:.9rem;border:2px solid var(--pk);transition:.3s;cursor:pointer}
+.btn:hover{background:#fff;color:#000;border-color:#fff;transform:translateY(-3px)}.btn.o{background:transparent;border-color:rgba(255,255,255,.5)}.btn.o:hover{background:#fff}.btn.k{background:#0f0b12;border-color:#0f0b12}.btn.k:hover{background:var(--pk);border-color:var(--pk);color:#fff}
+.lab{display:inline-block;font-size:.7rem;letter-spacing:.26em;text-transform:uppercase;font-weight:700;color:var(--pk);margin-bottom:14px}
+.rv{opacity:0;transform:translateY(50px);transition:1s cubic-bezier(.2,.7,.2,1);transition-delay:var(--d,0s)}.rv.in{opacity:1;transform:none}
+@keyframes mq{to{transform:translateX(-50%)}}@keyframes fy{50%{translate:0 -12px}}@keyframes pu{50%{transform:scale(1.6);opacity:.4}}
 
-export default function TalentsPage({ onOpenInquiry, onSelectCategory }) {
-  const pageRef = useRef(null);
-  const [quote, setQuote] = useState(0);
-  const [still, setStill] = useState(false);
+/* hero */
+.hm{position:relative;min-height:100vh;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;padding-block:130px 50px;background:#050505}
+.hm .hv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.55}
+.hm:before{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#050505 4%,rgba(5,5,5,.2) 55%,rgba(5,5,5,.7)),radial-gradient(50% 50% at 75% 40%,rgba(242,87,154,.3),transparent 70%);z-index:1}
+.hm>*:not(video){position:relative;z-index:2}
+.hm h1{max-width:9.5em;margin:6px 0 20px}.hm p{max-width:50ch;opacity:.82;margin-bottom:28px}.hm .row{display:flex;gap:12px;flex-wrap:wrap}
+.hm .cats{display:flex;gap:8px;flex-wrap:wrap;margin-top:50px}.hm .cats a{border:1px solid rgba(255,255,255,.4);border-radius:99px;padding:9px 18px;font-size:.8rem;font-weight:700;backdrop-filter:blur(8px);background:rgba(0,0,0,.35);transition:.3s}.hm .cats a:hover{background:var(--pk);border-color:var(--pk)}
+.tick{background:var(--pk);color:#000;overflow:hidden;padding:15px 0;position:relative;z-index:4}
+.tick div{display:flex;gap:40px;width:max-content;animation:mq 34s linear infinite;font:400 1.5rem var(--an);text-transform:uppercase}
+
+/* verified scan */
+.vrf{background:#f4efea;color:#0f0b12}
+.vrf .g{display:grid;grid-template-columns:1fr 1fr;gap:70px;align-items:center}
+.vrf p{max-width:50ch;opacity:.75;margin-top:16px}
+.vrf .lst{list-style:none;margin-top:28px}.vrf .lst li{padding:13px 0;border-top:1px solid rgba(15,11,18,.2);font-weight:700;display:flex;gap:14px}.vrf .lst li:last-child{border-bottom:1px solid rgba(15,11,18,.2)}.vrf .lst li:before{content:"✓";color:var(--pk);font-weight:800}
+.scan{position:relative;aspect-ratio:3/4;max-height:74vh;margin-inline:auto;width:min(100%,440px);overflow:hidden;border-radius:8px;background:#000}
+.scan img{width:100%;height:100%;object-fit:cover}
+.scan:before,.scan:after{content:"";position:absolute;width:46px;height:46px;border:3px solid #fff;z-index:3;mix-blend-mode:difference}.scan:before{left:14px;top:14px;border-right:0;border-bottom:0}.scan:after{right:14px;bottom:14px;border-left:0;border-top:0}
+.scan .ln{position:absolute;left:0;right:0;height:3px;background:var(--pk);box-shadow:0 0 26px 10px rgba(242,87,154,.65);z-index:2;animation:sc 3.6s ease-in-out infinite}@keyframes sc{0%,100%{top:3%}50%{top:95%}}
+.scan .ck{position:absolute;z-index:3;left:16px;background:rgba(5,5,5,.78);color:#fff;font-size:.72rem;font-weight:800;letter-spacing:.1em;padding:8px 14px;border-radius:99px;opacity:0;animation:ck 7.2s infinite;animation-delay:calc(var(--i) * 1s)}
+@keyframes ck{0%{opacity:0;transform:translateX(-14px)}8%,70%{opacity:1;transform:none}80%,100%{opacity:0}}
+.scan .ck i{color:var(--pk);font-style:normal;margin-right:8px}
+.scan .vs{position:absolute;z-index:3;right:18px;top:18px;font:400 1.8rem var(--an);letter-spacing:.06em;color:var(--pk);border:3px solid var(--pk);padding:2px 12px;border-radius:6px;background:rgba(5,5,5,.55);rotate:8deg;opacity:0;animation:vs 7.2s infinite 3s}@keyframes vs{0%{opacity:0;transform:scale(2.4)}8%,60%{opacity:1;transform:none}72%,100%{opacity:0}}
+
+/* category panels */
+.cat{background:#050505}
+.pnl{display:flex;gap:14px;height:min(76vh,640px);margin-top:44px}
+.pn{flex:1;position:relative;border-radius:26px;overflow:hidden;transition:flex .9s cubic-bezier(.2,.7,.2,1);cursor:pointer;display:flex;flex-direction:column;justify-content:flex-end;padding:26px;color:#fff}
+.pn.on{flex:3}
+.pn img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:grayscale(.85) brightness(.55);transition:filter .8s,transform 1.4s}.pn.on img{filter:none;transform:scale(1.05)}
+.pn:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.9),transparent 65%)}
+.pn>*{position:relative;z-index:2}.pn small{font:700 .7rem 'Courier New',monospace;letter-spacing:.2em;color:var(--pk)}.pn h3{font:400 clamp(1.8rem,3vw,2.8rem)/1 var(--an);text-transform:uppercase;margin:6px 0}
+.pn .mo{max-height:0;opacity:0;overflow:hidden;transition:.7s}.pn.on .mo{max-height:80px;opacity:1}
+
+/* creative minds: credit roll */
+.crm{background:var(--bl);color:#0f0b12;overflow:hidden}
+.crm .g{display:grid;grid-template-columns:.9fr 1.1fr;gap:60px;align-items:center}
+.crm .ph{position:relative;aspect-ratio:4/5;overflow:hidden;border-radius:6px;max-height:70vh}.crm .ph img{width:100%;height:100%;object-fit:cover}
+.crm .ph span{position:absolute;left:16px;bottom:14px;background:#fff;font-size:.66rem;font-weight:800;letter-spacing:.16em;padding:6px 12px;border-radius:99px}
+.crm .sub{max-width:40ch;opacity:.7;margin:16px 0 0}
+.rollw{height:min(62vh,520px);overflow:hidden;-webkit-mask-image:linear-gradient(transparent,#000 14%,#000 86%,transparent);mask-image:linear-gradient(transparent,#000 14%,#000 86%,transparent)}
+.roll{animation:rl 28s linear infinite}.rollw:hover .roll{animation-play-state:paused}@keyframes rl{to{transform:translateY(-50%)}}
+.roll a{display:flex;align-items:baseline;gap:16px;padding:12px 0;border-bottom:1px solid rgba(15,11,18,.18);font:400 clamp(2rem,4.2vw,3.4rem)/1.05 var(--an);text-transform:uppercase;transition:color .3s,padding .3s}
+.roll a small{font:800 .7rem 'Plus Jakarta Sans';letter-spacing:.14em;color:#c2185b;width:2em}.roll a:hover{color:var(--pk);padding-left:12px}
+
+/* director */
+.dir{background:#050505}
+.dir .g{display:grid;grid-template-columns:1fr 1fr;gap:70px;align-items:center}
+.dir h2{margin:8px 0 18px}.dir p{max-width:50ch;opacity:.78}.dir .row{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
+.col3{position:relative;height:min(600px,74vh)}
+.col3 img{position:absolute;object-fit:cover;border-radius:6px;border:3px solid #fff;box-shadow:0 30px 60px -20px rgba(0,0,0,.7);transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.col3 img:nth-child(1){left:0;top:0;width:58%;height:68%;rotate:-3deg}.col3 img:nth-child(2){right:0;top:12%;width:46%;height:56%;rotate:4deg;z-index:2}.col3 img:nth-child(3){left:14%;bottom:0;width:44%;height:42%;rotate:-2deg;z-index:3}
+.col3 img:hover{transform:scale(1.05) translateY(-8px);z-index:9}
+
+/* strength: deck */
+.str{background:#fff;color:#0f0b12}
+.str .hd{display:flex;justify-content:space-between;align-items:flex-end;gap:30px;flex-wrap:wrap;margin-bottom:46px}
+.str .gm{display:flex;gap:10px}.str .gm a{border:2px solid #0f0b12;border-radius:99px;padding:9px 22px;font-weight:800;font-size:.84rem;transition:.3s}.str .gm a:hover{background:#0f0b12;color:#fff}
+.dk{position:sticky;top:calc(84px + var(--n) * 16px);min-height:60vh;margin-bottom:5vh;border-radius:30px;display:grid;grid-template-columns:1fr .9fr;overflow:hidden;transform-origin:top center;will-change:transform,filter;box-shadow:0 -20px 60px rgba(0,0,0,.25)}
+.dk .tx{padding:clamp(24px,4vw,52px);display:flex;flex-direction:column;justify-content:space-between;gap:20px}
+.dk .n{font:400 clamp(4rem,9vw,8rem)/.8 var(--an)}.dk h3{font:400 clamp(2rem,4vw,3.4rem)/1 var(--an);text-transform:uppercase;margin:12px 0 10px}.dk p{max-width:42ch;opacity:.85}.dk a.go{font-weight:800;border-bottom:2px solid currentColor;width:fit-content}
+.dk .im{position:relative;min-height:260px}.dk .im img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.t0{background:var(--pk);color:#fff}.t1{background:#0f0b12;color:#fff}.t2{background:var(--bl)}
+
+/* why choose us */
+.why{background:#050505}
+.why .top{display:flex;justify-content:space-between;align-items:flex-end;gap:30px;flex-wrap:wrap;margin-bottom:44px}.why .top p{max-width:46ch;opacity:.75}
+.wg{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.wt{position:relative;border:1px solid rgba(255,255,255,.18);border-radius:26px;padding:34px;min-height:290px;overflow:hidden;transition:border-color .3s,background .3s}.wt:hover{border-color:var(--pk);background:rgba(242,87,154,.08)}
+.wt .n{font:400 5rem/.8 var(--an);color:var(--pk);opacity:.9}.wt h3{font:400 1.9rem var(--an);text-transform:uppercase;margin:14px 0 8px}.wt p{max-width:36ch;opacity:.75;font-size:.95rem;position:relative;z-index:2}
+.vz{position:absolute;right:26px;top:26px;width:100px;height:100px}
+.v1{border-radius:50%;border:3px solid var(--pk);display:grid;place-items:center;font-size:2.2rem;color:var(--pk)}.v1:after{content:"";position:absolute;inset:-3px;border-radius:50%;border:3px solid var(--pk);animation:rp 2.4s infinite}@keyframes rp{to{transform:scale(1.5);opacity:0}}
+.v2{display:flex;align-items:center;justify-content:space-between}.v2 i{width:20px;height:20px;border-radius:50%;background:#333;animation:st 3s infinite;animation-delay:calc(var(--i) * 1s)}.v2:before{content:"";position:absolute;left:10px;right:10px;top:50%;height:2px;background:#333;z-index:-1}@keyframes st{0%,100%{background:#333}30%{background:var(--pk);transform:scale(1.3)}}
+.v3{background:var(--pk);clip-path:polygon(50% 0,100% 18%,100% 58%,50% 100%,0 58%,0 18%);display:grid;place-items:center;font-size:2rem}
+.v4{border-radius:50%;border:2px solid rgba(255,255,255,.3)}.v4:before,.v4:after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid var(--pk);animation:rp 3s infinite}.v4:after{animation-delay:1.5s}.v4 i{position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px;border-radius:50%;background:var(--pk)}
+
+/* lifecycle gantt */
+.lc{background:#f4efea;color:#0f0b12}
+.gt{margin-top:46px;border:2px solid #0f0b12;border-radius:20px;overflow:hidden;background:#fff}
+.gr{display:grid;grid-template-columns:clamp(120px,18vw,220px) 1fr;border-top:1px solid rgba(15,11,18,.15)}.gr:first-child{border-top:0}
+.gr b{padding:22px 18px;font:400 1.15rem var(--an);text-transform:uppercase;border-right:1px solid rgba(15,11,18,.15);display:flex;align-items:center}
+.gr .tk{position:relative;padding:16px 0;background:repeating-linear-gradient(90deg,transparent 0 calc(20% - 1px),rgba(15,11,18,.1) calc(20% - 1px) 20%)}
+.gr .bar{position:absolute;top:50%;height:38px;margin-top:-19px;border-radius:99px;background:var(--pk);transform:scaleX(0);transform-origin:left;transition:transform 1.3s cubic-bezier(.2,.7,.2,1);transition-delay:var(--d);color:#fff;font-size:.72rem;font-weight:800;display:flex;align-items:center;padding:0 16px;white-space:nowrap}
+.gr:nth-child(even) .bar{background:#0f0b12}.gt.in .bar{transform:none}
+.lc .p2{max-width:56ch;opacity:.75;margin-top:16px}
+
+/* featured profiles */
+.fp{background:#050505}
+.fpg{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:44px}
+.pc4{position:relative;aspect-ratio:3/4;border-radius:22px;overflow:hidden;display:block;background:#111;border:1px solid rgba(255,255,255,.15)}
+.pc4 img{width:100%;height:100%;object-fit:cover;transition:transform 1.1s cubic-bezier(.2,.7,.2,1)}.pc4:hover img{transform:scale(1.07)}
+.pc4:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.85),transparent 55%)}
+.pc4 .cp{position:absolute;z-index:2;left:18px;right:18px;bottom:16px}.pc4 small{font-size:.62rem;font-weight:800;letter-spacing:.18em;color:var(--pk);text-transform:uppercase}.pc4 b{display:block;font:400 1.7rem var(--an);text-transform:uppercase}
+.pc4.cs{display:grid;place-items:center;background:linear-gradient(110deg,#111 30%,#1d1d1d 45%,#111 60%);background-size:250% 100%;animation:sh 2.6s linear infinite}@keyframes sh{to{background-position:-150% 0}}
+.pc4.cs:after{display:none}.pc4.cs .sil{width:46%;aspect-ratio:3/4;background:radial-gradient(circle at 50% 28%,#2a2a2a 0 24%,transparent 25%),radial-gradient(ellipse at 50% 100%,#2a2a2a 0 52%,transparent 53%);opacity:.9}
+.pc4.cs .cp{text-align:center}.fp .more{margin-top:34px}
+
+/* testimonials */
+.tm{background:var(--pk);color:#000;position:relative;overflow:hidden}
+.tm .qm{position:absolute;right:4%;top:-4%;font:400 clamp(16rem,38vw,34rem)/1 var(--an);color:rgba(0,0,0,.08);pointer-events:none}
+.tm blockquote{position:relative;max-width:20em;font:700 clamp(1.7rem,3.8vw,3.2rem)/1.15 'Plus Jakarta Sans';letter-spacing:-.03em;animation:qi .8s cubic-bezier(.2,.7,.2,1)}@keyframes qi{from{opacity:0;transform:translateY(24px)}}
+.tm .who{margin-top:26px;display:flex;align-items:center;gap:14px}.tm .who i{width:46px;height:46px;border-radius:50%;background:#000;color:#fff;display:grid;place-items:center;font:400 1.2rem var(--an);font-style:normal}.tm .who b{display:block}.tm .who span{font-size:.84rem;opacity:.7}
+.tm .dots{display:flex;gap:8px;margin-top:34px}.tm .dots button{all:unset;cursor:pointer;width:34px;height:6px;border-radius:6px;background:rgba(0,0,0,.25);transition:.3s}.tm .dots button.on{background:#000;width:56px}.tm .dots button:focus-visible{outline:3px solid #fff}
+
+/* contact */
+.ctc{background:#050505}
+.ctc .rows{margin-top:40px}
+.fr{display:flex;justify-content:space-between;align-items:center;gap:20px;border-top:1px solid rgba(255,255,255,.22);padding:6px clamp(0px,1vw,10px);position:relative;overflow:hidden;transition:padding .4s}.fr:last-child{border-bottom:1px solid rgba(255,255,255,.22)}
+.fr:before{content:"";position:absolute;inset:0;background:var(--pk);transform:translateY(101%);transition:transform .55s cubic-bezier(.7,0,.2,1)}.fr:hover:before,.fr:focus-visible:before{transform:none}.fr:hover{padding-inline:26px}
+.fr>*{position:relative}.fr .nm{font:400 clamp(3rem,11vw,9.5rem)/1.05 var(--an);text-transform:uppercase}.fr .mt{text-align:right;font-size:.9rem;max-width:28ch}.fr .mt b{display:block;font:italic 400 1.3rem var(--sf)}
+.ctc .soc{display:flex;gap:24px;flex-wrap:wrap;margin-top:40px;font-weight:700;font-size:.9rem}.ctc .soc a{border-bottom:2px solid var(--pk);padding-bottom:3px}.ctc .soc a:hover{color:var(--pk)}
+.ctc .cta{margin-top:36px}
+
+@media(max-width:900px){
+ .vrf .g,.crm .g,.dir .g,.wg{grid-template-columns:1fr}.pnl{flex-direction:column;height:auto}.pn{flex:none;min-height:110px}.pn.on{min-height:380px}
+ .dk{grid-template-columns:1fr;top:calc(76px + var(--n) * 10px)}.dk .im{min-height:200px;order:-1}.fpg{grid-template-columns:1fr 1fr}.col3{height:420px}
+ .fr .mt{display:none}.gr b{padding:14px 10px;font-size:.95rem}.vz{width:70px;height:70px}.gr .bar{font-size:.6rem;padding:0 10px}
+}
+@media(max-width:520px){.fpg{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}.tick div,.roll,.scan .ln,.pc4.cs{animation:none}.gt .bar{transform:none}}
+`;
+
+const CATS = [
+  ["Female models", "category/1/female-models-", IM.hero, "Curated for high-impact visuals."],
+  ["Male models", "category/2/male-models-", IM.g, "Faces for fashion, brands and campaigns."],
+  ["Actors", "category/4/actors", IM.f, "Shaping powerful brand narratives."],
+  ["Creators", "category/5/creators-", IM.b, "Digital talent with real audiences."],
+  ["Creative Artist", "category/8/creative-artist", IM.e, "Stylists, MUAs, photographers and more."],
+];
+const MINDS = [["Show Directors", "show-directors.php"], ["Creative Directors", "creative-directors.html"], ["Photographers", "photographers.html"], ["Stylists", "stylists.html"], ["Hair & Makeup Artists", "hair-makeup-artists.html"], ["Fashion & Music Producers", "fashion-music-producers.html"], ["Visual Artists", "visual-artists.html"]];
+const STR = [
+  ["Models & Faces", "Female and male models curated for high-impact visuals.", ["Female models", "Male models"], "category/1/female-models-", IM.hero],
+  ["Actors & Digital Talent", "Actors and creators shaping powerful brand narratives.", ["Actors", "Creators"], "category/4/actors", IM.f],
+  ["Creative Professionals", "Stylists, MUAs, photographers and creative specialists.", ["Stylists", "MUAs", "Photographers"], "category/8/creative-artist", IM.d],
+];
+const WHY = [["Verified Profiles", "Our network consists only of verified talent, organically ensuring authentic reach and engagement.", <div className="vz v1">✓</div>], ["All-Round Execution", "From ideation to pre-production and execution, our team manages every step seamlessly.", <div className="vz v2"><i style={{ "--i": 0 }} /><i style={{ "--i": 1 }} /><i style={{ "--i": 2 }} /></div>], ["Brand Safety First", "Clear, transparent contracts that protect brands and ensure smooth collaborations.", <div className="vz v3">🔒</div>], ["Pan-India Reach", "Connect with talent across major cities and creative hubs throughout India.", <div className="vz v4"><i /></div>]];
+const LIFE = [["Strategic planning", 0, 32], ["Talent alignment", 16, 36], ["Coordination", 36, 36], ["Execution", 54, 36], ["Delivery", 76, 24]];
+const QUOTES = [["Influserv helped us find the perfect talent for our campaign. The process was smooth, professional, and highly effective.", "Anjali Menon", "Brand Manager"], ["As a creator, the exposure and opportunities I received through Influserv were genuinely game-changing.", "Rahul S", "Fashion Photographer"], ["From models to creative artists, Influserv connects you with talent that truly elevates your brand.", "Neha Kapoor", "Creative Director"]];
+
+export default function InfluservTalentManagement({ onOpenInquiry }) {
+  const root = useRef(null);
+  const [pn, setPn] = useState(0), [qi, setQi] = useState(0);
+
+  useEffect(() => { const t = setInterval(() => setQi((v) => (v + 1) % QUOTES.length), 6500); return () => clearInterval(t); }, []);
 
   useEffect(() => {
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    setStill(reduce);
-    const items = pageRef.current?.querySelectorAll(".tb-in") ?? [];
-    if (reduce) {
-      items.forEach((el) => el.classList.add("is-in"));
-      return;
-    }
-    const io = new IntersectionObserver(
-      (entries) =>
-        entries.forEach((e) => {
-          if (!e.isIntersecting) return;
-          e.target.classList.add("is-in");
-          io.unobserve(e.target);
-        }),
-      { threshold: 0.12, rootMargin: "0px 0px -40px 0px" }
-    );
-    items.forEach((el) => io.observe(el));
-    return () => io.disconnect();
+    const el = root.current, qa = (s) => [...el.querySelectorAll(s)];
+    const io = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && e.target.classList.add("in")), { threshold: 0.25 });
+    qa(".rv,.gt").forEach((n) => io.observe(n));
+    const deck = qa(".dk"), cl = (v) => Math.min(1, Math.max(0, v)); let raf = 0;
+    const tick = () => { raf = 0; const vh = innerHeight; deck.forEach((c, i) => { const nx = deck[i + 1], t = nx ? cl(1 - nx.getBoundingClientRect().top / vh) : 0; c.style.transform = `scale(${1 - t * 0.07})`; c.style.filter = `brightness(${1 - t * 0.4})`; }); };
+    const on = () => !raf && (raf = requestAnimationFrame(tick));
+    tick(); addEventListener("scroll", on, { passive: true }); addEventListener("resize", on);
+    return () => { io.disconnect(); removeEventListener("scroll", on); removeEventListener("resize", on); };
   }, []);
 
-  const next = () => setQuote((i) => (i + 1) % testimonials.length);
+  const talk = () => (onOpenInquiry ? onOpenInquiry("Influserv Talent Management") : (location.href = "mailto:talent@influservcollective.com"));
+  const [qt, qn, qr] = QUOTES[qi];
 
   return (
-    <div
-      ref={pageRef}
-      className="relative isolate w-full overflow-x-clip bg-[#0A0A0A] text-white"
-    >
-      <style>{`
-        .tb-in { opacity: 0; transform: translateY(28px); transition: opacity .75s cubic-bezier(.22,1,.36,1), transform .75s cubic-bezier(.22,1,.36,1); }
-        .tb-in.is-in { opacity: 1; transform: none; }
+    <div ref={root}>
+      <style>{CSS}</style>
+      <main>
+        {/* HERO: video */}
+        <section className="hm pad">
+          <video className="hv" autoPlay muted loop playsInline poster={U(IM.hero, 1400)} src={SITE + "assets/video/fashion-model-looks-to-the-camera-2025-12-17-03-32-44-utc.mov"} aria-hidden="true" />
+          <span className="lab">Influserv Talent Management</span>
+          <h1 className="an">Your connection to verified talent</h1>
+          <p>A curated talent ecosystem built for brands, agencies and creative teams. Models, actors, influencers and creative professionals, shortlisted through strict quality checks and managed from first brief to final delivery.</p>
+          <div className="row"><button className="btn" onClick={talk}>Book talent →</button><a className="btn o" href="#categories">Browse categories</a></div>
+          <div className="cats">{CATS.map(([n, u]) => <a key={n} href={SITE + u} target="_blank" rel="noreferrer">{n}</a>)}</div>
+        </section>
+        <div className="tick" aria-hidden="true"><div>{[0, 1].map((k) => ["Verified talent", "Models", "Actors", "Creators", "Creative artists", "Pan-India", "End to end"].map((t) => <span key={t + k}>{t} ✦</span>))}</div></div>
 
-        .tb-duo-img { filter: grayscale(1) contrast(1.15); transition: filter .6s ease, transform .85s cubic-bezier(.22,1,.36,1); }
-        .tb-duo-tint { mix-blend-mode: multiply; opacity: .92; transition: opacity .6s ease; }
-        .tb-duo:hover .tb-duo-img, .group:hover .tb-duo-img { filter: none; transform: scale(1.04); }
-        .tb-duo:hover .tb-duo-tint, .group:hover .tb-duo-tint { opacity: 0; }
-
-        .tb-marquee { display: flex; width: max-content; animation: tb-marquee 40s linear infinite; }
-        .tb-marquee:hover { animation-play-state: paused; }
-        @keyframes tb-marquee { to { transform: translateX(-50%); } }
-
-        .tb-line { display: block; overflow: hidden; }
-        .tb-line > span { display: block; transform: translateY(105%); animation: tb-rise .95s cubic-bezier(.22,1,.36,1) forwards; }
-        @keyframes tb-rise { to { transform: none; } }
-
-        .tb-bar { transform-origin: left; animation: tb-bar ${ROTATE_MS}ms linear forwards; }
-        .tb-quote-wrap:hover .tb-bar { animation-play-state: paused; }
-        @keyframes tb-bar { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-        .tb-quote { animation: tb-quote .7s cubic-bezier(.22,1,.36,1) both; }
-        @keyframes tb-quote { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
-
-        @media (prefers-reduced-motion: reduce) {
-          .tb-in { opacity: 1; transform: none; transition: none; }
-          .tb-line > span { transform: none; animation: none; }
-          .tb-marquee { animation: none; flex-wrap: wrap; width: auto; }
-          .tb-bar, .tb-quote { animation: none; }
-          .tb-duo-img, .tb-duo-tint { transition: none; }
-        }
-      `}</style>
-
-      {/* ======================================================= HERO */}
-      <section className="px-5 pt-28 sm:px-12 sm:pt-36">
-        <div className="mx-auto grid max-w-[1400px] gap-12 lg:grid-cols-[1.15fr_0.85fr] lg:items-end lg:gap-16">
-          <div>
-            <h1 className="font-display text-6xl font-black uppercase leading-[0.92] tracking-[-0.045em] sm:text-7xl lg:text-8xl">
-              <span className="tb-line">
-                <span>Book</span>
-              </span>
-              <span className="tb-line">
-                <span style={{ animationDelay: "100ms" }}>verified</span>
-              </span>
-              <span className="tb-line">
-                <span className="text-[#EC4899]" style={{ animationDelay: "200ms" }}>
-                  talent.
-                </span>
-              </span>
-            </h1>
-            <p className="mt-6 max-w-lg text-base leading-8 text-white/70 sm:text-lg">
-              {INTRO_SUB}
-            </p>
-            <div className="mt-7 flex flex-wrap gap-3.5">
-              <button
-                type="button"
-                onClick={() => onOpenInquiry?.(null)}
-                className="inline-flex cursor-pointer items-center gap-2 bg-[#EC4899] px-6 py-3.5 text-sm font-bold text-black transition hover:bg-white"
-              >
-                Work with us <ArrowUpRight size={16} />
-              </button>
-              <a
-                href={`mailto:${TALENT_EMAIL}`}
-                className="inline-flex items-center gap-2 border border-white/25 px-6 py-3.5 text-sm font-bold transition hover:border-[#EC4899] hover:text-[#EC4899]"
-              >
-                <Mail size={16} /> Email us
-              </a>
+        {/* VERIFIED */}
+        <section className="sx pad vrf">
+          <div className="g">
+            <div>
+              <span className="lab" style={{ color: "#c2185b" }}>Why verified matters</span>
+              <h2 className="an rv">Every profile is checked</h2>
+              <p className="rv">Over the years Influserv has become one of India's most reliable talent management agencies, with an ecosystem of verified models, actors, influencers and celebrities. Every profile is carefully shortlisted through strict quality checks, so every connection is performance-driven and purpose-led.</p>
+              <ul className="lst rv"><li>Professionalism</li><li>Authenticity</li><li>Brand compatibility</li></ul>
+            </div>
+            <div className="scan" aria-hidden="true">
+              <Im src={A("download (66).jpg")} fb={IM.hero} />
+              <i className="ln" />
+              {["Professionalism", "Authenticity", "Brand compatibility"].map((t, i) => <span className="ck" key={t} style={{ "--i": i, bottom: 20 + (2 - i) * 46 + "px" }}><i>✓</i>{t.toUpperCase()}</span>)}
+              <span className="vs">VERIFIED</span>
             </div>
           </div>
+        </section>
 
-          {/* Category index */}
-          <nav aria-label="Talent categories">
-            <p className="mb-3.5 text-xs font-bold uppercase tracking-widest text-[#EC4899]">
-              Browse the roster
-            </p>
-            <ul className="border-b border-white/15">
-              {categories.map((c) => (
-                <li key={c.label} className="border-t border-white/15">
-                  <CategoryItem
-                    category={c}
-                    onSelect={onSelectCategory}
-                    onOpenInquiry={onOpenInquiry}
-                    className="group flex w-full cursor-pointer items-center justify-between gap-4 py-3.5 text-left transition-all duration-300 hover:pl-2.5 sm:py-4"
-                  >
-                    <span className="text-xl font-bold tracking-tight transition-colors group-hover:text-[#EC4899] sm:text-2xl">
-                      {c.label}
-                    </span>
-                    <ArrowUpRight className="h-5 w-5 shrink-0 text-white/40 transition-all duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[#EC4899]" />
-                  </CategoryItem>
-                </li>
-              ))}
-            </ul>
-          </nav>
-        </div>
+        {/* CATEGORIES */}
+        <section className="sx pad cat" id="categories">
+          <span className="lab">Talent categories</span>
+          <h2 className="an rv">Who you can book</h2>
+          <div className="pnl">{CATS.map(([n, u, im, d], i) => (
+            <a className={"pn" + (pn === i ? " on" : "")} key={n} href={SITE + u} target="_blank" rel="noreferrer" onMouseEnter={() => setPn(i)} onFocus={() => setPn(i)}>
+              <Im src={U(im, 1000)} fb={im} /><small>0{i + 1}</small><h3>{n}</h3>
+              <div className="mo"><span style={{ opacity: .85, fontSize: ".9rem" }}>{d}</span><br /><b style={{ fontSize: ".85rem", borderBottom: "2px solid var(--pk)" }}>Browse profiles →</b></div>
+            </a>))}</div>
+        </section>
 
-        {/* Duotone strip */}
-        <div className="mx-auto mt-14 grid max-w-[1400px] grid-cols-3 gap-3 sm:mt-20 sm:gap-4">
-          {heroImages.map((src, i) => (
-            <Duo
-              key={src}
-              src={src}
-              className={`tb-in aspect-[4/5] max-h-[450px] w-full ${i === 1 ? "sm:mt-8" : ""}`}
-            />
-          ))}
-        </div>
-      </section>
-
-      {/* ===================================================== INTRO */}
-      <section className="px-5 py-20 sm:px-12 sm:py-32">
-        <div className="mx-auto grid max-w-[1400px] gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
-          <h2 className="tb-in font-display text-4xl font-black uppercase leading-[1.0] tracking-[-0.035em] sm:text-5xl lg:sticky lg:top-28 lg:self-start lg:text-6xl">
-            {INTRO_TITLE}
-            <span className="text-[#EC4899]">.</span>
-          </h2>
-
-          <div className="space-y-7">
-            <p className="tb-in border-l-4 border-[#EC4899] pl-5 text-lg font-semibold leading-8 sm:text-xl">
-              {INTRO_COPY[0]}
-            </p>
-            {INTRO_COPY.slice(1).map((p, i) => (
-              <p key={i} className="tb-in text-base leading-8 text-white/70">
-                {p}
-              </p>
-            ))}
-            <Duo
-              src={introImage}
-              alt="Creative talent"
-              className="tb-in aspect-[16/9] max-h-[430px] w-full"
-            />
-          </div>
-        </div>
-      </section>
-
-      {/* ================================================= TALENT TYPES */}
-      <section className="px-5 pb-20 sm:px-12 sm:pb-32">
-        <div className="mx-auto max-w-[1400px]">
-          <h2 className="tb-in font-display max-w-3xl text-4xl font-black uppercase leading-[1.0] tracking-[-0.035em] sm:text-6xl">
-            Talent that moves brands forward
-            <span className="text-[#EC4899]">.</span>
-          </h2>
-
-          <div className="mt-10 grid gap-4 md:grid-cols-3 sm:gap-5">
-            {talentTypes.map((t, i) => (
-              <article
-                key={t.title}
-                className="tb-in group relative flex min-h-[420px] flex-col justify-end overflow-hidden bg-black sm:min-h-[490px]"
-                style={{ transitionDelay: `${i * 80}ms` }}
-              >
-                <Duo src={t.image} className="absolute inset-0" />
-                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black via-black/45 to-transparent" />
-                <div className="relative p-6 sm:p-7">
-                  <h3 className="font-display text-2xl font-black uppercase leading-tight tracking-tight sm:text-3xl">
-                    {t.title}
-                  </h3>
-                  <p className="mt-2.5 text-sm leading-7 text-white/75">{t.text}</p>
-                  <ul className="mt-4 flex flex-wrap gap-2">
-                    {t.links.map((l) => (
-                      <li key={l.label}>
-                        <CategoryItem
-                          category={l}
-                          onSelect={onSelectCategory}
-                          onOpenInquiry={onOpenInquiry}
-                          className="inline-flex cursor-pointer items-center gap-1.5 border border-[#EC4899] px-3.5 py-1.5 text-xs font-bold text-[#EC4899] transition hover:bg-[#EC4899] hover:text-black"
-                        >
-                          {l.label} <ArrowUpRight size={13} />
-                        </CategoryItem>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ============================================= CREATIVE TICKER */}
-      <section className="border-y border-white/15 bg-[#EC4899] py-5 text-black sm:py-6">
-        <p className="sr-only">The creative minds we work with</p>
-        <div className="overflow-hidden">
-          <div className="tb-marquee">
-            {[0, 1].map((copy) => (
-              <ul key={copy} className="flex shrink-0 items-center" aria-hidden={copy === 1}>
-                {creativeRoles.map((r) => (
-                  <li key={`${copy}-${r.label}`} className="flex shrink-0 items-center">
-                    <a
-                      href={r.href}
-                      tabIndex={copy === 1 ? -1 : 0}
-                      className="whitespace-nowrap px-6 font-display text-3xl font-black uppercase tracking-tight transition hover:text-white sm:px-8 sm:text-4xl"
-                    >
-                      {r.label}
-                    </a>
-                    <span className="text-xl sm:text-3xl" aria-hidden="true">
-                      +
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ===================================================== DIRECTOR */}
-      <section className="px-5 py-20 sm:px-12 sm:py-32">
-        <div className="mx-auto grid max-w-[1400px] items-center gap-12 lg:grid-cols-[0.75fr_1.25fr] lg:gap-16">
-          <div className="tb-in relative mx-auto w-full max-w-[350px]">
-            <span
-              aria-hidden="true"
-              className="absolute inset-0 translate-x-3.5 translate-y-3.5 border border-[#EC4899]"
-            />
-            <Duo src={heroImages[1]} className="relative aspect-[4/5] w-full" />
-          </div>
-
-          <div className="tb-in">
-            <p className="text-xs font-bold uppercase tracking-widest text-[#EC4899]">
-              {DIRECTOR.role}
-            </p>
-            <h2 className="font-display mt-2.5 text-4xl font-black uppercase leading-tight tracking-tight sm:text-6xl">
-              {DIRECTOR.name}
-            </h2>
-            <p className="mt-5 max-w-2xl text-base leading-8 text-white/70">
-              {DIRECTOR.bio}
-            </p>
-            <div className="mt-7 flex flex-wrap gap-3.5">
-              <a
-                href={DIRECTOR.href}
-                className="inline-flex items-center gap-2 bg-[#EC4899] px-6 py-3.5 text-sm font-bold text-black transition hover:bg-white"
-              >
-                Explore work <ArrowUpRight size={16} />
-              </a>
-              <a
-                href={`tel:${DIRECTOR.phone}`}
-                className="inline-flex items-center gap-2 border border-white/25 px-6 py-3.5 text-sm font-bold transition hover:border-[#EC4899] hover:text-[#EC4899]"
-              >
-                <Phone size={16} /> Call
-              </a>
+        {/* CREATIVE MINDS */}
+        <section className="sx pad crm">
+          <div className="g">
+            <div>
+              <div className="ph"><Im src={A("download (66).jpg")} fb={IM.k} /><span>CREATIVE VISIONARIES</span></div>
+            </div>
+            <div>
+              <span className="lab" style={{ color: "#c2185b" }}>Creative visionaries</span>
+              <h2 className="an rv">The creative minds we work with</h2>
+              <p className="sub">Beyond faces, we bring the people who make a production work.</p>
+              <div className="rollw" style={{ marginTop: 26 }}><div className="roll">{[0, 1].map((k) => MINDS.map(([n, u], i) => <a key={k + n} href={SITE + u} target="_blank" rel="noreferrer" aria-hidden={k === 1} tabIndex={k === 1 ? -1 : 0}><small>0{i + 1}</small>{n}</a>))}</div></div>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* ================================================= WHY CHOOSE US */}
-      <section className="bg-[#141414] px-5 py-20 sm:px-12 sm:py-32">
-        <div className="mx-auto max-w-[1400px]">
-          <div className="tb-in flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
-            <div className="max-w-2xl">
-              <h2 className="font-display text-4xl font-black uppercase leading-[1.0] tracking-[-0.035em] sm:text-6xl">
-                Trusted talent, real impact
-                <span className="text-[#EC4899]">.</span>
-              </h2>
-              <p className="mt-4 max-w-xl text-base leading-8 text-white/65">
-                We bridge the gap between brands and talent, delivering measurable results across campaigns, events, and digital platforms.
-              </p>
+        {/* DIRECTOR */}
+        <section className="sx pad dir">
+          <div className="g">
+            <div>
+              <span className="lab">Director</span>
+              <h2 className="an rv">Rayyana Masoom Reaz</h2>
+              <p className="rv">Known for directing high-fashion runways, luxury brand launches and immersive live experiences, she is the director and creative strategic force behind Influserv. Her discipline and visual storytelling bring structure and vision to every production she leads.</p>
+              <div className="row rv"><a className="btn" href={SITE + "ryyana-masoom.php"} target="_blank" rel="noreferrer">Explore work →</a><a className="btn o" href="tel:+919947246447">Call</a></div>
             </div>
-            <button
-              type="button"
-              onClick={() => onOpenInquiry?.(null)}
-              className="inline-flex w-fit cursor-pointer items-center gap-2 bg-[#EC4899] px-6 py-3.5 text-sm font-bold text-black transition hover:bg-white"
-            >
-              Work with us <ArrowUpRight size={16} />
-            </button>
+            <div className="col3 rv"><Im src={A("swarna.jpg")} fb={IM.hero} /><Im src={A("Crafted in soft pastels with flora.jpg")} fb={IM.b} /><Im src={A("High.jpg")} fb={IM.i} /></div>
           </div>
+        </section>
 
-          <div className="mt-12 grid gap-7 sm:grid-cols-2 lg:grid-cols-4">
-            {whyChoose.map((item, i) => (
-              <article
-                key={item.title}
-                className="tb-in border-t-2 border-[#EC4899] pt-5"
-                style={{ transitionDelay: `${i * 70}ms` }}
-              >
-                <h3 className="text-xl font-bold tracking-tight">{item.title}</h3>
-                <p className="mt-2.5 text-sm leading-7 text-white/65">{item.text}</p>
-              </article>
-            ))}
+        {/* STRENGTH */}
+        <section className="sx pad str">
+          <div className="hd"><div><span className="lab" style={{ color: "#c2185b" }}>Our strength</span><h2 className="an rv">Talent that moves brands forward</h2></div>
+            <div className="gm"><a href={SITE + "category/1/women"} target="_blank" rel="noreferrer">Women</a><a href={SITE + "category/2/men"} target="_blank" rel="noreferrer">Men</a></div></div>
+          {STR.map(([t, d, tg, u, im], i) => (
+            <article className={"dk t" + i} style={{ "--n": i }} key={t}>
+              <div className="tx"><div><div className="n">0{i + 1}</div><h3>{t}</h3><p>{d}</p></div><a className="go" href={SITE + u} target="_blank" rel="noreferrer">{tg.join(" · ")} →</a></div>
+              <div className="im"><Im src={U(im, 900)} fb={im} /></div>
+            </article>))}
+        </section>
+
+        {/* WHY */}
+        <section className="sx pad why">
+          <div className="top"><div><span className="lab">Why choose us</span><h2 className="an rv">Trusted talent that creates real impact</h2></div><p>We bridge the gap between brands and talent, delivering measurable results across campaigns, events and digital platforms.</p></div>
+          <div className="wg">{WHY.map(([t, d, v], i) => <div className="wt rv" style={{ "--d": (i % 2) * 0.1 + "s" }} key={t}>{v}<div className="n">0{i + 1}</div><h3>{t}</h3><p>{d}</p></div>)}</div>
+        </section>
+
+        {/* LIFECYCLE */}
+        <section className="sx pad lc">
+          <span className="lab" style={{ color: "#c2185b" }}>The complete campaign lifecycle</span>
+          <h2 className="an rv">Planning to delivery, in one team</h2>
+          <p className="p2">Influserv goes beyond talent discovery. Whether it is a high-fashion production, a branded digital campaign or a large-scale event, we manage every stage so you work with confidence, clarity and consistency.</p>
+          <div className="gt">{LIFE.map(([n, l, w], i) => <div className="gr" key={n}><b>{n}</b><div className="tk"><span className="bar" style={{ left: l + "%", width: w + "%", "--d": i * 0.18 + "s" }}>0{i + 1}</span></div></div>)}</div>
+        </section>
+
+        {/* FEATURED */}
+        <section className="sx pad fp">
+          <span className="lab">Featured profiles</span>
+          <h2 className="an rv">Discover our talent</h2>
+          <div className="fpg">
+            <div className="pc4 cs"><div className="sil" /><div className="cp"><small>Coming soon</small><b>New talent</b></div></div>
+            <a className="pc4" href={SITE + "profile-detail.html"} target="_blank" rel="noreferrer"><Im src={U(IM.k, 700)} fb={IM.k} /><div className="cp"><small>Model</small><b>Vismaya</b></div></a>
+            <div className="pc4 cs"><div className="sil" /><div className="cp"><small>Coming soon</small><b>New talent</b></div></div>
+            <div className="pc4 cs"><div className="sil" /><div className="cp"><small>Coming soon</small><b>New talent</b></div></div>
           </div>
-        </div>
-      </section>
+          <a className="btn more" href={SITE + "category/1/female-models-"} target="_blank" rel="noreferrer">See all profiles →</a>
+        </section>
 
-      {/* ============================================ FEATURED PROFILES */}
-      <section className="px-5 py-20 sm:px-12 sm:py-32">
-        <div className="mx-auto max-w-[1400px]">
-          <h2 className="tb-in font-display text-4xl font-black uppercase leading-[1.0] tracking-[-0.035em] sm:text-6xl">
-            Discover our talent
-            <span className="text-[#EC4899]">.</span>
-          </h2>
+        {/* TESTIMONIALS */}
+        <section className="sx pad tm">
+          <div className="qm" aria-hidden="true">“</div>
+          <span className="lab" style={{ color: "#000" }}>What brands &amp; creators say</span>
+          <blockquote key={qi}>“{qt}”<div className="who"><i>{qn[0]}</i><div><b>{qn}</b><span>{qr}</span></div></div></blockquote>
+          <div className="dots" role="tablist">{QUOTES.map((_, i) => <button key={i} role="tab" aria-selected={qi === i} aria-label={"Quote " + (i + 1)} className={qi === i ? "on" : ""} onClick={() => setQi(i)} />)}</div>
+        </section>
 
-          <div className="mt-10 grid grid-cols-2 gap-4 sm:gap-5 lg:grid-cols-4">
-            {featuredProfiles.map((p, i) => {
-              const Wrapper = p.href ? "a" : "div";
-              return (
-                <Wrapper
-                  key={i}
-                  {...(p.href ? { href: p.href } : {})}
-                  className={`tb-in group relative block aspect-[3/4] max-h-[380px] w-full overflow-hidden ${
-                    p.soon ? "border border-dashed border-[#EC4899]/40" : "bg-black"
-                  }`}
-                  style={{ transitionDelay: `${i * 70}ms` }}
-                >
-                  {p.soon ? (
-                    <div className="absolute inset-0 grid place-items-center">
-                      <span className="font-display text-5xl font-black text-[#EC4899]/30" aria-hidden="true">
-                        ?
-                      </span>
-                    </div>
-                  ) : p.image ? (
-                    <Duo src={p.image} alt={p.name} className="absolute inset-0" />
-                  ) : (
-                    <div className="absolute inset-0 grid place-items-center bg-[#EC4899]">
-                      <span className="font-display text-7xl font-black leading-none text-black">
-                        {p.name.charAt(0)}
-                      </span>
-                    </div>
-                  )}
-
-                  <div
-                    className={`absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 p-4 ${
-                      p.soon ? "" : "bg-gradient-to-t from-black/85 to-transparent pt-12"
-                    }`}
-                  >
-                    <div>
-                      <h3
-                        className={`text-lg font-bold tracking-tight ${
-                          p.href && !p.image ? "text-black" : ""
-                        }`}
-                      >
-                        {p.name}
-                      </h3>
-                      <p
-                        className={`text-xs font-semibold ${
-                          p.href && !p.image ? "text-black/75" : "text-[#EC4899]"
-                        }`}
-                      >
-                        {p.tag}
-                      </p>
-                    </div>
-                    {p.href && (
-                      <span className="grid h-9 w-9 shrink-0 place-items-center bg-black text-[#EC4899] transition-transform duration-300 group-hover:rotate-45">
-                        <ArrowUpRight size={15} />
-                      </span>
-                    )}
-                  </div>
-                </Wrapper>
-              );
-            })}
+        {/* CONTACT */}
+        {/* <section className="sx pad ctc" id="contact">
+          <h2 className="an rv">Write to us to book a model, talent or collaborate</h2>
+          <div className="rows">
+            <a className="fr" href="mailto:talent@influservcollective.com"><span className="nm">Email</span><span className="mt"><b>talent@influservcollective.com</b></span></a>
+            <a className="fr" href="https://wa.me/917025083904" target="_blank" rel="noreferrer"><span className="nm">WhatsApp</span><span className="mt"><b>+91 70250 83904</b></span></a>
+            <a className="fr" href="tel:+919947246447"><span className="nm">Call</span><span className="mt"><b>+91 99472 46447</b></span></a>
           </div>
-        </div>
-      </section>
-
-      {/* ================================================= TESTIMONIALS */}
-      <section className="tb-quote-wrap border-t border-white/15 px-5 py-20 sm:px-12 sm:py-32">
-        <div className="mx-auto max-w-[1400px]">
-          <p className="text-xs font-bold uppercase tracking-widest text-[#EC4899]">
-            What brands and creators say about us
-          </p>
-
-          <figure key={quote} className="tb-quote mt-7 max-w-5xl" aria-live="polite">
-            <blockquote className="font-display text-3xl font-bold leading-snug tracking-tight sm:text-5xl">
-              <span className="text-[#EC4899]">“</span>
-              {testimonials[quote].quote}
-              <span className="text-[#EC4899]">”</span>
-            </blockquote>
-            <figcaption className="mt-6 text-base">
-              <span className="font-bold">{testimonials[quote].name}</span>
-              <span className="text-white/55"> , {testimonials[quote].role}</span>
-            </figcaption>
-          </figure>
-
-          <div className="mt-10 flex items-center gap-4">
-            <div className="relative h-[2px] flex-1 bg-white/15">
-              <div
-                key={`bar-${quote}`}
-                className="tb-bar absolute inset-0 bg-[#EC4899]"
-                onAnimationEnd={next}
-                style={still ? { animation: "none", transform: "scaleX(1)" } : undefined}
-              />
-            </div>
-            <div className="flex gap-2">
-              {testimonials.map((t, i) => (
-                <button
-                  key={t.name}
-                  type="button"
-                  onClick={() => setQuote(i)}
-                  aria-label={`Show testimonial from ${t.name}`}
-                  className={`h-9 w-9 text-xs font-bold transition ${
-                    i === quote
-                      ? "bg-[#EC4899] text-black"
-                      : "border border-white/25 hover:border-[#EC4899]"
-                  }`}
-                >
-                  {i + 1}
-                </button>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ============================================================ CTA */}
-      <section className="bg-[#EC4899] px-5 py-20 text-black sm:px-12 sm:py-32">
-        <div className="tb-in mx-auto max-w-[1400px]">
-          <h2 className="font-display max-w-4xl text-4xl font-black uppercase leading-tight tracking-tight sm:text-6xl">
-            Write to us to book a model, talent or collaborate
-          </h2>
-
-          <div className="mt-9 flex flex-wrap items-center gap-3.5">
-            <a
-              href={`mailto:${TALENT_EMAIL}`}
-              className="inline-flex items-center gap-2 bg-black px-7 py-4 text-sm font-bold text-white transition hover:bg-white hover:text-black"
-            >
-              <Mail size={16} /> Email us
-            </a>
-            <a
-              href={WHATSAPP}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 border-2 border-black px-7 py-3.5 text-sm font-bold transition hover:bg-black hover:text-white"
-            >
-              <MessageCircle size={16} /> WhatsApp
-            </a>
-
-            <ul className="flex gap-2.5 sm:ml-auto">
-              {socials.map((s) => (
-                <li key={s.label}>
-                  <a
-                    href={s.href}
-                    aria-label={s.label}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="grid h-11 w-11 place-items-center border-2 border-black transition hover:bg-black hover:text-[#EC4899]"
-                  >
-                    <svg
-                      viewBox="0 0 24 24"
-                      className="h-5 w-5"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="1.8"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      aria-hidden="true"
-                    >
-                      {s.icon}
-                    </svg>
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-      </section>
+          <div className="soc"><a href="https://www.instagram.com/influservtalentofficial/" target="_blank" rel="noreferrer">Instagram</a><a href="https://www.facebook.com/influservtalentofficial" target="_blank" rel="noreferrer">Facebook</a><a href="https://www.youtube.com/@influservtalentofficial" target="_blank" rel="noreferrer">YouTube</a><a href="https://www.linkedin.com/company/influserv" target="_blank" rel="noreferrer">LinkedIn</a></div>
+          <div className="cta"><button className="btn" onClick={talk}>Send a booking request →</button></div>
+        </section> */}
+      </main>
     </div>
   );
 }

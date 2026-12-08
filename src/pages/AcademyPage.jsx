@@ -1,438 +1,238 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowUpRight, Mail, MessageCircle } from "lucide-react";
 
-/* ------------------------------------------------------------------ */
-/* CONTENT — "Influserv Talent Academy" section of the company profile  */
-/* (no fees, durations, or dates are invented)                          */
-/* ------------------------------------------------------------------ */
+/* INFLUSERV TALENT ACADEMY page content only (no header / footer).
+   Same family as Home / Social / Talents / Talent Management: black / pink / white, Anton + Plus Jakarta.
+   Content is from the Influserv company profile. Photo-led: replace the Unsplash placeholders with your own.
+   Plain React, no extra libraries. Pass onOpenInquiry to open your inquiry modal. */
+const U = (id, w = 900) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${w}&q=80`;
+const IM = { hero: "1524504388940-b1c1722653e1", a: "1522202176988-66273c2fd55f", b: "1534528741775-53994a69daeb", c: "1516321497487-e288fb19713f", d: "1542038784456-1ea8e935640e", e: "1540575467063-178a50c2df87", f: "1507003211169-0a1dd7228f2d", g: "1500648767791-00dcc994a43e", h: "1519085360753-af0119f7cbe7", i: "1517841905240-472988babdf9", j: "1506794778202-cad84cf45f1d", k: "1529626455594-4ff0802cfb7e" };
 
-const IMG = "https://influservcollective.com/profile/assets/images";
-const heroImages = [
-  `${IMG}/swarna.jpg`,
-  `${IMG}/Crafted%20in%20soft%20pastels%20with%20flora.jpg`,
-  `${IMG}/High.jpg`,
+const CSS = `
+@import url('https://fonts.googleapis.com/css2?family=Anton&family=Plus+Jakarta+Sans:wght@400;500;700;800&family=Instrument+Serif:ital@0;1&display=swap');
+:root{--pk:#F2579A;--bl:#FFDCEA;--an:Anton,'Plus Jakarta Sans',sans-serif;--sf:'Instrument Serif',serif}
+*{box-sizing:border-box;margin:0;padding:0}html{scroll-behavior:smooth}
+body{background:#050505;color:#fff;font-family:'Plus Jakarta Sans',sans-serif;line-height:1.6;overflow-x:hidden}
+a{color:inherit;text-decoration:none}img{display:block;max-width:100%}button{font:inherit}
+:focus-visible{outline:3px solid var(--pk);outline-offset:3px}
+.pad{padding-inline:clamp(18px,4.5vw,64px)}.sx{padding-block:110px}
+h1.an,h2.an{font:400 clamp(2.6rem,6.4vw,5.4rem)/.95 var(--an);text-transform:uppercase;letter-spacing:-.005em}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:14px 28px;border-radius:99px;background:var(--pk);color:#fff;font-weight:700;font-size:.9rem;border:2px solid var(--pk);transition:.3s;cursor:pointer}
+.btn:hover{background:#fff;color:#000;border-color:#fff;transform:translateY(-3px)}.btn.o{background:transparent;border-color:rgba(255,255,255,.5)}.btn.o:hover{background:#fff}
+.lab{display:inline-block;font-size:.7rem;letter-spacing:.26em;text-transform:uppercase;font-weight:700;color:var(--pk);margin-bottom:14px}
+.rv{opacity:0;transform:translateY(50px);transition:1s cubic-bezier(.2,.7,.2,1);transition-delay:var(--d,0s)}.rv.in{opacity:1;transform:none}
+@keyframes mq{to{transform:translateX(-50%)}}@keyframes vm{to{transform:translateY(-50%)}}
+
+/* hero: drifting photo columns */
+.ah{position:relative;height:100vh;min-height:660px;overflow:hidden;display:grid;place-items:center;text-align:center}
+.vcs{position:absolute;inset:-12% 0;display:flex;gap:14px;padding-inline:14px;transform:rotate(-7deg) scale(1.18)}
+.vc{flex:1;overflow:hidden}.vi{display:flex;flex-direction:column;gap:14px;animation:vm var(--du,50s) linear infinite}.vc.dn .vi{animation-direction:reverse}
+.vi img{width:100%;border-radius:200px 200px 14px 14px;object-fit:cover}
+.ah:after{content:"";position:absolute;inset:0;background:radial-gradient(58% 55% at 50% 50%,rgba(0,0,0,.9),rgba(0,0,0,.55) 70%,rgba(0,0,0,.8));z-index:1}
+.ah .hc{position:relative;z-index:3;max-width:860px;padding:0 20px}.ah h1{margin:6px 0 20px}.ah p{max-width:52ch;margin:0 auto 28px;opacity:.82}.ah .row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.tick{background:var(--pk);color:#000;overflow:hidden;padding:15px 0;position:relative;z-index:4}
+.tick div{display:flex;gap:40px;width:max-content;animation:mq 34s linear infinite;font:400 1.5rem var(--an);text-transform:uppercase}
+
+/* not a digital marketing centre */
+.nt{background:#fff;color:#0f0b12}
+.nt .g{display:grid;grid-template-columns:1fr 1fr;gap:70px;align-items:center}
+.nt .xx{position:relative;display:inline-block;font:400 clamp(3rem,9vw,8rem)/1 var(--an);text-transform:uppercase;color:rgba(15,11,18,.35)}
+.nt .xx:after{content:"";position:absolute;left:-2%;right:-2%;top:54%;height:.12em;background:var(--pk);transform:scaleX(0);transform-origin:left;transition:transform 1.1s cubic-bezier(.7,0,.2,1) .3s}.nt.in .xx:after{transform:none}
+.nt .sm{font-size:.74rem;font-weight:800;letter-spacing:.2em;text-transform:uppercase;opacity:.55;margin-bottom:6px}
+.nt ul{list-style:none}.nt li{display:flex;align-items:center;gap:16px;padding:12px 0;border-bottom:1px solid rgba(15,11,18,.18);font:400 clamp(1.8rem,3.4vw,2.8rem)/1.05 var(--an);text-transform:uppercase;opacity:0;transform:translateX(40px);transition:.8s cubic-bezier(.2,.7,.2,1);transition-delay:calc(.5s + var(--i) * .12s)}
+.nt.in li{opacity:1;transform:none}.nt li:before{content:"✓";color:var(--pk);font:800 1.1rem 'Plus Jakarta Sans'}
+.nt p.d{max-width:46ch;opacity:.72;margin-top:22px}
+
+/* iris scenes */
+.irs{height:760vh;position:relative;background:#050505}
+.irs .st{position:sticky;top:0;height:100vh;overflow:hidden}
+.sc{position:absolute;inset:0;overflow:hidden;will-change:clip-path}
+.sc img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;will-change:transform}
+.sc:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.9),rgba(0,0,0,.1) 58%,rgba(0,0,0,.5))}
+.sc .tt{position:absolute;z-index:2;left:clamp(20px,5vw,64px);right:clamp(20px,5vw,64px);bottom:8vh}
+.sc .no{font:700 .72rem 'Courier New',monospace;letter-spacing:.2em;color:var(--pk);margin-bottom:6px}
+.sc h3{font:400 clamp(3.6rem,13vw,12rem)/.9 var(--an);text-transform:uppercase}
+.sc .in2{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;margin-top:18px;flex-wrap:wrap}.sc p{max-width:44ch;opacity:.9}
+.sc .tg{display:flex;gap:8px;flex-wrap:wrap}.sc .tg span{border:1px solid rgba(255,255,255,.6);border-radius:99px;padding:5px 14px;font-size:.76rem;font-weight:700}
+.irs .hd4{position:absolute;z-index:5;top:12vh;left:clamp(20px,5vw,64px);font:700 .72rem 'Plus Jakarta Sans';letter-spacing:.24em;text-transform:uppercase}
+.irs .ix{position:absolute;z-index:5;right:clamp(14px,3vw,40px);top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:12px}.irs .ix i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.35);transition:.4s}.irs .ix i.on{background:var(--pk);transform:scale(1.8)}
+
+/* formats mosaic */
+.fmt{background:#050505}
+.mz{display:grid;grid-template-columns:1.3fr 1fr 1fr;grid-template-rows:1fr 1fr;gap:14px;height:min(86vh,720px);margin-top:44px}
+.mt{position:relative;border-radius:22px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;padding:24px}
+.mt:nth-child(1){grid-row:1/3}.mt:nth-child(4){grid-column:2/4}
+.mt img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform 1.3s cubic-bezier(.2,.7,.2,1)}.mt:hover img{transform:scale(1.08)}
+.mt:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.88),transparent 62%)}
+.mt>*{position:relative;z-index:2}.mt small{font:700 .66rem 'Courier New',monospace;letter-spacing:.2em;color:var(--pk)}.mt h3{font:400 clamp(1.7rem,2.8vw,2.6rem)/1 var(--an);text-transform:uppercase;margin:4px 0}
+.mt p{font-size:.88rem;opacity:0;max-height:0;transition:.5s;max-width:36ch}.mt:hover p,.mt:focus-within p{opacity:.9;max-height:80px}
+
+/* photo booth */
+.pbt{background:var(--bl);color:#0f0b12;overflow:hidden}
+.pbt .g{display:grid;grid-template-columns:1fr 1fr;gap:70px;align-items:center}
+.pbt p{max-width:46ch;opacity:.75;margin-top:16px}
+.pbt ul{list-style:none;margin-top:26px}.pbt li{padding:13px 0;border-top:1px solid rgba(15,11,18,.2);font-weight:700;display:flex;gap:14px}.pbt li:last-child{border-bottom:1px solid rgba(15,11,18,.2)}.pbt li:before{content:"+";color:var(--pk);font-weight:800}
+.bth{display:flex;justify-content:center;gap:26px;padding-block:20px}
+.stp{width:clamp(130px,16vw,190px);background:#fff;padding:12px 12px 22px;border-radius:6px;display:grid;gap:10px;box-shadow:0 30px 60px -20px rgba(15,11,18,.5);rotate:-3deg}.stp:nth-child(2){rotate:4deg;margin-top:46px}
+.stp b{font:400 .78rem var(--an);letter-spacing:.14em;text-align:center;color:var(--pk)}
+.stp img{width:100%;aspect-ratio:4/5;object-fit:cover;animation:snap 6s infinite;animation-delay:calc(var(--i) * 1.5s + var(--o,0s))}
+@keyframes snap{0%{filter:brightness(3.2) grayscale(1)}7%,100%{filter:none}}
+
+/* stairs */
+.sr{background:#050505;overflow:hidden}
+.sg{display:grid;grid-template-columns:repeat(5,1fr);gap:16px;align-items:start;margin-top:56px;padding-bottom:0}
+.sp{position:relative;margin-top:calc((4 - var(--i)) * 54px);opacity:0;transform:translateY(80px);transition:1s cubic-bezier(.2,.7,.2,1);transition-delay:calc(var(--i) * .12s)}.sg.in .sp{opacity:1;transform:none}
+.sp .im{aspect-ratio:3/4;border-radius:18px;overflow:hidden;position:relative}.sp img{width:100%;height:100%;object-fit:cover;transition:transform 1.1s}.sp:hover img{transform:scale(1.07)}
+.sp .im:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.8),transparent 55%)}
+.sp .n{position:absolute;z-index:2;left:14px;bottom:8px;font:400 3.4rem/1 var(--an);color:var(--pk)}
+.sp h3{font:400 1.5rem var(--an);text-transform:uppercase;margin:14px 0 4px}.sp p{font-size:.82rem;opacity:.72}
+.sr .fine{margin-top:40px;max-width:60ch;font-size:.82rem;opacity:.6}
+
+/* pathways */
+.pw{background:#f4efea;color:#0f0b12}
+.dr{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:44px}
+.dc{position:relative;aspect-ratio:4/3;border-radius:24px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;padding:30px;color:#fff}
+.dc img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:grayscale(.6) brightness(.6);transition:filter .7s,transform 1.3s}.dc:hover img{filter:none;transform:scale(1.06)}
+.dc:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.85),transparent 60%)}
+.dc>*{position:relative;z-index:2}.dc small{font-size:.66rem;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:#FFC2DB}.dc h3{font:400 clamp(2rem,3.6vw,3rem)/1 var(--an);text-transform:uppercase;margin:6px 0 8px}.dc p{font-size:.9rem;opacity:.85;max-width:38ch}.dc b{margin-top:14px;font-size:.88rem;border-bottom:2px solid var(--pk);width:fit-content;padding-bottom:2px}
+.pw .disc{margin-top:30px;display:flex;gap:16px;align-items:flex-start;max-width:70ch;padding:20px 24px;border:2px solid #0f0b12;border-radius:18px;font-weight:600}.pw .disc i{font-style:normal;font:400 1.6rem/1 var(--an);color:var(--pk)}
+
+/* cta */
+.cta{position:relative;overflow:hidden;text-align:center;padding-block:150px;background:#050505}
+.cta>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.4}.cta:before{content:"";position:absolute;inset:0;background:radial-gradient(60% 70% at 50% 50%,rgba(5,5,5,.5),#050505 85%);z-index:1}
+.cta>*:not(img){position:relative;z-index:2}.cta h2{max-width:10em;margin:0 auto 22px}.cta p{max-width:48ch;margin:0 auto 30px;opacity:.82}.cta .row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+
+@media(max-width:900px){
+ .nt .g,.pbt .g,.dr{grid-template-columns:1fr}.mz{grid-template-columns:1fr 1fr;grid-template-rows:auto;height:auto}.mt{min-height:230px}.mt:nth-child(1){grid-row:auto;grid-column:1/3;min-height:300px}.mt:nth-child(4){grid-column:1/3}.mt p{opacity:.9;max-height:80px}
+ .sg{grid-template-columns:1fr 1fr;gap:20px}.sp{margin-top:0!important}.irs .ix{display:none}.vc:nth-child(n+4){display:none}.vi img{border-radius:120px 120px 12px 12px}
+}
+@media(max-width:520px){.sg{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}.tick div,.vi,.stp img{animation:none}.nt li,.sp{opacity:1;transform:none}.nt .xx:after{transform:none}}
+`;
+
+const COLS = [[IM.a, IM.b, IM.c, IM.d], [IM.e, IM.f, IM.g, IM.h], [IM.i, IM.j, IM.k, IM.hero], [IM.b, IM.d, IM.f, IM.h], [IM.c, IM.e, IM.g, IM.i]];
+const AR = ["3/4", "4/5", "3/5", "1/1"];
+const SCENES = [
+  ["Runway", "Runway modelling, ramp-walk techniques and fashion choreography.", ["Runway modelling", "Ramp walk", "Fashion choreography"], IM.e],
+  ["Pageant", "Beauty pageant preparation, grooming and stage presentation.", ["Pageant prep", "Grooming", "Stage presentation"], IM.hero],
+  ["Acting", "Acting, expression and camera presence.", ["Acting", "Expression", "Camera presence"], IM.f],
+  ["Hair & Makeup", "Hair styling and makeup artistry.", ["Hair styling", "Makeup artistry"], IM.b],
+  ["Photography", "Photography and creative training.", ["Photography", "Creative training"], IM.c],
+  ["Personality", "Personality development, confidence, communication and professional etiquette.", ["Confidence", "Communication", "Etiquette"], IM.a],
+  ["Mentorship", "Industry mentorship, audition preparation and career guidance.", ["Mentorship", "Audition prep", "Career guidance"], IM.d],
 ];
+const FORMATS = [["Structured programmes", "Step-by-step courses that take you from basics to readiness.", IM.hero], ["Workshops", "Hands-on sessions to practise one skill at a time.", IM.i], ["Masterclasses", "Learn directly from people working in the industry.", IM.e], ["Industry-led sessions", "Practical demonstrations and real-world insight from the field.", IM.c]];
+const STAIRS = [["Aspire", "Start as an aspiring or developing talent.", IM.g], ["Train", "Programmes, workshops and masterclasses.", IM.i], ["Groom", "Presentation, confidence and professional polish.", IM.hero], ["Prepare", "Portfolio, test shoots and audition preparation.", IM.k], ["Opportunities", "Where suitable, you may be introduced to our talent divisions.", IM.d]];
 
-const EMAIL = "talent@influservcollective.com"; // TODO: use your academy email
-const WHATSAPP = "https://wa.me/917025083904";
-
-const tracks = [
-  {
-    title: "Runway and pageants",
-    items: [
-      "Runway modelling and ramp-walk techniques",
-      "Fashion choreography",
-      "Beauty pageant preparation",
-      "Grooming and stage presentation",
-    ],
-  },
-  {
-    title: "Acting and camera",
-    items: ["Acting", "Expression", "Camera presence"],
-  },
-  {
-    title: "Beauty and creative craft",
-    items: ["Hair styling and makeup artistry", "Photography and creative training"],
-  },
-  {
-    title: "Personal growth",
-    items: [
-      "Personality development",
-      "Confidence and communication",
-      "Professional etiquette",
-    ],
-  },
-  {
-    title: "Career readiness",
-    items: [
-      "Portfolio development",
-      "Test shoots and Polaroid sessions",
-      "Audition preparation",
-      "Industry mentorship and career guidance",
-    ],
-  },
-];
-
-const formats = [
-  { title: "Structured programmes", text: "Planned courses built around a clear skill path." },
-  { title: "Workshops", text: "Hands-on sessions focused on one skill at a time." },
-  { title: "Masterclasses", text: "Deep dives led by experienced professionals." },
-  { title: "Industry-led sessions", text: "Practical demonstrations from people working in the field." },
-];
-
-const journey = [
-  { title: "Train and groom", text: "Build practical skills in presentation, performance, and creative work." },
-  { title: "Build your portfolio", text: "Develop your portfolio through test shoots and Polaroid sessions." },
-  { title: "Get mentored", text: "Prepare for auditions with industry mentorship and career guidance." },
-  { title: "Explore opportunities", text: "Where suitable, you may be introduced to Influserv’s talent divisions." },
-];
-
-const audience = [
-  "Fashion",
-  "Modelling",
-  "Pageants",
-  "Entertainment",
-  "Media",
-  "Creative industries",
-];
-
-/**
- * Props
- * - onOpenInquiry(label): opens your inquiry form
- * - routes: where the talent divisions live on your site
- */
-export default function AcademyPage({
-  onOpenInquiry,
-  routes = { talents: "/profile", management: "/talent" },
-}) {
-  const pageRef = useRef(null);
-  const [failed, setFailed] = useState({});
+export default function InfluservAcademy({ onOpenInquiry }) {
+  const root = useRef(null);
+  const [ai, setAi] = useState(0);
 
   useEffect(() => {
-    const items = pageRef.current?.querySelectorAll(".as-in") ?? [];
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      items.forEach((el) => el.classList.add("is-in"));
-      return;
-    }
-    const io = new IntersectionObserver(
-      (entries) =>
-        entries.forEach((e) => {
-          if (!e.isIntersecting) return;
-          e.target.classList.add("is-in");
-          io.unobserve(e.target);
-        }),
-      { threshold: 0.12, rootMargin: "0px 0px -40px 0px" }
-    );
-    items.forEach((el) => io.observe(el));
-    return () => io.disconnect();
+    const el = root.current, q = (s) => el.querySelector(s), qa = (s) => [...el.querySelectorAll(s)];
+    const io = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && e.target.classList.add("in")), { threshold: 0.3 });
+    qa(".rv,.nt,.sg").forEach((n) => io.observe(n));
+    const sc = qa(".sc"), cl = (v) => Math.min(1, Math.max(0, v)), ease = (t) => 1 - Math.pow(1 - t, 3);
+    let raf = 0, la = -1;
+    const tick = () => {
+      raf = 0;
+      const vh = innerHeight, r = q(".irs").getBoundingClientRect(), pp = cl(-r.top / (r.height - vh)) * (SCENES.length - 1);
+      sc.forEach((s, i) => { const t = i ? ease(cl(pp - (i - 1))) : 1; if (i) s.style.clipPath = `circle(${t * 150}% at 50% 62%)`; s.firstChild.style.transform = `scale(${1.22 - 0.22 * t})`; });
+      const a = Math.round(pp); if (a !== la) { la = a; setAi(a); }
+    };
+    const on = () => !raf && (raf = requestAnimationFrame(tick));
+    tick(); addEventListener("scroll", on, { passive: true }); addEventListener("resize", on);
+    return () => { io.disconnect(); removeEventListener("scroll", on); removeEventListener("resize", on); };
   }, []);
 
-  const skins = [
-    "bg-[#EC4899] text-black",
-    "bg-[#1A1A1A] text-white border border-white/10",
-    "bg-white text-black",
-    "bg-[#1A1A1A] text-white border border-white/10",
-    "bg-[#EC4899] text-black",
-  ];
+  const talk = () => (onOpenInquiry ? onOpenInquiry("Influserv Talent Academy") : (location.href = "mailto:hello@influserv.com"));
 
   return (
-    <div
-      ref={pageRef}
-      className="relative isolate w-full overflow-x-clip bg-[#0A0A0A] text-white"
-    >
-      <style>{`
-        .as-in { opacity: 0; transform: translateY(28px); transition: opacity .75s cubic-bezier(.22,1,.36,1), transform .75s cubic-bezier(.22,1,.36,1); }
-        .as-in.is-in { opacity: 1; transform: none; }
-
-        .as-duo-img { filter: grayscale(1) contrast(1.15); transition: filter .6s ease, transform .9s cubic-bezier(.22,1,.36,1); }
-        .as-duo-tint { mix-blend-mode: multiply; opacity: .92; transition: opacity .6s ease; }
-        .as-duo:hover .as-duo-img { filter: none; transform: scale(1.06); }
-        .as-duo:hover .as-duo-tint { opacity: 0; }
-
-        .as-pop { animation: as-pop 1s cubic-bezier(.22,1,.36,1) both; transform-origin: bottom; }
-        @keyframes as-pop { from { opacity: 0; transform: translateY(48px) scale(.95); } to { opacity: 1; transform: none; } }
-
-        .as-fade { animation: as-fade .9s cubic-bezier(.22,1,.36,1) both; }
-        @keyframes as-fade { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: none; } }
-
-        .as-tile { transition: transform .45s cubic-bezier(.34,1.4,.64,1), background-color .3s ease, color .3s ease; }
-        @media (hover: hover) {
-          .as-tile:hover { transform: translateY(-8px) rotate(-1deg); }
-        }
-
-        @media (prefers-reduced-motion: reduce) {
-          .as-in { opacity: 1; transform: none; transition: none; }
-          .as-pop, .as-fade { animation: none; }
-          .as-duo-img, .as-duo-tint, .as-tile { transition: none; }
-        }
-      `}</style>
-
-      {/* ============================================================ HERO (centered) */}
-      <section className="relative overflow-hidden px-4 pb-0 pt-24 text-center sm:px-10 sm:pt-36">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute left-1/2 top-20 -z-10 h-64 w-64 -translate-x-1/2 rounded-full bg-[#EC4899]/25 blur-[110px] sm:h-[34rem] sm:w-[34rem] sm:blur-[130px]"
-        />
-        <div className="mx-auto max-w-[1400px]">
-          <p className="as-fade inline-block rounded-full border border-[#EC4899]/60 px-4 py-1.5 text-xs font-semibold text-[#EC4899] sm:px-5 sm:py-2 sm:text-sm">
-            Influserv Talent Academy
-          </p>
-          <h1
-            className="as-fade mx-auto mt-5 max-w-5xl font-display text-4xl font-black leading-[0.98] tracking-[-0.035em] sm:mt-6 sm:text-6xl lg:text-8xl"
-            style={{ animationDelay: "100ms" }}
-          >
-            Where talent gets ready for the spotlight.
-          </h1>
-          <p
-            className="as-fade mx-auto mt-5 max-w-xl text-sm leading-7 text-white/65 sm:mt-6 sm:text-base sm:leading-8 lg:text-lg"
-            style={{ animationDelay: "200ms" }}
-          >
-            Practical training, grooming, and professional preparation for fashion,
-            modelling, pageants, entertainment, media, and the creative industries.
-          </p>
-          <div
-            className="as-fade mt-7 flex flex-col items-stretch justify-center gap-3 sm:mt-8 sm:flex-row sm:flex-wrap sm:items-center"
-            style={{ animationDelay: "300ms" }}
-          >
-            <button
-              type="button"
-              onClick={() => onOpenInquiry?.("Academy enquiry")}
-              className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[#EC4899] px-6 py-3.5 text-sm font-bold text-black transition hover:bg-white sm:w-auto sm:px-8 sm:py-4"
-            >
-              Enquire about programmes <ArrowUpRight size={16} />
-            </button>
-            <a
-              href="#tracks"
-              className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-white/30 px-6 py-3.5 text-sm font-bold transition hover:border-[#EC4899] hover:text-[#EC4899] sm:w-auto sm:px-8 sm:py-4"
-            >
-              See what you will learn
-            </a>
+    <div ref={root}>
+      <style>{CSS}</style>
+      <main>
+        {/* HERO */}
+        <section className="ah">
+          <div className="vcs" aria-hidden="true">{COLS.map((c, i) => <div className={"vc" + (i % 2 ? " dn" : "")} key={i} style={{ "--du": 46 + i * 7 + "s", marginTop: i % 2 ? -110 : 0 }}><div className="vi">{[...c, ...c].map((im, k) => <img key={k} src={U(im, 500)} alt="" style={{ aspectRatio: AR[(k + i) % 4] }} />)}</div></div>)}</div>
+          <div className="hc">
+            <span className="lab">Influserv Talent Academy</span>
+            <h1 className="an">Learn it. Practise it. Walk it.</h1>
+            <p>Practical training and grooming for fashion, modelling, pageant, entertainment, media and creative careers. We identify, train, groom and prepare aspiring talent.</p>
+            <div className="row"><button className="btn" onClick={talk}>Join the Academy →</button><a className="btn o" href="#learn">What you'll learn</a></div>
           </div>
-        </div>
+        </section>
+        <div className="tick" aria-hidden="true"><div>{[0, 1].map((k) => ["Runway", "Pageant", "Acting", "Makeup", "Photography", "Personality", "Portfolio", "Mentorship"].map((t) => <span key={t + k}>{t} ✦</span>))}</div></div>
 
-        {/* capsule photos */}
-        <div className="mx-auto mt-12 flex max-w-[1400px] items-end justify-center gap-2.5 sm:mt-20 sm:gap-5">
-          {heroImages.map((src, i) => {
-            const heights = ["h-44 sm:h-72 lg:h-80", "h-56 sm:h-96 lg:h-[26rem]", "h-36 sm:h-60 lg:h-64"];
-            return (
-              <div
-                key={src}
-                className={`as-pop as-duo relative min-w-0 flex-1 max-w-[14rem] overflow-hidden rounded-t-[999px] bg-black ${heights[i]}`}
-                style={{ animationDelay: `${400 + i * 130}ms` }}
-              >
-                {failed[src] ? (
-                  <div className="absolute inset-0 bg-[#EC4899]" />
-                ) : (
-                  <>
-                    <img
-                      src={src}
-                      alt=""
-                      loading="lazy"
-                      onError={() => setFailed((f) => ({ ...f, [src]: true }))}
-                      className="as-duo-img h-full w-full object-cover"
-                    />
-                    <span className="as-duo-tint pointer-events-none absolute inset-0 bg-[#EC4899]" />
-                  </>
-                )}
+        {/* NOT A DIGITAL MARKETING CENTRE */}
+        <section className="sx pad nt">
+          <div className="g">
+            <div><div className="sm">The Academy is not a</div><div className="xx">Digital marketing</div><div className="sm" style={{ marginTop: 6 }}>training centre</div>
+              <p className="d">Our programmes centre on practical talent development, so you leave with real skills, confidence and professional understanding for the entertainment and creative industries.</p></div>
+            <div><div className="sm">It is built around</div><ul>{["Presentation", "Performance", "Creative skills", "Professional readiness"].map((w, i) => <li key={w} style={{ "--i": i }}>{w}</li>)}</ul></div>
+          </div>
+        </section>
+
+        {/* WHAT YOU LEARN: iris scenes */}
+        <section className="irs" id="learn">
+          <div className="st">
+            {SCENES.map(([t, d, tg, im], i) => (
+              <div className="sc" key={t} style={i ? { clipPath: "circle(0% at 50% 62%)" } : undefined}>
+                <img src={U(im, 1600)} alt="" loading="lazy" />
+                <div className="tt"><div className="no">0{i + 1} / 0{SCENES.length}</div><h3>{t}</h3><div className="in2"><p>{d}</p><div className="tg">{tg.map((x) => <span key={x}>{x}</span>)}</div></div></div>
               </div>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* ============================================================ STATEMENT */}
-      <section className="bg-[#EC4899] px-4 py-16 text-black sm:px-10 sm:py-28 lg:py-36">
-        <div className="mx-auto max-w-[1400px]">
-          <p className="as-in mx-auto max-w-5xl text-center font-display text-2xl font-black leading-[1.18] tracking-[-0.025em] sm:text-4xl lg:text-6xl">
-            Built for the talent industry. Centred on presentation, performance,
-            creative skills, and professional readiness. Not a digital marketing
-            centre.
-          </p>
-          <p className="as-in mx-auto mt-6 max-w-xl text-center text-sm font-semibold leading-7 sm:mt-8 sm:text-base sm:leading-8 lg:text-lg">
-            Our goal is to identify, train, groom, and prepare aspiring talent for
-            opportunities across entertainment and the creative industries.
-          </p>
-        </div>
-      </section>
-
-      {/* ============================================================ STACKING TRACKS */}
-      <section id="tracks" className="px-4 pb-12 pt-16 sm:px-10 sm:pb-16 sm:pt-28 lg:pt-36">
-        <div className="mx-auto max-w-[1400px]">
-          <h2 className="as-in max-w-3xl font-display text-3xl font-black leading-[1.02] tracking-[-0.035em] sm:text-5xl lg:text-6xl">
-            What you will learn<span className="text-[#EC4899]">.</span>
-          </h2>
-
-          <div className="mt-10 sm:mt-14">
-            {tracks.map((t, i) => (
-              <article
-                key={t.title}
-                className={`sticky mb-5 flex min-h-[280px] flex-col justify-between overflow-hidden rounded-3xl p-5 shadow-[0_-12px_40px_rgba(0,0,0,0.35)] sm:mb-6 sm:min-h-[380px] sm:rounded-[36px] sm:p-10 lg:p-12 ${skins[i]}`}
-                style={{ top: `${72 + i * 14}px` }}
-              >
-                <div className="flex items-start justify-between gap-3">
-                  <h3 className="min-w-0 flex-1 font-display text-2xl font-black leading-[1.05] tracking-[-0.03em] sm:text-4xl lg:text-6xl">
-                    {t.title}
-                  </h3>
-                  <span
-                    aria-hidden="true"
-                    className="shrink-0 font-display text-4xl font-black leading-none tracking-[-0.05em] opacity-30 sm:text-7xl lg:text-9xl"
-                  >
-                    {i + 1}
-                  </span>
-                </div>
-
-                <ul className="mt-8 flex flex-wrap gap-2 sm:mt-10">
-                  {t.items.map((item) => (
-                    <li
-                      key={item}
-                      className="rounded-full border border-current/40 px-3.5 py-2 text-xs font-bold sm:px-4 sm:py-2.5 sm:text-sm lg:text-base"
-                    >
-                      {item}
-                    </li>
-                  ))}
-                </ul>
-              </article>
             ))}
+            <div className="hd4">What you'll learn</div>
+            <div className="ix" aria-hidden="true">{SCENES.map((_, i) => <i key={i} className={ai === i ? "on" : ""} />)}</div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* ============================================================ FORMATS */}
-      <section className="px-4 py-16 sm:px-10 sm:py-28 lg:py-36">
-        <div className="mx-auto max-w-[1400px]">
-          <h2 className="as-in max-w-3xl font-display text-3xl font-black leading-[1.02] tracking-[-0.035em] sm:text-5xl lg:text-6xl">
-            Learn the way that suits the skill
-            <span className="text-[#EC4899]">.</span>
-          </h2>
+        {/* HOW IT IS TAUGHT */}
+        <section className="sx pad fmt">
+          <span className="lab">How it is delivered</span>
+          <h2 className="an rv">Four ways to learn</h2>
+          <div className="mz">{FORMATS.map(([t, d, im], i) => <div className="mt" key={t} tabIndex={0}><img src={U(im, 1000)} alt="" loading="lazy" /><small>0{i + 1}</small><h3>{t}</h3><p>{d}</p></div>)}</div>
+        </section>
 
-          <div className="mt-10 grid gap-3 sm:mt-12 sm:grid-cols-2 sm:gap-4">
-            {formats.map((f, i) => (
-              <article
-                key={f.title}
-                className={`as-in as-tile flex min-h-[190px] flex-col justify-between rounded-3xl p-6 sm:min-h-[220px] sm:p-9 ${
-                  i % 3 === 0
-                    ? "bg-[#EC4899] text-black"
-                    : "border border-white/20"
-                }`}
-                style={{ transitionDelay: `${(i % 2) * 90}ms` }}
-              >
-                <h3 className="font-display text-2xl font-black leading-[1.05] tracking-[-0.025em] sm:text-3xl lg:text-4xl">
-                  {f.title}
-                </h3>
-                <p
-                  className={`mt-5 max-w-xs text-sm leading-7 ${
-                    i % 3 === 0 ? "text-black/80" : "text-white/65"
-                  }`}
-                >
-                  {f.text}
-                </p>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ============================================================ JOURNEY */}
-      <section className="bg-[#141414] px-4 py-16 sm:px-10 sm:py-28 lg:py-36">
-        <div className="mx-auto max-w-[1400px]">
-          <h2 className="as-in text-center font-display text-3xl font-black leading-[1.02] tracking-[-0.035em] sm:text-5xl lg:text-6xl">
-            Your journey<span className="text-[#EC4899]">.</span>
-          </h2>
-
-          <ol className="relative mt-12 grid gap-8 sm:mt-16 md:grid-cols-4 md:gap-6">
-            <span
-              aria-hidden="true"
-              className="absolute left-[12%] right-[12%] top-6 hidden border-t-2 border-dashed border-[#EC4899]/50 md:block"
-            />
-            {journey.map((j, i) => (
-              <li
-                key={j.title}
-                className="as-in relative text-center"
-                style={{ transitionDelay: `${i * 90}ms` }}
-              >
-                <span className="relative z-10 mx-auto grid h-11 w-11 place-items-center rounded-full bg-[#EC4899] text-base font-black text-black sm:h-12 sm:w-12 sm:text-lg">
-                  {i + 1}
-                </span>
-                <h3 className="mt-4 text-lg font-black tracking-tight sm:mt-5 sm:text-xl lg:text-2xl">
-                  {j.title}
-                </h3>
-                <p className="mx-auto mt-2.5 max-w-[18rem] text-sm leading-7 text-white/65 sm:mt-3 sm:max-w-[16rem]">
-                  {j.text}
-                </p>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </section>
-
-      {/* ============================================================ WHO + GOOD TO KNOW */}
-      <section className="px-4 py-16 sm:px-10 sm:py-28 lg:py-36">
-        <div className="mx-auto grid max-w-[1400px] gap-5 lg:grid-cols-2">
-          <div className="as-in rounded-3xl border border-white/20 p-6 sm:rounded-[36px] sm:p-10 lg:p-12">
-            <h2 className="font-display text-2xl font-black leading-[1.05] tracking-[-0.03em] sm:text-4xl lg:text-5xl">
-              Who it is for
-            </h2>
-            <p className="mt-3.5 max-w-sm text-sm leading-7 text-white/65 sm:mt-4 sm:text-base sm:leading-8">
-              Aspiring and developing talent who want a career in:
-            </p>
-            <ul className="mt-5 flex flex-wrap gap-2 sm:mt-6">
-              {audience.map((a) => (
-                <li
-                  key={a}
-                  className="rounded-full bg-[#EC4899] px-3.5 py-2 text-xs font-bold text-black sm:px-4 sm:py-2.5 sm:text-sm"
-                >
-                  {a}
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div className="as-in rounded-3xl bg-white p-6 text-black sm:rounded-[36px] sm:p-10 lg:p-12">
-            <p className="text-xs font-bold uppercase tracking-wider text-[#EC4899] sm:text-sm">
-              Good to know
-            </p>
-            <h2 className="mt-2 font-display text-2xl font-black leading-[1.05] tracking-[-0.03em] sm:text-3xl lg:text-4xl">
-              Training is separate from representation
-            </h2>
-            <p className="mt-4 text-sm leading-7 text-black/70 sm:mt-5 sm:text-base sm:leading-8">
-              Completing a course does not automatically create an exclusive
-              representation agreement, and it does not guarantee bookings. Where
-              appropriate, and subject to suitability, consent, and separate
-              selection or representation terms, participants may be introduced to
-              opportunities through our talent divisions.
-            </p>
-            <div className="mt-6 flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:gap-2">
-              <a
-                href={routes.talents}
-                className="inline-flex items-center justify-center gap-1.5 rounded-full bg-black px-5 py-3 text-sm font-bold text-white transition hover:bg-[#EC4899] hover:text-black"
-              >
-                Influserv Talents <ArrowUpRight size={14} />
-              </a>
-              <a
-                href={routes.management}
-                className="inline-flex items-center justify-center gap-1.5 rounded-full border border-black/30 px-5 py-3 text-sm font-bold transition hover:bg-black hover:text-white"
-              >
-                Talent Management <ArrowUpRight size={14} />
-              </a>
+        {/* PORTFOLIO: photo booth */}
+        <section className="sx pad pbt">
+          <div className="g">
+            <div>
+              <span className="lab" style={{ color: "#c2185b" }}>Portfolio development</span>
+              <h2 className="an rv">Walk out with your first portfolio</h2>
+              <p>Test shoots and Polaroid sessions give you real images to show, with guidance on how to present yourself on camera.</p>
+              <ul><li>Portfolio development</li><li>Test shoots</li><li>Polaroid sessions</li><li>Professional workshops and practical demonstrations</li></ul>
+            </div>
+            <div className="bth" aria-hidden="true">
+              {[[IM.hero, IM.k, IM.b, IM.i], [IM.g, IM.f, IM.a, IM.e]].map((s, k) => <div className="stp" key={k}><b>INFLUSERV ACADEMY</b>{s.map((im, i) => <img key={i} src={U(im, 400)} alt="" style={{ "--i": i, "--o": k * 0.7 + "s" }} />)}</div>)}
             </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* ============================================================ CTA */}
-      <section className="px-4 pb-8 sm:px-10 sm:pb-12">
-        <div className="as-in mx-auto max-w-[1400px] rounded-3xl bg-[#EC4899] px-5 py-14 text-center text-black sm:rounded-[48px] sm:px-10 sm:py-24 lg:py-32">
-          <h2 className="mx-auto max-w-4xl font-display text-4xl font-black uppercase leading-[0.95] tracking-[-0.04em] sm:text-6xl lg:text-8xl">
-            Ready to begin?
-          </h2>
-          <p className="mx-auto mt-4 max-w-md text-sm font-semibold leading-7 sm:mt-6 sm:text-base sm:leading-8 lg:text-lg">
-            Ask us about programmes, workshops, and masterclasses at the Academy.
-          </p>
-          <div className="mt-8 flex flex-col items-stretch justify-center gap-3 sm:mt-10 sm:flex-row sm:flex-wrap sm:items-center">
-            <button
-              type="button"
-              onClick={() => onOpenInquiry?.("Academy enquiry")}
-              className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-black px-6 py-3.5 text-sm font-bold text-white transition hover:bg-white hover:text-black sm:w-auto sm:px-8 sm:py-4"
-            >
-              Enquire now <ArrowUpRight size={16} />
-            </button>
-            <a
-              href={`mailto:${EMAIL}`}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-full border-2 border-black px-6 py-3.5 text-sm font-bold transition hover:bg-black hover:text-white sm:w-auto sm:px-8"
-            >
-              <Mail size={16} /> Email
-            </a>
-            <a
-              href={WHATSAPP}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex w-full items-center justify-center gap-2 rounded-full border-2 border-black px-6 py-3.5 text-sm font-bold transition hover:bg-black hover:text-white sm:w-auto sm:px-8"
-            >
-              <MessageCircle size={16} /> WhatsApp
-            </a>
+        {/* JOURNEY: stairs */}
+        <section className="sx pad sr">
+          <span className="lab">The path</span>
+          <h2 className="an rv">One step at a time</h2>
+          <div className="sg">{STAIRS.map(([t, d, im], i) => <div className="sp" style={{ "--i": i }} key={t}><div className="im"><img src={U(im, 600)} alt="" loading="lazy" /><span className="n">0{i + 1}</span></div><h3>{t}</h3><p>{d}</p></div>)}</div>
+        </section>
+
+        {/* PATHWAYS */}
+        <section className="sx pad pw">
+          <span className="lab" style={{ color: "#c2185b" }}>After the Academy</span>
+          <h2 className="an rv">Where it can lead</h2>
+          <div className="dr">
+            <a className="dc" href="/talent"><img src={U(IM.hero, 1000)} alt="" loading="lazy" /><small>Exclusive</small><h3>Influserv Talents</h3><p>Long-term representation and career management for signed talent.</p><b>Explore Talents →</b></a>
+            <a className="dc" href="/talent-management"><img src={U(IM.g, 1000)} alt="" loading="lazy" /><small>Open market</small><h3>Talent Management</h3><p>Casting and bookings for freelancers and independent talent.</p><b>Explore Talent Management →</b></a>
           </div>
-        </div>
-      </section>
+          <div className="disc"><i>!</i><span>Where appropriate, and subject to suitability, consent and separate selection or representation terms, participants may be introduced to these divisions. Completing a course does not automatically create an exclusive representation agreement or guarantee bookings.</span></div>
+        </section>
+
+        {/* CTA */}
+        <section className="cta pad">
+          <img src={U(IM.i, 1600)} alt="" />
+          <h2 className="an rv">Ready to start training?</h2>
+          <p className="rv">Tell us about yourself and what you want to work towards. We will guide you to the right programme.</p>
+          <div className="row rv"><button className="btn" onClick={talk}>Enquire about the Academy →</button><a className="btn o" href="/talent">See Influserv Talents</a></div>
+        </section>
+      </main>
     </div>
   );
 }
