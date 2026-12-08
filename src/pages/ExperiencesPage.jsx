@@ -1,463 +1,309 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowUpRight, Mail, MessageCircle } from "lucide-react";
 
-/* ------------------------------------------------------------------ */
-/* CONTENT — from "Influserv Social Ventures Company Profile",          */
-/* section 5: Influserv Experiences                                     */
-/* ------------------------------------------------------------------ */
+/* INFLUSERV EXPERIENCES page content only (no header / footer).
+   Same family as the other pages (black / pink / white, Anton + Plus Jakarta) with new ideas:
+   stage-light hero, an LED wall that resolves pixel by pixel as you scroll, a run-of-show clock,
+   a production call sheet and a drag-to-explore gallery.
+   Content is from the Influserv company profile. Plain React, no extra libraries.
+   Pass onOpenInquiry to open your inquiry modal. */
+const U = (id, w = 900) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${w}&q=80`;
+const IM = { hero: "1524504388940-b1c1722653e1", a: "1522202176988-66273c2fd55f", b: "1534528741775-53994a69daeb", c: "1516321497487-e288fb19713f", d: "1542038784456-1ea8e935640e", e: "1540575467063-178a50c2df87", f: "1507003211169-0a1dd7228f2d", g: "1500648767791-00dcc994a43e", h: "1519085360753-af0119f7cbe7", i: "1517841905240-472988babdf9", j: "1506794778202-cad84cf45f1d", k: "1529626455594-4ff0802cfb7e" };
 
-const IMG = "https://influservcollective.com/profile/assets/images";
-const heroImages = [
-  "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=900&q=80",
-  "https://images.unsplash.com/photo-1542038784456-1ea8e935640e?auto=format&fit=crop&w=900&q=80",
-  "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=900&q=80",
+const CSS = `
+@import url('https://fonts.googleapis.com/css2?family=Anton&family=Plus+Jakarta+Sans:wght@400;500;700;800&family=Instrument+Serif:ital@0;1&display=swap');
+:root{--pk:#F2579A;--bl:#FFDCEA;--an:Anton,'Plus Jakarta Sans',sans-serif;--sf:'Instrument Serif',serif}
+*{box-sizing:border-box;margin:0;padding:0}html{scroll-behavior:smooth}
+body{background:#050505;color:#fff;font-family:'Plus Jakarta Sans',sans-serif;line-height:1.6;overflow-x:hidden}
+a{color:inherit;text-decoration:none}img{display:block;max-width:100%}button{font:inherit}
+:focus-visible{outline:3px solid var(--pk);outline-offset:3px}
+.pad{padding-inline:clamp(18px,4.5vw,64px)}.sx{padding-block:110px}
+h1.an,h2.an{font:400 clamp(2.6rem,6.4vw,5.4rem)/.95 var(--an);text-transform:uppercase;letter-spacing:-.005em}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:14px 28px;border-radius:99px;background:var(--pk);color:#fff;font-weight:700;font-size:.9rem;border:2px solid var(--pk);transition:.3s;cursor:pointer}
+.btn:hover{background:#fff;color:#000;border-color:#fff;transform:translateY(-3px)}.btn.o{background:transparent;border-color:rgba(255,255,255,.5)}.btn.o:hover{background:#fff}.btn.k{background:#0f0b12;border-color:#0f0b12}.btn.k:hover{background:var(--pk);border-color:var(--pk)}
+.lab{display:inline-block;font-size:.7rem;letter-spacing:.26em;text-transform:uppercase;font-weight:700;color:var(--pk);margin-bottom:14px}
+.rv{opacity:0;transform:translateY(50px);transition:1s cubic-bezier(.2,.7,.2,1);transition-delay:var(--d,0s)}.rv.in{opacity:1;transform:none}
+@keyframes mq{to{transform:translateX(-50%)}}
+
+/* hero: stage lights */
+.eh{position:relative;min-height:100vh;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;padding-block:130px 70px;background:#050505}
+.eh>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.42) saturate(1.1);transform:scale(1.08);animation:zm 20s ease-in-out infinite alternate}@keyframes zm{to{transform:scale(1.18)}}
+.eh:before{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#050505 3%,transparent 60%);z-index:2}
+.bm{position:absolute;top:-12%;width:38vw;height:125%;background:linear-gradient(180deg,rgba(255,255,255,.55),transparent 72%);clip-path:polygon(47% 0,53% 0,100% 100%,0 100%);transform-origin:50% 0;animation:sw var(--d) ease-in-out infinite alternate;mix-blend-mode:screen;opacity:.65;z-index:1;pointer-events:none}
+@keyframes sw{from{transform:rotate(var(--a))}to{transform:rotate(var(--b))}}
+.eh .c{position:relative;z-index:3}.eh h1{max-width:9em;margin:6px 0 20px}.eh p{max-width:52ch;opacity:.85;margin-bottom:28px}.eh .row{display:flex;gap:12px;flex-wrap:wrap}
+.tick{background:var(--pk);color:#000;overflow:hidden;padding:15px 0;position:relative;z-index:4}
+.tick div{display:flex;gap:40px;width:max-content;animation:mq 34s linear infinite;font:400 1.5rem var(--an);text-transform:uppercase}
+
+/* bento */
+.bn{background:#050505}
+.bg{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:minmax(190px,25vh);grid-auto-flow:dense;gap:12px;margin-top:44px}
+.bt{position:relative;border-radius:20px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;padding:18px}
+.bt.w{grid-column:span 2}.bt.t{grid-row:span 2}.bt.b{grid-column:span 2;grid-row:span 2}
+.bt img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform 1.3s cubic-bezier(.2,.7,.2,1),filter .6s;filter:brightness(.8)}.bt:hover img{transform:scale(1.08);filter:none}
+.bt:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.88),transparent 58%)}
+.bt>*{position:relative;z-index:2}.bt small{font:700 .62rem 'Courier New',monospace;letter-spacing:.2em;color:var(--pk)}.bt h3{font:400 clamp(1.3rem,2vw,1.9rem)/1.02 var(--an);text-transform:uppercase;margin-top:4px}.bt.b h3{font-size:clamp(2rem,4vw,3.4rem)}
+.bt p{font-size:.78rem;opacity:0;max-height:0;transition:.4s;margin-top:0}.bt:hover p{opacity:.85;max-height:50px;margin-top:5px}
+
+/* led wall */
+.led{height:340vh;position:relative;background:#000}
+.led .st{position:sticky;top:0;height:100vh;overflow:hidden;display:grid;place-items:center;background:radial-gradient(60% 60% at 50% 50%,#1a0b14,#000)}
+.led .hd{position:absolute;top:10vh;left:0;right:0;text-align:center;z-index:3;padding:0 20px}
+.wl{position:relative;width:min(88vw,calc(66vh * 16 / 9));aspect-ratio:16/9;border:10px solid #151515;border-radius:10px;box-shadow:0 0 0 2px #333,0 0 120px rgba(242,87,154,.35);overflow:hidden;margin-top:6vh;background:#000}
+.wl canvas,.wl>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.wl>img{opacity:0;transition:opacity .8s}.wl>img.on{opacity:1}
+.wl:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 1px,transparent 1px 3px),linear-gradient(90deg,rgba(255,0,80,.05),rgba(0,255,200,.04));pointer-events:none;mix-blend-mode:multiply}
+.wl .cap{position:absolute;z-index:2;left:20px;bottom:16px;right:20px;display:flex;justify-content:space-between;align-items:flex-end;gap:10px}.wl .cap b{font:400 clamp(1.6rem,4vw,3.4rem)/1 var(--an);text-transform:uppercase;text-shadow:0 2px 20px #000}.wl .cap span{font:700 .66rem 'Courier New',monospace;letter-spacing:.16em;background:rgba(0,0,0,.65);padding:5px 10px;border-radius:4px;white-space:nowrap}
+.led .sub{position:absolute;bottom:8vh;left:0;right:0;text-align:center;font-size:.92rem;opacity:.75;z-index:3;padding:0 20px}
+
+/* run of show clock */
+.rs{height:420vh;position:relative;background:#f4efea;color:#0f0b12}
+.rs .st{position:sticky;top:0;height:100vh;overflow:hidden;display:grid;place-items:center}
+.rs .bgs img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1s;filter:grayscale(1) contrast(.9)}.rs .bgs img.on{opacity:.16}
+.rs .hd{position:absolute;top:9vh;left:clamp(20px,5vw,64px);z-index:3}
+.dial{position:relative;width:min(76vh,84vw);aspect-ratio:1/1}
+.dial svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}.dial circle{fill:none}.dial .tr{stroke:rgba(15,11,18,.15);stroke-width:2}.dial .pg{stroke:var(--pk);stroke-width:5;stroke-linecap:round}
+.dial .hand{position:absolute;left:50%;top:50%;width:2px;height:43%;margin-left:-1px;background:#0f0b12;transform-origin:50% 0;transform:rotate(calc(var(--rot) + 180deg));transition:transform .8s cubic-bezier(.7,0,.2,1)}
+.dial .hand:after{content:"";position:absolute;bottom:-6px;left:-5px;width:12px;height:12px;border-radius:50%;background:var(--pk)}
+.nd{position:absolute;width:clamp(44px,6vh,58px);height:clamp(44px,6vh,58px);margin:calc(clamp(44px,6vh,58px) / -2);border-radius:50%;background:#fff;border:2px solid #0f0b12;display:grid;place-items:center;font:400 1.2rem var(--an);transition:.5s;cursor:pointer;color:#0f0b12}
+.nd.on{background:var(--pk);border-color:var(--pk);color:#fff;transform:scale(1.25)}.nd:focus-visible{outline:3px solid var(--pk)}
+.dial .ct{position:absolute;left:50%;top:50%;width:62%;transform:translate(-50%,-50%);text-align:center}
+.dial .ct small{font:700 .66rem 'Courier New',monospace;letter-spacing:.2em;color:#c2185b}.dial .ct h3{font:400 clamp(2.6rem,8vh,5rem)/1 var(--an);text-transform:uppercase;margin:6px 0 8px;animation:up .6s}.dial .ct p{font-size:clamp(.82rem,1.8vh,1rem);opacity:.75;animation:up .6s}@keyframes up{from{opacity:0;transform:translateY(14px)}}
+
+/* two ways */
+.tw{background:#050505}
+.tws{display:flex;gap:14px;height:min(70vh,560px);margin-top:44px}
+.pn{flex:1;position:relative;border-radius:26px;overflow:hidden;transition:flex .9s cubic-bezier(.2,.7,.2,1);display:flex;flex-direction:column;justify-content:flex-end;padding:30px;cursor:pointer}.pn.on{flex:2.2}
+.pn img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:grayscale(.8) brightness(.5);transition:filter .8s,transform 1.4s}.pn.on img{filter:none;transform:scale(1.05)}
+.pn:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.9),transparent 65%)}.pn>*{position:relative;z-index:2}
+.pn small{font:700 .7rem 'Courier New',monospace;letter-spacing:.2em;color:var(--pk)}.pn h3{font:400 clamp(2rem,3.6vw,3.2rem)/1 var(--an);text-transform:uppercase;margin:6px 0 8px}
+.pn .mo{max-height:0;opacity:0;overflow:hidden;transition:.7s}.pn.on .mo{max-height:220px;opacity:1}.pn .mo p{opacity:.85;max-width:44ch;margin-bottom:16px;font-size:.92rem}
+
+/* call sheet */
+.cs{background:var(--bl);color:#0f0b12}
+.sheet{max-width:900px;margin:44px auto 0;background:#fffdf9;border:2px solid #0f0b12;border-radius:6px;box-shadow:14px 14px 0 var(--pk);overflow:hidden}
+.sheet .th{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:16px 22px;background:#0f0b12;color:#fff;font:700 .7rem 'Courier New',monospace;letter-spacing:.16em}.sheet .th b{color:var(--pk)}
+.rw{display:grid;grid-template-columns:90px 230px 1fr;gap:16px;align-items:center;padding:20px 22px;border-top:1px solid rgba(15,11,18,.2);transition:background .5s,color .5s}
+.rw .tm{font:400 1.7rem var(--an)}.rw .dp{font:400 1.2rem var(--an);text-transform:uppercase;color:#c2185b;transition:color .5s}.rw p{font-weight:600;font-size:.95rem}
+.rw.on{background:var(--pk);color:#fff}.rw.on .dp{color:#0f0b12}
+.cs .fn{max-width:900px;margin:18px auto 0;font-size:.8rem;opacity:.6;text-align:center}
+
+/* drag gallery */
+.gal{background:#050505;overflow:hidden;position:relative}
+.gal .sc{display:flex;gap:16px;overflow-x:auto;padding-inline:clamp(18px,4.5vw,64px);margin-top:44px;scrollbar-width:none;cursor:grab;user-select:none}.gal .sc::-webkit-scrollbar{display:none}.gal .sc.dg{cursor:grabbing}
+.gi{flex:none;width:clamp(240px,28vw,380px);aspect-ratio:3/4;border-radius:22px;overflow:hidden;position:relative}.gi:nth-child(even){margin-top:50px}
+.gi img{width:100%;height:100%;object-fit:cover;pointer-events:none;transition:transform 1.2s}.gi:hover img{transform:scale(1.06)}.gi:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.8),transparent 55%)}
+.gi .cp{position:absolute;z-index:2;left:18px;right:18px;bottom:16px}.gi small{font-size:.62rem;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:#FFC2DB}.gi b{display:block;font:400 1.6rem/1.05 var(--an);text-transform:uppercase}
+.dgc{position:fixed;left:0;top:0;width:84px;height:84px;margin:-42px;border-radius:50%;background:var(--pk);color:#fff;display:grid;place-items:center;font:800 .72rem 'Plus Jakarta Sans';letter-spacing:.14em;pointer-events:none;z-index:50;opacity:0;scale:.4;transition:opacity .25s,scale .25s}.dgc.on{opacity:1;scale:1}.gal .nt{padding-inline:clamp(18px,4.5vw,64px);margin-top:26px;font-size:.78rem;opacity:.55}
+
+/* brands */
+.br{background:#fff;color:#0f0b12;overflow:hidden}
+.br .hd{display:flex;justify-content:space-between;align-items:flex-end;gap:30px;flex-wrap:wrap;margin-bottom:44px}.br .cnt{font:400 clamp(5rem,14vw,11rem)/.85 var(--an);color:var(--pk)}
+.mr{display:flex;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}.mr+.mr{margin-top:20px}
+.mr .trk{display:flex;width:max-content;animation:mq 60s linear infinite}.mr.r .trk{animation-direction:reverse;animation-duration:75s}.mr:hover .trk{animation-play-state:paused}
+.mr .grp{display:flex;gap:20px;padding-right:20px}
+.lg{width:170px;height:88px;flex:none;border:1.5px solid rgba(15,11,18,.18);border-radius:16px;display:grid;place-items:center;padding:14px;background:#fff;transition:.4s}.lg:hover{border-color:var(--pk);transform:translateY(-6px);box-shadow:0 14px 30px -14px rgba(242,87,154,.6)}
+.lg img{max-width:100%;max-height:100%;object-fit:contain;filter:grayscale(1);opacity:.7;transition:.4s;mix-blend-mode:multiply}.lg:hover img{filter:none;opacity:1}.lg .fb{display:none;font:400 1.05rem var(--an);text-transform:uppercase;text-align:center}
+
+/* cta */
+.cta{position:relative;overflow:hidden;text-align:center;padding-block:150px;background:#050505}
+.cta>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.35}.cta:before{content:"";position:absolute;inset:0;background:radial-gradient(60% 70% at 50% 50%,rgba(5,5,5,.45),#050505 85%);z-index:1}
+.cta .bm{opacity:.4}.cta>*:not(img):not(.bm){position:relative;z-index:3}
+.cta h2{max-width:10em;margin:0 auto 22px}.cta p{max-width:50ch;margin:0 auto 30px;opacity:.82}.cta .row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+
+@media(max-width:900px){
+ .bg{grid-template-columns:1fr 1fr;grid-auto-rows:minmax(170px,24vh)}.bt.b{grid-column:span 2}.bt p{opacity:.85;max-height:50px}
+ .tws{flex-direction:column;height:auto}.pn{flex:none;min-height:120px}.pn.on{min-height:380px}
+ .rw{grid-template-columns:64px 1fr;gap:6px 12px}.rw p{grid-column:1/3}.rs .hd{top:6vh}.dgc{display:none}.wl{border-width:6px}
+}
+@media(prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}.eh>img,.bm,.tick div,.mr .trk{animation:none}}
+`;
+
+const BEN = [
+  ["Fashion shows & fashion week", "Concept, production and management.", IM.e, "b"],
+  ["Corporate events", "Brand-aligned events for organisations.", IM.c, ""],
+  ["Brand experiences", "Experiences built around your brand.", IM.d, ""],
+  ["On-ground activations", "Brands meeting people, in person.", IM.i, "t"],
+  ["Photoshoots", "Fashion, lifestyle and commercial.", IM.hero, "w"],
+  ["Ad films & branded content", "Advertising campaigns and productions.", IM.h, "t"],
+  ["Campaign concepts & proposals", "Creative ideas, scoped and costed.", IM.a, ""],
+  ["Brand launches & promotional events", "Experiential marketing that gets noticed.", IM.k, ""],
+  ["Celebrity, model & influencer campaigns", "Talent-led campaigns matched to the brief.", IM.b, "w"],
+  ["Production planning & coordination", "Creative direction, shoot coordination, client servicing.", IM.g, ""],
 ];
-const EMAIL = "talent@influservcollective.com"; // TODO: use your projects / business email
-const WHATSAPP = "https://wa.me/917025083904";
-
-const HERO_SUB =
-  "Brand solutions, creative concepts, and project management. We turn ideas into campaigns, events, and shoots, and see them through to delivery.";
-
-const NICHES = [
-  "Fashion shows",
-  "Fashion week",
-  "Corporate events",
-  "Activations",
-  "Ad films",
-  "Photoshoots",
-  "Brand launches",
-  "Branded content",
+const LEDS = [[IM.e, "Brand launches", "FRAME 01"], [IM.c, "Promotional events", "FRAME 02"], [IM.d, "Experiential marketing", "FRAME 03"]];
+const STEPS = [
+  ["Identify", "Identify a brand or business opportunity and understand the requirement.", IM.a],
+  ["Create", "Develop a creative concept and a solution aligned with the brief.", IM.b],
+  ["Propose", "Prepare and present a proposal, scope and commercial estimate.", IM.c],
+  ["Agree", "Negotiate and confirm the project scope and terms.", IM.d],
+  ["Assemble", "Coordinate the creative, production, event and talent resources.", IM.e],
+  ["Deliver", "Manage execution, client communication and project delivery.", IM.k],
 ];
+const SHEET = [["09:00", "Experiences", "Concept, proposal and production plan agreed with the brand."], ["11:00", "Talent Management", "Models and creators shortlisted from the open market, availability coordinated."], ["11:30", "Talents", "An exclusive Influserv artist joins, where the campaign calls for one."], ["14:00", "Experiences", "The show, shoot or activation is executed and managed on the day."], ["18:00", "Social", "The campaign is documented and showcased on Influserv Social."]];
+const WORK = [["Fashion show", IM.e], ["Ad film", IM.h], ["Brand launch", IM.k], ["Photoshoot", IM.hero], ["Corporate event", IM.c], ["Activation", IM.i], ["Celebrity campaign", IM.b], ["Behind the scenes", IM.d]];
+const L = "/videos/logos/";
+const BRANDS = [["Amukti", "828c35e3-7d5d-46f0-b81f-ca6e1a071600_AMUKTI.jpg"], ["Brio", "14012020053719409_brio.png"], ["Caprese", "Caprese-Logo-Horizontal_1509x.webp"], ["De Moza", "De-Moza-Logo.png"], ["DHM", "DHM_Composite_Color.png"], ["GICW", "GICW (1) (1).jpg"], ["HiLite Mall", "HiLiteMall-Calicut-Logo (1).jpg"], ["Joyalukkas", "JOY_ALUKKAS (1).png"], ["LuLu Celebrate", "Lulu-celebrate (1).jpg"], ["LuLu Fashion Week", "lulu-fashion-week (1) (1).png"], ["Malabar Gold", "malabarloogooo.jpg"], ["American Tourister", "New-AT-Logo-with-red-patch-scaled.jpg"], ["NSE", "NSE_EQ_INE611L01021.png"], ["Peter England", "peter-england-logo-png_seeklogo-...png"], ["Viviana Mall", "Ruff-Viviana-Mall-Thane-Mumbai.w...png"], ["Safari", "Safari-1920-x1080-px.jpg"], ["Times of India", "TIMES OF INDIA (1).png"]].map(([n, f]) => [n, encodeURI(L + f)]);
 
-const capabilities = [
-  {
-    title: "Events and fashion",
-    text: "Live experiences, from the runway to the brand stage.",
-    items: [
-      "Fashion shows and fashion events",
-      "Fashion week management",
-      "Corporate events and brand experiences",
-      "On-ground activations",
-      "Brand launches and promotional events",
-      "Experiential marketing",
-    ],
-  },
-  {
-    title: "Advertising and content",
-    text: "Visual work made to carry your brand.",
-    items: [
-      "Advertising campaigns",
-      "Ad films",
-      "Branded content productions",
-      "Fashion, lifestyle, and commercial photoshoots",
-    ],
-  },
-  {
-    title: "Creative and production",
-    text: "The thinking and planning behind every project.",
-    items: [
-      "Creative campaign conceptualisation",
-      "Proposal development",
-      "Creative direction",
-      "Production planning and shoot coordination",
-    ],
-  },
-  {
-    title: "Talent-led campaigns",
-    text: "Faces and voices that make a campaign land.",
-    items: [
-      "Celebrity-led campaigns",
-      "Model-led campaigns",
-      "Influencer-led campaigns",
-    ],
-  },
-];
+function Beams({ light }) {
+  return <>{[["10%", -22, 16, 11], ["38%", 18, -20, 14], ["64%", -14, 24, 9]].map(([l, a, b, d], i) => <i className="bm" key={i} style={{ left: l, "--a": a + "deg", "--b": b + "deg", "--d": d + "s", background: i === 1 ? "linear-gradient(180deg,rgba(242,87,154,.7),transparent 72%)" : undefined }} />)}</>;
+}
 
-const approach = [
-  { title: "Understand the requirement", text: "We identify a brand or business opportunity and understand what you need." },
-  { title: "Develop the concept", text: "We create a solution and a creative concept that fits the brief." },
-  { title: "Present the proposal", text: "You receive the proposal, scope, and a commercial estimate." },
-  { title: "Confirm scope and terms", text: "We negotiate and lock the project scope and terms with you." },
-  { title: "Bring the team together", text: "We coordinate the creative, production, event, and talent resources." },
-  { title: "Deliver", text: "We manage execution, client communication, and project delivery." },
-];
+export default function InfluservExperiences({ onOpenInquiry }) {
+  const root = useRef(null), cvs = useRef(null), gsc = useRef(null), cur = useRef(null);
+  const [li, setLi] = useState(0), [si, setSi] = useState(0), [pn, setPn] = useState(0), [rw, setRw] = useState(0);
+  const [fail, setFail] = useState(false), [dgOn, setDgOn] = useState(false), [dgg, setDgg] = useState(false);
 
-const flow = [
-  {
-    title: "Influserv Experiences",
-    text: "Develops the idea, plans the project, and manages delivery.",
-    lead: true,
-  },
-  {
-    title: "Influserv Talent Management",
-    text: "Sources creators, models, and artists from the open market.",
-    routeKey: "management",
-  },
-  {
-    title: "Influserv Talents",
-    text: "Brings in exclusively represented artists where relevant.",
-    routeKey: "talents",
-  },
-  {
-    title: "Influserv Social",
-    text: "Documents and showcases the finished campaign.",
-    routeKey: "social",
-  },
-];
-
-/**
- * Props
- * - onOpenInquiry(label): opens your inquiry form
- * - routes: where the other divisions live on your site
- */
-export default function ExperiencesPage({
-  onOpenInquiry,
-  routes = {
-    management: "/talent",
-    talents: "/profile",
-    social: "https://www.instagram.com/influservcollective/",
-  },
-}) {
-  const pageRef = useRef(null);
-  const [failed, setFailed] = useState({});
+  useEffect(() => { const t = setInterval(() => setRw((v) => (v + 1) % SHEET.length), 2400); return () => clearInterval(t); }, []);
 
   useEffect(() => {
-    const items = pageRef.current?.querySelectorAll(".ex-in") ?? [];
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      items.forEach((el) => el.classList.add("is-in"));
-      return;
-    }
-    const io = new IntersectionObserver(
-      (entries) =>
-        entries.forEach((e) => {
-          if (!e.isIntersecting) return;
-          e.target.classList.add("is-in");
-          io.unobserve(e.target);
-        }),
-      { threshold: 0.12, rootMargin: "0px 0px -40px 0px" }
-    );
-    items.forEach((el) => io.observe(el));
-    return () => io.disconnect();
+    const el = root.current, q = (s) => el.querySelector(s), qa = (s) => [...el.querySelectorAll(s)];
+    const io = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && e.target.classList.add("in")), { threshold: 0.2 });
+    qa(".rv").forEach((n) => io.observe(n));
+    const cl = (v) => Math.min(1, Math.max(0, v)), ease = (t) => 1 - Math.pow(1 - t, 3);
+    // LED wall images
+    const canvas = cvs.current, ctx = canvas.getContext("2d"), tiny = document.createElement("canvas"), tctx = tiny.getContext("2d");
+    const W = 1280, H = 720; canvas.width = W; canvas.height = H;
+    const imgs = LEDS.map(([im]) => { const i = new Image(); i.crossOrigin = "anonymous"; i.onerror = () => setFail(true); i.src = U(im, 1400); return i; });
+    const draw = (img, q) => {
+      if (!img.complete || !img.naturalWidth) return;
+      const s = 0.012 + 0.988 * q * q, w = Math.max(6, Math.round(W * s)), h = Math.max(4, Math.round(H * s));
+      tiny.width = w; tiny.height = h;
+      const r = Math.max(w / img.naturalWidth, h / img.naturalHeight), iw = w / r, ih = h / r;
+      tctx.drawImage(img, (img.naturalWidth - iw) / 2, (img.naturalHeight - ih) / 2, iw, ih, 0, 0, w, h);
+      ctx.imageSmoothingEnabled = false; ctx.drawImage(tiny, 0, 0, W, H);
+    };
+    let raf = 0, ll = -1, ls = -1;
+    const tick = () => {
+      raf = 0;
+      const vh = innerHeight, r1 = q(".led").getBoundingClientRect(), p = cl(-r1.top / (r1.height - vh)) * LEDS.length * 0.999, k = Math.floor(p), t = p - k;
+      const qv = t < 0.5 ? ease(t / 0.5) : t > 0.88 ? 1 - ease((t - 0.88) / 0.12) * 0.9 : 1;
+      draw(imgs[Math.min(k, LEDS.length - 1)], qv);
+      if (k !== ll) { ll = k; setLi(Math.min(k, LEDS.length - 1)); }
+      const r2 = q(".rs").getBoundingClientRect(), s = Math.min(STEPS.length - 1, Math.floor(cl(-r2.top / (r2.height - vh)) * STEPS.length * 0.999));
+      el.style.setProperty("--sp", cl(-r2.top / (r2.height - vh)));
+      if (s !== ls) { ls = s; setSi(s); }
+    };
+    const on = () => !raf && (raf = requestAnimationFrame(tick));
+    imgs.forEach((i) => (i.onload = on)); tick();
+    addEventListener("scroll", on, { passive: true }); addEventListener("resize", on);
+    return () => { io.disconnect(); removeEventListener("scroll", on); removeEventListener("resize", on); };
   }, []);
 
+  // drag-to-explore gallery
+  useEffect(() => {
+    const sc = gsc.current; let down = false, sx = 0, sl = 0;
+    const d = (e) => { down = true; sx = e.clientX; sl = sc.scrollLeft; setDgg(true); };
+    const m = (e) => { if (cur.current) cur.current.style.transform = `translate(${e.clientX}px,${e.clientY}px)`; if (down) sc.scrollLeft = sl - (e.clientX - sx); };
+    const u = () => { down = false; setDgg(false); };
+    sc.addEventListener("pointerdown", d); addEventListener("pointermove", m); addEventListener("pointerup", u);
+    return () => { sc.removeEventListener("pointerdown", d); removeEventListener("pointermove", m); removeEventListener("pointerup", u); };
+  }, []);
+
+  const talk = () => (onOpenInquiry ? onOpenInquiry("Influserv Experiences") : (location.href = "mailto:hello@influserv.com"));
+  const R = 41, circ = 2 * Math.PI * 46;
+  const prog = (si + 1) / STEPS.length;
+
   return (
-    <div
-      ref={pageRef}
-      className="relative isolate w-full overflow-x-clip bg-[#0A0A0A] text-white"
-    >
-      <style>{`
-        .ex-in { opacity: 0; transform: translateY(30px); transition: opacity .75s cubic-bezier(.22,1,.36,1), transform .75s cubic-bezier(.22,1,.36,1); }
-        .ex-in.is-in { opacity: 1; transform: none; }
+    <div ref={root}>
+      <style>{CSS}</style>
+      <main>
+        {/* HERO */}
+        <section className="eh pad">
+          <img src={U(IM.e, 1800)} alt="" aria-hidden="true" />
+          <Beams />
+          <div className="c">
+            <span className="lab">Influserv Experiences</span>
+            <h1 className="an">From idea to the main stage</h1>
+            <p>Brand solutions, creative concepts and complete project management across fashion shows, corporate events, brand activations, ad films and photoshoots.</p>
+            <div className="row"><button className="btn" onClick={talk}>Plan an experience →</button><a className="btn o" href="#create">What we create</a></div>
+          </div>
+        </section>
+        <div className="tick" aria-hidden="true"><div>{[0, 1].map((k) => ["Fashion shows", "Corporate events", "Activations", "Photoshoots", "Ad films", "Brand launches", "Campaigns"].map((t) => <span key={t + k}>{t} ✦</span>))}</div></div>
 
-        .ex-duo-img { filter: grayscale(1) contrast(1.15); transition: filter .6s ease, transform .9s cubic-bezier(.22,1,.36,1); }
-        .ex-duo-tint { mix-blend-mode: multiply; opacity: .92; transition: opacity .6s ease; }
-        .ex-duo:hover .ex-duo-img { filter: none; transform: scale(1.05); }
-        .ex-duo:hover .ex-duo-tint { opacity: 0; }
+        {/* WHAT WE CREATE */}
+        <section className="sx pad bn" id="create">
+          <span className="lab">What we create</span>
+          <h2 className="an rv">Ten ways we bring brands to life</h2>
+          <div className="bg">{BEN.map(([t, d, im, c], i) => <div className={"bt " + c} key={t}><img src={U(im, 900)} alt="" loading="lazy" /><small>{String(i + 1).padStart(2, "0")}</small><h3>{t}</h3><p>{d}</p></div>)}</div>
+        </section>
 
-        .ex-line { display: block; overflow: hidden; }
-        .ex-line > span { display: block; transform: translateY(105%); animation: ex-rise 1s cubic-bezier(.22,1,.36,1) forwards; }
-        @keyframes ex-rise { to { transform: none; } }
+        {/* LED WALL */}
+        <section className="led">
+          <div className="st">
+            <div className="hd"><span className="lab">On the big screen</span><h2 className="an">Launch day, resolved</h2></div>
+            <div className="wl">
+              {fail ? LEDS.map(([im], i) => <img key={i} className={li === i ? "on" : ""} src={U(im, 1400)} alt="" />) : <canvas ref={cvs} aria-hidden="true" />}
+              {fail && <canvas ref={cvs} hidden />}
+              <div className="cap"><b key={li}>{LEDS[li][1]}</b><span>{LEDS[li][2]}</span></div>
+            </div>
+            <div className="sub">Brand launches, promotional events and experiential marketing, planned to look sharp from the back row.</div>
+          </div>
+        </section>
 
-        .ex-marquee { display: flex; width: max-content; animation: ex-marquee 40s linear infinite; }
-        .ex-marquee:hover { animation-play-state: paused; }
-        @keyframes ex-marquee { to { transform: translateX(-50%); } }
-        .ex-outline { -webkit-text-stroke: 1.5px rgb(255 255 255 / 45%); color: transparent; }
-
-        .ex-cap { transition: background-color .4s ease, color .4s ease, border-color .4s ease; }
-        .ex-cap:hover { background-color: #ec4899; color: #000; border-color: #ec4899; }
-        .ex-cap:hover .ex-cap-muted { color: rgb(0 0 0 / 75%); }
-        .ex-cap:hover .ex-cap-dot { background-color: #000; }
-
-        @media (prefers-reduced-motion: reduce) {
-          .ex-in { opacity: 1; transform: none; transition: none; }
-          .ex-line > span { transform: none; animation: none; }
-          .ex-marquee { animation: none; flex-wrap: wrap; width: auto; }
-          .ex-duo-img, .ex-duo-tint, .ex-cap { transition: none; }
-        }
-      `}</style>
-
-      {/* ============================================================ HERO */}
-      <section className="px-5 pt-32 sm:px-12 sm:pt-44">
-        <div className="mx-auto max-w-7xl">
-          <p className="text-sm font-semibold text-[#EC4899]">Influserv Experiences</p>
-          <h1 className="mt-4 font-display text-[15vw] font-black uppercase leading-[0.88] tracking-[-0.05em] sm:text-[10vw] lg:text-[9rem]">
-            <span className="ex-line">
-              <span>We build</span>
-            </span>
-            <span className="ex-line">
-              <span className="text-[#EC4899]" style={{ animationDelay: "120ms" }}>
-                brand experiences.
-              </span>
-            </span>
-          </h1>
-
-          <div className="mt-8 flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
-            <p className="max-w-lg text-base leading-8 text-white/65 sm:text-lg">
-              {HERO_SUB}
-            </p>
-            <div className="flex flex-wrap gap-3">
-              <button
-                type="button"
-                onClick={() => onOpenInquiry?.("Experience project")}
-                className="inline-flex cursor-pointer items-center gap-2 bg-[#EC4899] px-7 py-4 text-sm font-bold text-black transition hover:bg-white"
-              >
-                Start a project <ArrowUpRight size={16} />
-              </button>
-              <a
-                href={`mailto:${EMAIL}`}
-                className="inline-flex items-center gap-2 border border-white/30 px-7 py-4 text-sm font-bold transition hover:border-[#EC4899] hover:text-[#EC4899]"
-              >
-                <Mail size={16} /> Email us
-              </a>
+        {/* RUN OF SHOW */}
+        <section className="rs" id="approach">
+          <div className="st">
+            <div className="bgs" aria-hidden="true">{STEPS.map(([, , im], i) => <img key={i} className={si === i ? "on" : ""} src={U(im, 1200)} alt="" />)}</div>
+            <div className="hd"><span className="lab" style={{ color: "#c2185b" }}>Our project approach</span><h2 className="an">Run of show</h2></div>
+            <div className="dial">
+              <svg viewBox="0 0 100 100" aria-hidden="true"><circle className="tr" cx="50" cy="50" r="46" /><circle className="pg" cx="50" cy="50" r="46" strokeDasharray={circ} strokeDashoffset={circ * (1 - prog)} style={{ transition: "stroke-dashoffset .8s" }} /></svg>
+              <div className="hand" style={{ "--rot": si * 60 + "deg" }} aria-hidden="true" />
+              {STEPS.map((_, i) => { const a = (-90 + i * 60) * Math.PI / 180; return <div className={"nd" + (si === i ? " on" : "")} key={i} style={{ left: 50 + R * Math.cos(a) + "%", top: 50 + R * Math.sin(a) + "%" }}>{i + 1}</div>; })}
+              <div className="ct" key={si}><small>STEP 0{si + 1} / 0{STEPS.length}</small><h3>{STEPS[si][0]}</h3><p>{STEPS[si][1]}</p></div>
             </div>
           </div>
-        </div>
+        </section>
 
-        <div className="mx-auto mt-14 grid max-w-7xl grid-cols-3 gap-2 sm:mt-20 sm:gap-3">
-          {heroImages.map((src, i) => (
-            <div
-              key={src}
-              className={`ex-in ex-duo relative aspect-[3/4] overflow-hidden bg-black sm:aspect-[4/5] ${
-                i === 1 ? "sm:mt-10" : ""
-              }`}
-            >
-              {failed[src] ? (
-                <div className="absolute inset-0 bg-[#EC4899]" />
-              ) : (
-                <>
-                  <img
-                    src={src}
-                    alt=""
-                    loading="lazy"
-                    onError={() => setFailed((f) => ({ ...f, [src]: true }))}
-                    className="ex-duo-img h-full w-full object-cover"
-                  />
-                  <span className="ex-duo-tint pointer-events-none absolute inset-0 bg-[#EC4899]" />
-                </>
-              )}
+        {/* TWO WAYS */}
+        <section className="sx pad tw">
+          <span className="lab">Two ways to start</span>
+          <h2 className="an rv">Bring a brief, or let us bring the idea</h2>
+          <div className="tws">
+            {[["01", "You have a brief", "Share your objectives and we respond with a creative concept, scope and commercial estimate.", "Share your brief →", IM.c], ["02", "You don't have one yet", "We work with our marketing and business development team to approach brands across India, understand their objectives and pitch relevant ideas.", "Start a conversation →", IM.hero]].map(([n, t, d, b, im], i) => (
+              <div className={"pn" + (pn === i ? " on" : "")} key={t} onMouseEnter={() => setPn(i)} onClick={() => setPn(i)}>
+                <img src={U(im, 1100)} alt="" loading="lazy" /><small>{n}</small><h3>{t}</h3>
+                <div className="mo"><p>{d}</p><button className="btn" onClick={talk}>{b}</button></div>
+              </div>))}
+          </div>
+        </section>
+
+        {/* CALL SHEET */}
+        <section className="sx pad cs">
+          <span className="lab" style={{ color: "#c2185b" }}>One ecosystem on set</span>
+          <h2 className="an rv">How the divisions work together</h2>
+          <div className="sheet">
+            <div className="th"><span>CALL SHEET · <b>SAMPLE CAMPAIGN</b></span><span>INFLUSERV</span></div>
+            {SHEET.map(([tm, dp, t], i) => <div className={"rw" + (rw === i ? " on" : "")} key={tm}><span className="tm">{tm}</span><span className="dp">{dp}</span><p>{t}</p></div>)}
+          </div>
+          <p className="fn">Illustrative schedule. A campaign built by Experiences may use creators and models from Talent Management, or an exclusive artist from Talents, and is showcased on Influserv Social.</p>
+        </section>
+
+        {/* DRAG GALLERY */}
+        <section className="sx gal" onMouseEnter={() => setDgOn(true)} onMouseLeave={() => setDgOn(false)}>
+          <div className="pad"><span className="lab">Moments</span><h2 className="an rv">Drag to explore</h2></div>
+          <div className={"sc" + (dgg ? " dg" : "")} ref={gsc}>{WORK.map(([t, im], i) => <div className="gi" key={t}><img src={U(im, 800)} alt="" loading="lazy" draggable="false" /><div className="cp"><small>0{i + 1}</small><b>{t}</b></div></div>)}</div>
+          <p className="nt">Sample images. Replace with photos from your own shows, shoots and events.</p>
+          <div className={"dgc" + (dgOn ? " on" : "")} ref={cur} aria-hidden="true">DRAG</div>
+        </section>
+
+        {/* BRANDS */}
+        <section className="sx pad br">
+          <div className="hd"><div className="cnt rv">{BRANDS.length}</div><h2 className="an rv">brands we've worked with</h2></div>
+          {[false, true].map((rv) => (
+            <div className={"mr" + (rv ? " r" : "")} key={String(rv)} aria-hidden={rv}>
+              <div className="trk">{[0, 1].map((k) => <div className="grp" key={k}>{(rv ? [...BRANDS].reverse() : BRANDS).map(([n, src]) => <div className="lg" key={n}><img src={src} alt={n} onError={(e) => { e.currentTarget.style.display = "none"; e.currentTarget.nextElementSibling.style.display = "block"; }} /><span className="fb">{n}</span></div>)}</div>)}</div>
             </div>
           ))}
-        </div>
-      </section>
+        </section>
 
-      {/* ============================================================ TICKER */}
-      <section
-        className="mt-20 overflow-hidden border-y border-white/15 py-5 sm:mt-28 sm:py-7"
-        aria-label="What we create"
-      >
-        <div className="ex-marquee">
-          {[0, 1].map((copy) => (
-            <ul key={copy} className="flex shrink-0 items-center" aria-hidden={copy === 1}>
-              {NICHES.map((n, i) => (
-                <li key={`${copy}-${n}`} className="flex shrink-0 items-center">
-                  <span
-                    className={`whitespace-nowrap px-5 font-display text-4xl font-black uppercase tracking-[-0.03em] sm:px-8 sm:text-6xl ${
-                      i % 2 ? "ex-outline" : "text-white"
-                    }`}
-                  >
-                    {n}
-                  </span>
-                  <span className="text-2xl text-[#EC4899] sm:text-4xl" aria-hidden="true">
-                    +
-                  </span>
-                </li>
-              ))}
-            </ul>
-          ))}
-        </div>
-      </section>
-
-      {/* ============================================================ CAPABILITIES */}
-      <section className="px-5 py-24 sm:px-12 sm:py-36">
-        <div className="mx-auto max-w-7xl">
-          <h2 className="ex-in max-w-3xl font-display text-4xl font-black uppercase leading-[0.98] tracking-[-0.04em] sm:text-6xl">
-            What we create
-            <span className="text-[#EC4899]">.</span>
-          </h2>
-          <p className="ex-in mt-5 max-w-xl text-base leading-8 text-white/65">
-            Events, fashion, advertising, and creative solutions, planned and managed
-            by one team.
-          </p>
-
-          <div className="mt-14 grid gap-3 sm:gap-4 md:grid-cols-2">
-            {capabilities.map((c, i) => (
-              <article
-                key={c.title}
-                className="ex-in ex-cap flex flex-col justify-between border border-white/20 p-7 sm:p-10"
-                style={{ transitionDelay: `${(i % 2) * 90}ms` }}
-              >
-                <div>
-                  <h3 className="font-display text-3xl font-black uppercase leading-[1] tracking-[-0.03em] sm:text-4xl">
-                    {c.title}
-                  </h3>
-                  <p className="ex-cap-muted mt-3 max-w-sm text-sm leading-7 text-white/60">
-                    {c.text}
-                  </p>
-                </div>
-                <ul className="mt-8 space-y-3">
-                  {c.items.map((item) => (
-                    <li key={item} className="flex items-start gap-3 text-sm font-bold sm:text-base">
-                      <span
-                        className="ex-cap-dot mt-2 h-2 w-2 shrink-0 bg-[#EC4899]"
-                        aria-hidden="true"
-                      />
-                      {item}
-                    </li>
-                  ))}
-                </ul>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ============================================================ APPROACH */}
-      <section className="bg-[#141414] px-5 py-24 sm:px-12 sm:py-36">
-        <div className="mx-auto grid max-w-7xl gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
-          <div className="ex-in lg:sticky lg:top-32 lg:self-start">
-            <h2 className="font-display text-4xl font-black uppercase leading-[0.98] tracking-[-0.04em] sm:text-6xl">
-              How a project runs
-              <span className="text-[#EC4899]">.</span>
-            </h2>
-            <p className="mt-5 max-w-sm text-base leading-8 text-white/65">
-              A clear path from the first conversation to the final delivery.
-            </p>
-            <button
-              type="button"
-              onClick={() => onOpenInquiry?.("Experience project")}
-              className="mt-8 inline-flex cursor-pointer items-center gap-2 bg-[#EC4899] px-7 py-4 text-sm font-bold text-black transition hover:bg-white"
-            >
-              Start a project <ArrowUpRight size={16} />
-            </button>
-          </div>
-
-          <ol className="relative">
-            <span
-              aria-hidden="true"
-              className="absolute bottom-4 left-[19px] top-4 w-[2px] bg-[#EC4899]/40"
-            />
-            {approach.map((s, i) => (
-              <li
-                key={s.title}
-                className="ex-in relative flex gap-6 pb-10 last:pb-0 sm:gap-8 sm:pb-14"
-                style={{ transitionDelay: `${(i % 3) * 60}ms` }}
-              >
-                <span className="relative z-10 grid h-10 w-10 shrink-0 place-items-center bg-[#EC4899] text-sm font-black text-black">
-                  {i + 1}
-                </span>
-                <div>
-                  <h3 className="text-xl font-black tracking-tight sm:text-3xl">{s.title}</h3>
-                  <p className="mt-2 max-w-md text-sm leading-7 text-white/65 sm:text-base">
-                    {s.text}
-                  </p>
-                </div>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </section>
-
-      {/* ============================================================ ECOSYSTEM */}
-      <section className="px-5 py-24 sm:px-12 sm:py-36">
-        <div className="mx-auto max-w-7xl">
-          <h2 className="ex-in max-w-3xl font-display text-4xl font-black uppercase leading-[0.98] tracking-[-0.04em] sm:text-6xl">
-            Backed by the Influserv ecosystem
-            <span className="text-[#EC4899]">.</span>
-          </h2>
-          <p className="ex-in mt-5 max-w-xl text-base leading-8 text-white/65">
-            A campaign from Influserv Experiences can draw on our other divisions, each
-            with its own role.
-          </p>
-
-          <ol className="mt-14 grid gap-3 sm:gap-4 md:grid-cols-2 lg:grid-cols-4">
-            {flow.map((f, i) => {
-              const href = f.routeKey ? routes[f.routeKey] : null;
-              const body = (
-                <>
-                  <span
-                    className={`font-display text-5xl font-black leading-none tracking-[-0.05em] ${
-                      f.lead ? "text-black" : "text-[#EC4899]"
-                    }`}
-                  >
-                    {i + 1}
-                  </span>
-                  <div className="mt-10">
-                    <h3 className="text-xl font-black leading-tight tracking-tight sm:text-2xl">
-                      {f.title}
-                    </h3>
-                    <p
-                      className={`mt-3 text-sm leading-7 ${
-                        f.lead ? "text-black/80" : "text-white/65"
-                      }`}
-                    >
-                      {f.text}
-                    </p>
-                    {href && (
-                      <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-bold text-[#EC4899]">
-                        Learn more <ArrowUpRight size={14} />
-                      </span>
-                    )}
-                  </div>
-                </>
-              );
-              const cls = `ex-in flex min-h-[300px] flex-col justify-between p-7 ${
-                f.lead ? "bg-[#EC4899] text-black" : "border border-white/20"
-              }`;
-              return (
-                <li key={f.title} style={{ transitionDelay: `${i * 90}ms` }} className="contents">
-                  {href ? (
-                    <a
-                      href={href}
-                      {...(href.startsWith("http") ? { target: "_blank", rel: "noreferrer" } : {})}
-                      className={`${cls} transition hover:border-[#EC4899]`}
-                    >
-                      {body}
-                    </a>
-                  ) : (
-                    <div className={cls}>{body}</div>
-                  )}
-                </li>
-              );
-            })}
-          </ol>
-        </div>
-      </section>
-
-      {/* ============================================================ CTA */}
-      <section className="bg-[#EC4899] px-5 py-24 text-black sm:px-12 sm:py-40">
-        <div className="ex-in mx-auto max-w-7xl">
-          <h2 className="max-w-5xl font-display text-5xl font-black uppercase leading-[0.92] tracking-[-0.05em] sm:text-8xl">
-            Got a brief or an idea?
-          </h2>
-          <p className="mt-6 max-w-lg text-base font-semibold leading-8 sm:text-lg">
-            Tell us what you want to achieve. We will come back with a concept, a
-            scope, and a commercial estimate.
-          </p>
-          <div className="mt-10 flex flex-wrap gap-3">
-            <button
-              type="button"
-              onClick={() => onOpenInquiry?.("Experience project")}
-              className="inline-flex cursor-pointer items-center gap-2 bg-black px-8 py-4 text-sm font-bold text-white transition hover:bg-white hover:text-black"
-            >
-              Start a project <ArrowUpRight size={16} />
-            </button>
-            <a
-              href={`mailto:${EMAIL}`}
-              className="inline-flex items-center gap-2 border-2 border-black px-8 py-3.5 text-sm font-bold transition hover:bg-black hover:text-white"
-            >
-              <Mail size={16} /> Email
-            </a>
-            <a
-              href={WHATSAPP}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 border-2 border-black px-8 py-3.5 text-sm font-bold transition hover:bg-black hover:text-white"
-            >
-              <MessageCircle size={16} /> WhatsApp
-            </a>
-          </div>
-        </div>
-      </section>
+        {/* CTA */}
+        <section className="cta pad">
+          <img src={U(IM.e, 1600)} alt="" /><Beams />
+          <h2 className="an rv">Let's plan your next experience</h2>
+          <p className="rv">Tell us about the brand, the audience and the moment. We will take it from concept to delivery.</p>
+          <div className="row rv"><button className="btn" onClick={talk}>Start a project →</button><a className="btn o" href="/talent-management">Need talent? See Talent Management</a></div>
+        </section>
+      </main>
     </div>
   );
 }
