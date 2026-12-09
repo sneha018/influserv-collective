@@ -1,747 +1,248 @@
-import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowUpRight, Instagram, Plus, Minus, Search } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 
-/* ------------------------------------------------------------------ */
-/* DATA — same creators as your home page. `group` drives the filters. */
-/* ------------------------------------------------------------------ */
+/* INFLUSERV CREATORS page content only (no header / footer).
+   Same family as the other pages (black / pink / white, Anton + Plus Jakarta), photo-led.
+   The roster (names, niches, cities, follower counts, bios, handles) is taken from the creators data on your site.
+   Plain React, no extra libraries. Pass onOpenInquiry to open your inquiry modal. */
+const U = (id, w = 900) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${w}&q=80`;
+const SITE_IMG = "https://influservcollective.com/assets/img/influencer/"; // your own creator photos
+const IM = { hero: "1524504388940-b1c1722653e1", a: "1522202176988-66273c2fd55f", b: "1534528741775-53994a69daeb", c: "1516321497487-e288fb19713f", d: "1542038784456-1ea8e935640e", e: "1540575467063-178a50c2df87", f: "1507003211169-0a1dd7228f2d", g: "1500648767791-00dcc994a43e", h: "1519085360753-af0119f7cbe7", i: "1517841905240-472988babdf9", j: "1506794778202-cad84cf45f1d", k: "1529626455594-4ff0802cfb7e" };
 
-const SITE = "https://influservcollective.com/assets/img/influencer";
-
-const creators = [
-  {
-    name: "Alex Carter",
-    group: "Fashion & Beauty",
-    category: "Fashion Icon",
-    location: "Mumbai, India",
-    followers: "240K+",
-    handle: "alexcarter",
-    bio: "Fashion storyteller blending streetwear aesthetics with high-editorial brand campaigns.",
-    image: `${SITE}/makeup.jpg`,
-  },
-  {
-    name: "Pallavi",
-    group: "Food & Travel",
-    category: "Food Blogger",
-    location: "Kochi, Kerala",
-    followers: "180K+",
-    handle: "pallavi",
-    bio: "Exploring regional culinary gems, café culture, and visual food storytelling across South India.",
-    image: `${SITE}/pallavi.jpg`,
-  },
-  {
-    name: "Matin",
-    group: "Fitness & Finance",
-    category: "Fitness Guru",
-    location: "Bengaluru, India",
-    followers: "310K+",
-    handle: "matin",
-    bio: "Functional training coach and lifestyle creator inspiring high-energy wellness communities.",
-    image: `${SITE}/matin.jpg`,
-  },
-  {
-    name: "Ava Thompson",
-    group: "Food & Travel",
-    category: "Travel Blogger",
-    location: "Goa & Global",
-    followers: "420K+",
-    handle: "avathompson",
-    bio: "Capturing slow travel, boutique stays, and cinematic destination guides for modern explorers.",
-    image: `${SITE}/travel.jpg`,
-  },
-  {
-    name: "Rohan Nair",
-    group: "Tech & Auto",
-    category: "Tech & Gadgets",
-    location: "Kochi, Kerala",
-    followers: "150K+",
-    handle: "rohannair",
-    bio: "Breaking down consumer tech, creator gear, and AI workflows with crisp, honest reviews.",
-    image: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=900&q=85",
-  },
-  {
-    name: "Meera Krishnan",
-    group: "Fashion & Beauty",
-    category: "Beauty & Skincare",
-    location: "Chennai, India",
-    followers: "290K+",
-    handle: "meerakrishnan",
-    bio: "Ingredient-first skincare educator and bridal beauty artist trusted by conscious shoppers.",
-    image: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=900&q=85",
-  },
-  {
-    name: "Kabir Verma",
-    group: "Entertainment & Art",
-    category: "Lifestyle & Comedy",
-    location: "Delhi, India",
-    followers: "510K+",
-    handle: "kabirverma",
-    bio: "Relatable everyday humor and high-retention short-form sketches built for viral brand recall.",
-    image: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=900&q=85",
-  },
-  {
-    name: "Diya Menon",
-    group: "Entertainment & Art",
-    category: "Art & Design",
-    location: "Bengaluru, India",
-    followers: "135K+",
-    handle: "diyamenon",
-    bio: "Visual artist and DIY design creator turning everyday spaces into vibrant aesthetic studios.",
-    image: "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=900&q=85",
-  },
-  {
-    name: "Arjun Menon",
-    group: "Tech & Auto",
-    category: "Automobile & Bikes",
-    location: "Ernakulam, Kerala",
-    followers: "215K+",
-    handle: "arjunmenon",
-    bio: "Automotive reviewer and highway touring creator covering performance bikes, road trips, and rider gear.",
-    image: "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=900&q=85",
-  },
-  {
-    name: "Ananya Sharma",
-    group: "Entertainment & Art",
-    category: "Dance & Reels",
-    location: "Mumbai, India",
-    followers: "460K+",
-    handle: "ananyasharma",
-    bio: "Choreographer and high-energy reel creator known for trending audio hooks and brand dance challenges.",
-    image: "https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=900&q=85",
-  },
-  {
-    name: "Vikramaditya Rao",
-    group: "Fitness & Finance",
-    category: "Finance & Career",
-    location: "Hyderabad, India",
-    followers: "195K+",
-    handle: "vikramrao",
-    bio: "Simplifying personal finance, creator economy trends, and young-professional career moves in crisp reels.",
-    image: "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=900&q=85",
-  },
-  {
-    name: "Zoya Siddiqui",
-    group: "Fashion & Beauty",
-    category: "Modest Fashion",
-    location: "Bengaluru, India",
-    followers: "275K+",
-    handle: "zoyasiddiqui",
-    bio: "Curating chic everyday styling, capsule wardrobes, and festive edits with strong community engagement.",
-    image: "https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e?auto=format&fit=crop&w=900&q=85",
-  },
-];
-
-const tiers = [
-  {
-    title: "Micro influencers",
-    range: "1k – 50k",
-    text: "High-engagement, niche marketing. Best for authentic and targeted campaigns.",
-  },
-  {
-    title: "Macro influencers",
-    range: "50k – 500k",
-    text: "Balance reach and relatability. Ideal for growing visibility at scale.",
-  },
-  {
-    title: "Celebrity influencers",
-    range: "500k+",
-    text: "Star-powered campaigns perfect for big brand launches and events.",
-  },
-];
-
-// Sample text, edit to match what you actually offer
-const formats = [
-  { title: "Reels and short videos", text: "Scroll-stopping vertical content made for the platforms your audience uses." },
-  { title: "Product reviews", text: "Honest first-hand reviews that build trust before the purchase." },
-  { title: "Store and event visits", text: "Creators visit your outlet or launch and share the experience live." },
-  { title: "Brand ambassadorships", text: "Long-term partnerships where a creator becomes the face of your brand." },
-  { title: "Giveaways and contests", text: "Interactive campaigns that grow followers and drive sign-ups." },
-];
-
-const steps = [
-  { title: "Tell us your goal", text: "Share your brand, budget, audience, and what the campaign needs to achieve." },
-  { title: "We shortlist creators", text: "We match you with verified creators by niche, location, and engagement." },
-  { title: "Launch and track", text: "Finalise the collaboration and follow campaign progress in real time." },
-];
-
-/* ------------------------------------------------------------------ */
-/* Derived values                                                       */
-/* ------------------------------------------------------------------ */
-
-// "240K+" -> 240000, "1.2M+" -> 1200000
-const followersToNumber = (s) => {
-  const n = parseFloat(String(s).replace(/[^0-9.]/g, ""));
-  if (/m/i.test(s)) return n * 1_000_000;
-  if (/k/i.test(s)) return n * 1_000;
-  return n || 0;
-};
-
-const GROUPS = ["All", ...Array.from(new Set(creators.map((c) => c.group)))];
-const NICHES = Array.from(new Set(creators.map((c) => c.category)));
-const TOP_CREATOR = [...creators].sort(
-  (a, b) => followersToNumber(b.followers) - followersToNumber(a.followers)
-)[0];
-
-/* ------------------------------------------------------------------ */
-/* Pieces                                                               */
-/* ------------------------------------------------------------------ */
-
-// Black + pink duotone photo, full colour on hover. Falls back to initial.
-function Duo({ src, alt, name }) {
-  const [failed, setFailed] = useState(false);
-  return (
-    <div className="tc-duo absolute inset-0 overflow-hidden bg-black">
-      {failed ? (
-        <div className="absolute inset-0 grid place-items-center bg-[#EC4899]">
-          <span className="font-display text-[9rem] font-black leading-none text-black">
-            {name.charAt(0)}
-          </span>
-        </div>
-      ) : (
-        <>
-          <img
-            src={src}
-            alt={alt}
-            loading="lazy"
-            onError={() => setFailed(true)}
-            className="tc-duo-img h-full w-full object-cover"
-          />
-          <span className="tc-duo-tint pointer-events-none absolute inset-0 bg-[#EC4899]" />
-        </>
-      )}
-    </div>
-  );
+function Im({ src, fb, alt = "", ...p }) {
+  return <img src={src} alt={alt} loading="lazy" draggable="false" onError={(e) => { if (!e.currentTarget.dataset.f) { e.currentTarget.dataset.f = 1; e.currentTarget.src = U(fb, 800); } }} {...p} />;
 }
 
-/**
- * Props
- * - onOpenInquiry(label): opens your inquiry form
- * - joinHref: where "Join as a creator" should go (default: /academy)
- */
-export default function CreatorsPage({ onOpenInquiry, joinHref = "/academy" }) {
-  const pageRef = useRef(null);
-  const [group, setGroup] = useState("All");
-  const [query, setQuery] = useState("");
-  const [openName, setOpenName] = useState(null);
+// [name, category, location, followers, handle, bio, photo (site file or null), fallback photo, group]
+const RAW = [
+  ["Alex Carter", "Fashion Icon", "Mumbai, India", "240K+", "alexcarter", "Fashion storyteller blending streetwear aesthetics with high-editorial brand campaigns.", "makeup.jpg", IM.hero, "Fashion & beauty"],
+  ["Pallavi", "Food Blogger", "Kochi, Kerala", "180K+", "pallavi", "Exploring regional culinary gems, café culture, and visual food storytelling across South India.", "pallavi.jpg", IM.a, "Food & travel"],
+  ["Matin", "Fitness Guru", "Bengaluru, India", "310K+", "matin", "Functional training coach and lifestyle creator inspiring high-energy wellness communities.", "matin.jpg", IM.g, "Auto & fitness"],
+  ["Ava Thompson", "Travel Blogger", "Goa & Global", "420K+", "avathompson", "Capturing slow travel, boutique stays, and cinematic destination guides for modern explorers.", "travel.jpg", IM.b, "Food & travel"],
+  ["Rohan Nair", "Tech & Gadgets", "Kochi, Kerala", "150K+", "rohannair", "Breaking down consumer tech, creator gear, and AI workflows with crisp, honest reviews.", null, IM.f, "Tech & finance"],
+  ["Meera Krishnan", "Beauty & Skincare", "Chennai, India", "290K+", "meerakrishnan", "Ingredient-first skincare educator and bridal beauty artist trusted by conscious shoppers.", null, IM.b, "Fashion & beauty"],
+  ["Kabir Verma", "Lifestyle & Comedy", "Delhi, India", "510K+", "kabirverma", "Relatable everyday humor and high-retention short-form sketches built for viral brand recall.", null, IM.g, "Lifestyle & entertainment"],
+  ["Diya Menon", "Art & Design", "Bengaluru, India", "135K+", "diyamenon", "Visual artist and DIY design creator turning everyday spaces into vibrant aesthetic studios.", null, IM.e, "Art & design"],
+  ["Arjun Menon", "Automobile & Bikes", "Ernakulam, Kerala", "215K+", "arjunmenon", "Automotive reviewer and highway touring creator covering performance bikes, road trips, and rider gear.", null, IM.h, "Auto & fitness"],
+  ["Ananya Sharma", "Dance & Reels", "Mumbai, India", "460K+", "ananyasharma", "Choreographer and high-energy reel creator known for trending audio hooks and brand dance challenges.", null, IM.i, "Lifestyle & entertainment"],
+  ["Vikramaditya Rao", "Finance & Career", "Hyderabad, India", "195K+", "vikramrao", "Simplifying personal finance, creator economy trends, and young-professional career moves in crisp reels.", null, IM.j, "Tech & finance"],
+  ["Zoya Siddiqui", "Modest Fashion", "Bengaluru, India", "275K+", "zoyasiddiqui", "Curating chic everyday styling, capsule wardrobes, and festive edits with strong community engagement.", null, IM.k, "Fashion & beauty"],
+];
+const CRE = RAW.map(([n, cat, loc, fol, h, bio, file, fb, group]) => ({ n, cat, loc, fol, h, bio, group, fb, img: file ? SITE_IMG + file : U(fb, 800), tier: parseInt(fol) >= 500 ? "Celebrity" : parseInt(fol) >= 50 ? "Macro" : "Micro" }));
+const GROUPS = ["All", ...Array.from(new Set(CRE.map((c) => c.group)))];
+const TIERS = [["Micro", "1k – 50k", "High-engagement, niche marketing. Best for authentic and targeted campaigns.", IM.a, 36], ["Macro", "50k – 500k", "Balance reach and relatability. Ideal for growing visibility at scale.", IM.hero, 66], ["Celebrity", "500k+", "Star-powered campaigns, perfect for big brand launches and events.", IM.d, 96]];
+const WAYS = [["Creator community", "A growing community of creators across fashion, food, travel, tech, fitness, art and more.", IM.i], ["Brand collaborations", "We connect creators with brands and opportunities that fit their style, audience and goals.", IM.c], ["Campaign opportunities", "Creator-led activations coordinated through the Influserv ecosystem and showcased on Influserv Social.", IM.e]];
+const SCAT = [[0, 4, 12, 190, 60, -6], [3, 20, 62, 150, 30, 5], [6, 36, 6, 170, 80, 4], [9, 70, 10, 190, 50, 6], [1, 83, 56, 160, 90, -5], [4, 60, 68, 150, 24, -3], [7, 8, 40, 140, 46, 3], [10, 88, 24, 140, 36, -7], [11, 46, 76, 130, 70, 5], [2, 27, 28, 130, 20, -4]];
 
-  const visible = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return creators.filter((c) => {
-      const inGroup = group === "All" || c.group === group;
-      const inSearch =
-        !q ||
-        [c.name, c.category, c.location, c.handle].some((v) =>
-          v.toLowerCase().includes(q)
-        );
-      return inGroup && inSearch;
-    });
-  }, [group, query]);
+const CSS = `
+@import url('https://fonts.googleapis.com/css2?family=Anton&family=Plus+Jakarta+Sans:wght@400;500;700;800&family=Instrument+Serif:ital@0;1&display=swap');
+:root{--pk:#F2579A;--bl:#FFDCEA;--an:Anton,'Plus Jakarta Sans',sans-serif;--sf:'Instrument Serif',serif}
+*{box-sizing:border-box;margin:0;padding:0}html{scroll-behavior:smooth}
+body{background:#050505;color:#fff;font-family:'Plus Jakarta Sans',sans-serif;line-height:1.6;overflow-x:hidden}
+a{color:inherit;text-decoration:none}img{display:block;max-width:100%}button{font:inherit}
+:focus-visible{outline:3px solid var(--pk);outline-offset:3px}
+.pad{padding-inline:clamp(18px,4.5vw,64px)}.sx{padding-block:110px}
+h1.an,h2.an{font:400 clamp(2.6rem,6.4vw,5.4rem)/.95 var(--an);text-transform:uppercase;letter-spacing:-.005em}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:14px 28px;border-radius:99px;background:var(--pk);color:#fff;font-weight:700;font-size:.9rem;border:2px solid var(--pk);transition:.3s;cursor:pointer}
+.btn:hover{background:#fff;color:#000;border-color:#fff;transform:translateY(-3px)}.btn.o{background:transparent;border-color:rgba(255,255,255,.5)}.btn.o:hover{background:#fff}.btn.k{background:#0f0b12;border-color:#0f0b12}.btn.k:hover{background:#fff;color:#000;border-color:#fff}
+.lab{display:inline-block;font-size:.7rem;letter-spacing:.26em;text-transform:uppercase;font-weight:700;color:var(--pk);margin-bottom:14px}
+.rv{opacity:0;transform:translateY(50px);transition:1s cubic-bezier(.2,.7,.2,1);transition-delay:var(--d,0s)}.rv.in{opacity:1;transform:none}
+@keyframes mq{to{transform:translateX(-50%)}}@keyframes fy{50%{translate:0 -14px}}
 
-  // Reveal on scroll (re-runs when the list changes)
+/* hero: depth scatter */
+.ch{position:relative;min-height:100vh;display:grid;place-items:center;text-align:center;overflow:hidden;background:radial-gradient(50% 50% at 50% 50%,rgba(242,87,154,.25),transparent 70%),#050505;padding-block:100px}
+.sc{position:absolute;overflow:hidden;border-radius:18px;border:2px solid rgba(255,255,255,.85);box-shadow:0 24px 50px -16px rgba(0,0,0,.8);translate:calc(var(--mx,0) * var(--d) * 1px) calc(var(--my,0) * var(--d) * 1px);rotate:var(--r);transition:translate .25s ease-out;aspect-ratio:3/4}
+.sc img{width:100%;height:100%;object-fit:cover;animation:fy 7s ease-in-out infinite;animation-delay:var(--dl)}
+.ch .hc{position:relative;z-index:3;max-width:760px;padding:0 20px}.ch h1{margin:6px 0 20px;text-shadow:0 4px 40px #050505}.ch p{max-width:50ch;margin:0 auto 28px;opacity:.85;text-shadow:0 2px 20px #050505}.ch .row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.ch .hc:before{content:"";position:absolute;inset:-8% -10%;background:radial-gradient(closest-side,rgba(5,5,5,.85),transparent);z-index:-1}
+.tick{background:var(--pk);color:#000;overflow:hidden;padding:15px 0;position:relative;z-index:4}
+.tick div{display:flex;gap:40px;width:max-content;animation:mq 36s linear infinite;font:400 1.5rem var(--an);text-transform:uppercase}
+
+/* stories */
+.stR{background:#050505;padding-block:80px 40px}
+.rail{display:flex;gap:22px;overflow-x:auto;padding:30px 0 10px;scrollbar-width:none}.rail::-webkit-scrollbar{display:none}
+.rail button{all:unset;cursor:pointer;flex:none;width:96px;text-align:center;font-size:.76rem;font-weight:700}.rail button:focus-visible{outline:3px solid var(--pk);border-radius:14px}
+.ring{width:92px;height:92px;border-radius:50%;padding:4px;background:conic-gradient(var(--pk),#ffa27a,#fff,var(--pk));margin:auto;transition:transform .4s}.ring img{width:100%;height:100%;object-fit:cover;border-radius:50%;border:4px solid #050505}
+.rail button:hover .ring{transform:scale(1.1) rotate(10deg)}.rail em{display:block;margin-top:8px;font-style:normal}
+.sv{position:fixed;inset:0;z-index:300;background:rgba(5,5,5,.9);display:grid;place-items:center}
+.sv .cd{position:relative;width:min(420px,94vw);height:min(760px,92vh);border-radius:26px;overflow:hidden;background:#000;display:flex;flex-direction:column;justify-content:flex-end;animation:pop .45s cubic-bezier(.2,.9,.3,1.2)}@keyframes pop{from{transform:scale(.85);opacity:0}}
+.sv .cd>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;animation:kb 8s ease-out forwards}@keyframes kb{from{transform:scale(1.15)}}
+.sv .cd:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.92),rgba(0,0,0,.1) 60%,rgba(0,0,0,.5))}
+.bars{position:absolute;z-index:4;top:12px;left:12px;right:12px;display:flex;gap:3px}.bars i{flex:1;height:3px;border-radius:3px;background:rgba(255,255,255,.3);overflow:hidden}.bars i.d b,.bars i.c b{display:block;height:100%;background:#fff;width:100%}.bars i.c b{animation:pg 7s linear forwards;transform-origin:left}@keyframes pg{from{transform:scaleX(0)}}
+.sv .hd{position:absolute;z-index:4;top:26px;left:14px;right:14px;display:flex;align-items:center;gap:10px;font-weight:800;font-size:.9rem}.sv .hd img{width:36px;height:36px;border-radius:50%;object-fit:cover;border:2px solid var(--pk)}.sv .hd button{all:unset;margin-left:auto;font-size:1.6rem;cursor:pointer}
+.sv .tap{all:unset;position:absolute;z-index:3;top:70px;bottom:260px;width:34%;cursor:pointer}.sv .tap.l{left:0}.sv .tap.r{right:0}
+.sv .bd{position:relative;z-index:4;padding:24px}.sv small{color:var(--pk);font-weight:800;letter-spacing:.16em;font-size:.68rem;text-transform:uppercase}.sv h3{font:400 2.6rem/1 var(--an);text-transform:uppercase;margin:6px 0}.sv p{opacity:.85;font-size:.92rem;margin-bottom:12px}.sv .mt{display:flex;gap:14px;font-size:.78rem;opacity:.8;margin-bottom:16px}.sv .ac{display:flex;gap:10px;flex-wrap:wrap}
+
+/* trading cards */
+.rost{background:#f4efea;color:#0f0b12}
+.rost .top{display:flex;justify-content:space-between;align-items:flex-end;gap:30px;flex-wrap:wrap;margin-bottom:44px;border-bottom:1px solid rgba(15,11,18,.2);padding-bottom:26px}
+.tabs{display:flex;gap:22px;flex-wrap:wrap}.tabs button{all:unset;cursor:pointer;font-size:.84rem;font-weight:700;opacity:.5;position:relative;padding:6px 0;transition:opacity .3s}.tabs button:after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--pk);transform:scaleX(0);transform-origin:left;transition:transform .4s}.tabs button.on,.tabs button:hover{opacity:1}.tabs button.on:after{transform:none}.tabs button:focus-visible{outline:3px solid var(--pk)}
+.cg{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;perspective:1400px}
+.tc{all:unset;display:block;cursor:pointer;aspect-ratio:3/4.2;position:relative;transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .25s ease-out;animation:up .8s both;animation-delay:var(--d)}
+@keyframes up{from{opacity:0;transform:translateY(30px)}}
+.tc:focus-visible{outline:3px solid var(--pk);outline-offset:4px;border-radius:18px}
+.tci{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .8s cubic-bezier(.2,.8,.2,1)}.tc.fl .tci{transform:rotateY(180deg)}
+.fc,.bc{position:absolute;inset:0;border-radius:18px;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 24px 40px -18px rgba(15,11,18,.55)}
+.fc img{width:100%;height:100%;object-fit:cover}
+.fc:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.85),transparent 55%)}
+.fc .sh{position:absolute;inset:0;z-index:3;background:radial-gradient(260px circle at var(--gx,50%) var(--gy,50%),rgba(255,255,255,.35),transparent 60%),linear-gradient(115deg,transparent 30%,rgba(242,87,154,.25) 45%,rgba(120,200,255,.2) 55%,transparent 70%);mix-blend-mode:overlay;opacity:0;transition:opacity .3s}.tc:hover .fc .sh{opacity:1}
+.fc .tr{position:absolute;z-index:4;top:12px;left:12px;background:#fff;color:#0f0b12;font-size:.6rem;font-weight:800;letter-spacing:.16em;text-transform:uppercase;padding:5px 12px;border-radius:99px}.fc .tr.cel{background:var(--pk);color:#fff}
+.fc .cp{position:absolute;z-index:4;left:16px;right:16px;bottom:14px;color:#fff}.fc b{display:block;font:400 1.9rem/1 var(--an);text-transform:uppercase}.fc span{font-size:.76rem;opacity:.85}.fc .fo{display:flex;justify-content:space-between;margin-top:8px;font-size:.7rem;font-weight:800;letter-spacing:.08em;color:#FFC2DB}
+.bc{transform:rotateY(180deg);background:#0f0b12;color:#fff;padding:22px;display:flex;flex-direction:column;justify-content:space-between;border:2px solid var(--pk)}
+.bc small{font-size:.62rem;font-weight:800;letter-spacing:.2em;color:var(--pk);text-transform:uppercase}.bc h4{font:400 1.7rem/1 var(--an);text-transform:uppercase;margin:6px 0 10px}.bc p{font-size:.84rem;opacity:.82}
+.bc dl{display:grid;grid-template-columns:70px 1fr;gap:4px 8px;font-size:.78rem;margin:12px 0}.bc dt{opacity:.5;font-weight:700}.bc dd{font-weight:700}
+.bc .ac{display:flex;gap:8px;flex-wrap:wrap}.bc .ac a,.bc .ac button{all:unset;cursor:pointer;font-size:.74rem;font-weight:800;border-radius:99px;padding:8px 14px;border:1.5px solid #fff;transition:.3s}.bc .ac a:hover{background:#fff;color:#000}.bc .ac button{background:var(--pk);border-color:var(--pk)}.bc .ac button:hover{background:#fff;color:#000;border-color:#fff}.bc .ac :focus-visible{outline:3px solid #fff}
+.rost .hint{margin-top:26px;font-size:.8rem;opacity:.55}
+
+/* reach bars */
+.rch{background:#050505}
+.rch .g{display:grid;grid-template-columns:1fr 1fr;gap:70px;align-items:end}
+.rch .bars2{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;height:min(64vh,520px);align-items:end}
+.bar{position:relative;height:var(--h);border-radius:18px 18px 0 0;overflow:hidden;clip-path:inset(100% 0 0 0);transition:clip-path 1.3s cubic-bezier(.7,0,.2,1);transition-delay:var(--d)}.bars2.in .bar{clip-path:inset(0)}
+.bar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:grayscale(.7) brightness(.6);transition:filter .6s}.bar:hover img{filter:none}
+.bar:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.85),transparent 60%)}
+.bar .lb{position:absolute;z-index:2;left:14px;right:14px;top:14px}.bar small{font-size:.62rem;font-weight:800;letter-spacing:.2em;color:var(--pk);text-transform:uppercase}.bar b{display:block;font:400 clamp(1.6rem,3vw,2.6rem)/1 var(--an);text-transform:uppercase}
+.rch .tx h2{margin-bottom:18px}.rch .tx p{max-width:44ch;opacity:.75}.rch .tx ul{list-style:none;margin-top:26px}.rch .tx li{padding:14px 0;border-top:1px solid rgba(255,255,255,.2);display:flex;justify-content:space-between;gap:20px;font-size:.92rem}.rch .tx li:last-child{border-bottom:1px solid rgba(255,255,255,.2)}.rch .tx li b{font:400 1.2rem var(--an);text-transform:uppercase;color:var(--pk);white-space:nowrap}.rch .tx li span{opacity:.75;text-align:right;max-width:30ch}
+
+/* ways */
+.way{background:var(--bl);color:#0f0b12}
+.wy{display:flex;flex-direction:column;gap:12px;height:min(78vh,640px);margin-top:44px}
+.wb{position:relative;flex:1;border-radius:24px;overflow:hidden;transition:flex .9s cubic-bezier(.2,.7,.2,1);display:flex;align-items:flex-end;padding:26px 30px;color:#fff;cursor:pointer}.wb.on{flex:3.4}
+.wb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:grayscale(.8) brightness(.5);transition:filter .8s,transform 1.4s}.wb.on img{filter:brightness(.7);transform:scale(1.04)}
+.wb>div{position:relative;z-index:2;display:flex;justify-content:space-between;align-items:flex-end;gap:24px;width:100%;flex-wrap:wrap}.wb small{font:700 .7rem 'Courier New',monospace;letter-spacing:.2em;color:var(--pk)}.wb h3{font:400 clamp(2rem,4.4vw,3.8rem)/1 var(--an);text-transform:uppercase}.wb p{max-width:44ch;font-size:.92rem;opacity:0;max-height:0;transition:.6s}.wb.on p{opacity:.9;max-height:100px}
+
+/* join */
+.jn{position:relative;overflow:hidden;background:#050505}
+.jn .bg{position:absolute;inset:0;display:grid;grid-template-columns:repeat(6,1fr);opacity:.22;filter:grayscale(.6)}.jn .bg img{width:100%;height:100%;object-fit:cover}
+.jn:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#050505 20%,rgba(5,5,5,.7));z-index:1}
+.jn .g{position:relative;z-index:2;display:grid;grid-template-columns:1.1fr .9fr;gap:60px;align-items:center}
+.jl{margin-top:30px}.jl a{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:18px 0;border-top:1px solid rgba(255,255,255,.22);font:400 clamp(1.5rem,2.8vw,2.2rem) var(--an);text-transform:uppercase;transition:padding .35s,color .3s}.jl a:last-child{border-bottom:1px solid rgba(255,255,255,.22)}.jl a:hover{padding-left:14px;color:var(--pk)}.jl a span{font:500 .8rem 'Plus Jakarta Sans';opacity:.65;text-transform:none;text-align:right;max-width:24ch}
+.jb{background:var(--pk);color:#000;border-radius:28px;padding:clamp(28px,4vw,50px);transform:rotate(1.5deg)}.jb h3{font:400 clamp(2.2rem,4vw,3.4rem)/.95 var(--an);text-transform:uppercase;margin-bottom:14px}.jb p{font-weight:600;margin-bottom:24px;max-width:34ch}
+
+@media(max-width:900px){
+ .cg{grid-template-columns:1fr 1fr}.rch .g,.jn .g{grid-template-columns:1fr}.rch .bars2{height:400px}.wy{height:auto}.wb{flex:none;min-height:100px}.wb.on{min-height:360px}.wb p{opacity:.9;max-height:100px}
+ .jn .bg{grid-template-columns:repeat(3,1fr)}.sc{--d:0!important}
+}
+@media(max-width:520px){.cg{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}.tick div,.sc img{animation:none}.bar{clip-path:none}}
+`;
+
+export default function InfluservCreators({ onOpenInquiry }) {
+  const root = useRef(null);
+  const [flt, setFlt] = useState("All"), [fl, setFl] = useState(null), [sv, setSv] = useState(null), [wy, setWy] = useState(0);
+
   useEffect(() => {
-    const items = pageRef.current?.querySelectorAll(".tc-in:not(.is-in)") ?? [];
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      items.forEach((el) => el.classList.add("is-in"));
-      return;
-    }
-    const io = new IntersectionObserver(
-      (entries) =>
-        entries.forEach((e) => {
-          if (!e.isIntersecting) return;
-          e.target.classList.add("is-in");
-          io.unobserve(e.target);
-        }),
-      { threshold: 0.1, rootMargin: "0px 0px -30px 0px" }
-    );
-    items.forEach((el) => io.observe(el));
+    const el = root.current;
+    const io = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && e.target.classList.add("in")), { threshold: 0.25 });
+    el.querySelectorAll(".rv,.bars2").forEach((n) => io.observe(n));
     return () => io.disconnect();
-  }, [visible]);
+  }, []);
 
-  const reset = () => {
-    setGroup("All");
-    setQuery("");
-  };
+  const go = (d) => setSv((s) => (s === null ? s : s + d < 0 ? 0 : s + d >= CRE.length ? null : s + d));
+  useEffect(() => {
+    if (sv === null) return;
+    const k = (e) => { if (e.key === "Escape") setSv(null); if (e.key === "ArrowRight") go(1); if (e.key === "ArrowLeft") go(-1); };
+    addEventListener("keydown", k); document.body.style.overflow = "hidden";
+    return () => { removeEventListener("keydown", k); document.body.style.overflow = ""; };
+  }, [sv]);
+
+  const mv = (e) => { const r = e.currentTarget.getBoundingClientRect(); root.current.style.setProperty("--mx", ((e.clientX - r.left) / r.width - 0.5) * 2); root.current.style.setProperty("--my", ((e.clientY - r.top) / r.height - 0.5) * 2); };
+  const tilt = (e) => { const t = e.currentTarget, r = t.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height; t.style.setProperty("--ry", (x - 0.5) * 14 + "deg"); t.style.setProperty("--rx", -(y - 0.5) * 12 + "deg"); t.style.setProperty("--gx", x * 100 + "%"); t.style.setProperty("--gy", y * 100 + "%"); };
+  const untilt = (e) => { e.currentTarget.style.setProperty("--ry", "0deg"); e.currentTarget.style.setProperty("--rx", "0deg"); };
+  const talk = (n) => (onOpenInquiry ? onOpenInquiry(n || "Creators") : (location.href = "mailto:hello@influserv.com"));
+  const list = CRE.filter((c) => flt === "All" || c.group === flt);
+  const S = sv !== null ? CRE[sv] : null;
 
   return (
-    <div
-      ref={pageRef}
-      className="relative isolate w-full overflow-x-clip bg-[#0A0A0A] text-white"
-    >
-      <style>{`
-        .tc-in { opacity: 0; transform: translateY(30px); transition: opacity .7s cubic-bezier(.22,1,.36,1), transform .7s cubic-bezier(.22,1,.36,1); }
-        .tc-in.is-in { opacity: 1; transform: none; }
+    <div ref={root}>
+      <style>{CSS}</style>
+      <main>
+        {/* HERO */}
+        <section className="ch" onMouseMove={mv}>
+          {SCAT.map(([ci, x, y, w, d, r], i) => <div className="sc" key={i} aria-hidden="true" style={{ left: x + "%", top: y + "%", width: w, "--d": d, "--r": r + "deg" }}><Im src={CRE[ci].img} fb={CRE[ci].fb} style={{ "--dl": -i * 0.7 + "s" }} /></div>)}
+          <div className="hc">
+            <span className="lab">Influserv Creators</span>
+            <h1 className="an">Meet the creators</h1>
+            <p>Influencers and creative voices across fashion, food, travel, tech, fitness and more. Real audiences, real stories, matched to the brands that fit them.</p>
+            <div className="row"><button className="btn" onClick={() => talk("Find creators")}>Find creators for your brand →</button><a className="btn o" href="#join">Join as a creator</a></div>
+          </div>
+        </section>
+        <div className="tick" aria-hidden="true"><div>{[0, 1].map((k) => CRE.map((c) => <span key={c.n + k}>{c.cat} ✦</span>))}</div></div>
 
-        .tc-duo-img { filter: grayscale(1) contrast(1.15); transition: filter .6s ease, transform .9s cubic-bezier(.22,1,.36,1); }
-        .tc-duo-tint { mix-blend-mode: multiply; opacity: .92; transition: opacity .6s ease; }
-        .group:hover .tc-duo-img { filter: none; transform: scale(1.05); }
-        .group:hover .tc-duo-tint { opacity: 0; }
+        {/* STORIES RAIL */}
+        <section className="stR pad">
+          <span className="lab">Tap a story</span>
+          <h2 className="an rv">Today on the roster</h2>
+          <div className="rail">{CRE.map((c, i) => <button key={c.n} onClick={() => setSv(i)} aria-label={"Open story: " + c.n}><span className="ring"><Im src={c.img} fb={c.fb} /></span><em>{c.n.split(" ")[0]}</em></button>)}</div>
+        </section>
 
-        .tc-line { display: block; overflow: hidden; }
-        .tc-line > span { display: block; transform: translateY(105%); animation: tc-rise 1s cubic-bezier(.22,1,.36,1) forwards; }
-        @keyframes tc-rise { to { transform: none; } }
-
-        .tc-marquee { display: flex; width: max-content; animation: tc-marquee 45s linear infinite; }
-        .tc-marquee:hover { animation-play-state: paused; }
-        @keyframes tc-marquee { to { transform: translateX(-50%); } }
-
-        .tc-outline { -webkit-text-stroke: 1.5px rgb(255 255 255 / 45%); color: transparent; }
-
-        .tc-row { position: relative; overflow: hidden; isolation: isolate; transition: color .3s ease; }
-        .tc-row::before { content: ""; position: absolute; inset: 0; z-index: -1; background: #ec4899; transform: scaleY(0); transform-origin: bottom; transition: transform .45s cubic-bezier(.22,1,.36,1); }
-        .tc-row:hover::before, .tc-row:focus-visible::before { transform: scaleY(1); }
-        .tc-row:hover, .tc-row:focus-visible { color: #000; }
-
-        @media (prefers-reduced-motion: reduce) {
-          .tc-in { opacity: 1; transform: none; transition: none; }
-          .tc-line > span { transform: none; animation: none; }
-          .tc-duo-img, .tc-duo-tint { transition: none; }
-          .tc-marquee { animation: none; flex-wrap: wrap; width: auto; }
-          .tc-row, .tc-row::before { transition: none; }
-        }
-      `}</style>
-
-    {/* ============================================================ HERO */}
-<section className="px-5 pb-10 pt-28 sm:px-12 sm:pb-14 sm:pt-36">
-  <div className="mx-auto max-w-[1400px]">
-    <h1 className="font-display text-6xl font-black uppercase leading-[0.92] tracking-[-0.045em] sm:text-7xl lg:text-8xl">
-      <span className="tc-line">
-        <span>Our</span>
-      </span>
-      <span className="tc-line">
-        <span className="text-[#EC4899]" style={{ animationDelay: "120ms" }}>
-          creators.
-        </span>
-      </span>
-    </h1>
-
-    <div className="mt-6 flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
-      <p className="max-w-lg text-sm leading-7 text-white/70 sm:text-base sm:leading-8">
-        Verified voices across fashion, food, tech, travel, and more. Find the
-        creator your audience already trusts.
-      </p>
-      <button
-        type="button"
-        onClick={() => onOpenInquiry?.("Creator campaign")}
-        className="inline-flex w-fit cursor-pointer items-center gap-2 bg-[#EC4899] px-6 py-3.5 text-xs font-bold uppercase tracking-wider text-black transition hover:bg-white sm:text-sm"
-      >
-        Start a campaign <ArrowUpRight size={16} />
-      </button>
-    </div>
-  </div>
-</section>
-
-{/* ======================================================= NICHES */}
-<section
-  className="overflow-hidden border-y border-white/15 py-4 sm:py-5"
-  aria-label="Niches we cover"
->
-  <div className="tc-marquee">
-    {[0, 1].map((copy) => (
-      <ul key={copy} className="flex shrink-0 items-center" aria-hidden={copy === 1}>
-        {NICHES.map((n, i) => (
-          <li key={`${copy}-${n}`} className="flex shrink-0 items-center">
-            <span
-              className={`whitespace-nowrap px-5 font-display text-2xl font-black uppercase tracking-tight sm:px-7 sm:text-4xl ${
-                i % 2 ? "tc-outline" : "text-white"
-              }`}
-            >
-              {n}
-            </span>
-            <span className="text-lg text-[#EC4899] sm:text-2xl" aria-hidden="true">
-              +
-            </span>
-          </li>
-        ))}
-      </ul>
-    ))}
-  </div>
-</section>
-
-{/* ============================================ FILTERS + ROSTER */}
-<section className="px-5 py-14 sm:px-12 sm:py-20">
-  <div className="mx-auto max-w-[1400px]">
-    {/* Filter bar */}
-    <div className="flex flex-col gap-4 border-y border-white/15 py-4 lg:flex-row lg:items-center lg:justify-between">
-      <div
-        role="tablist"
-        aria-label="Filter creators by niche"
-        className="flex gap-2 overflow-x-auto pb-1 lg:flex-wrap lg:overflow-visible lg:pb-0"
-        style={{ scrollbarWidth: "none" }}
-      >
-        {GROUPS.map((g) => {
-          const on = group === g;
-          return (
-            <button
-              key={g}
-              type="button"
-              role="tab"
-              aria-selected={on}
-              onClick={() => setGroup(g)}
-              className={`shrink-0 cursor-pointer px-4 py-2 text-xs font-bold uppercase tracking-wider transition sm:text-sm ${
-                on
-                  ? "bg-[#EC4899] text-black"
-                  : "border border-white/25 text-white/80 hover:border-[#EC4899] hover:text-[#EC4899]"
-              }`}
-            >
-              {g}
-            </button>
-          );
-        })}
-      </div>
-
-      <label className="relative block w-full lg:w-72">
-        <span className="sr-only">Search creators</span>
-        <Search
-          size={15}
-          className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-white/50"
-        />
-        <input
-          type="search"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search name, niche, city"
-          className="w-full border border-white/25 bg-transparent py-2.5 pl-10 pr-4 text-sm font-medium text-white outline-none transition placeholder:text-white/40 focus:border-[#EC4899]"
-        />
-      </label>
-    </div>
-
-    <p className="mt-4 text-xs font-semibold uppercase tracking-wider text-white/55" aria-live="polite">
-      Showing {visible.length} of {creators.length} creators
-    </p>
-
-    {/* Grid */}
-    {visible.length > 0 ? (
-      <div className="mt-7 grid grid-cols-2 gap-3.5 sm:gap-5 lg:grid-cols-4">
-        {visible.map((c, i) => {
-          const isOpen = openName === c.name;
-          const handle = c.handle.replace(/[^a-z0-9._]/gi, "").toLowerCase();
-          return (
-            <article
-              key={c.name}
-              className="tc-in group relative aspect-[3/4] overflow-hidden bg-black"
-              style={{ transitionDelay: `${(i % 4) * 70}ms` }}
-            >
-              <Duo src={c.image} alt={c.name} name={c.name} />
-              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/90 via-black/15 to-transparent" />
-
-              <span className="absolute left-3 top-3 bg-black px-2.5 py-1 text-[11px] font-bold text-[#EC4899]">
-                {c.followers} followers
+        {/* ROSTER: trading cards */}
+        <section className="sx pad rost" id="roster">
+          <div className="top">
+            <div><span className="lab" style={{ color: "#c2185b" }}>The roster</span><h2 className="an rv">Collect the whole set</h2></div>
+            <div className="tabs" role="tablist">{GROUPS.map((g) => <button key={g} role="tab" aria-selected={flt === g} className={flt === g ? "on" : ""} onClick={() => { setFlt(g); setFl(null); }}>{g}</button>)}</div>
+          </div>
+          <div className="cg">{list.map((c, i) => (
+            <div role="button" tabIndex={0} className={"tc" + (fl === c.n ? " fl" : "")} key={flt + c.n} style={{ "--d": i * 0.06 + "s" }} onMouseMove={tilt} onMouseLeave={untilt} onClick={() => setFl(fl === c.n ? null : c.n)} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setFl(fl === c.n ? null : c.n); } }} aria-label={c.n + ", " + c.cat + ". Press to flip."}>
+              <span className="tci">
+                <span className="fc"><Im src={c.img} fb={c.fb} /><i className="sh" /><span className={"tr" + (c.tier === "Celebrity" ? " cel" : "")}>{c.tier}</span><span className="cp"><b>{c.n}</b><span>{c.cat}</span><span className="fo"><span>{c.loc}</span><span>{c.fol}</span></span></span></span>
+                <span className="bc"><span><small>{c.cat}</small><h4>{c.n}</h4><p>{c.bio}</p><dl><dt>Followers</dt><dd>{c.fol}</dd><dt>Based in</dt><dd>{c.loc}</dd><dt>Handle</dt><dd>@{c.h}</dd></dl></span><span className="ac"><a href={`https://instagram.com/${c.h}`} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()}>Instagram ↗</a><button type="button" onClick={(e) => { e.stopPropagation(); talk("Collaborate with " + c.n); }}>Collaborate</button></span></span>
               </span>
+            </div>))}</div>
+          <p className="hint">Press a card to flip it. Follower counts and bios are from your creators data; replace the photos with each creator's own.</p>
+        </section>
 
-              {/* default info */}
-              <div
-                className="absolute inset-x-3.5 bottom-3.5 flex items-end justify-between gap-2 transition-all duration-300 sm:inset-x-4 sm:bottom-4"
-                style={{
-                  opacity: isOpen ? 0 : 1,
-                  transform: isOpen ? "translateY(8px)" : "none",
-                  pointerEvents: isOpen ? "none" : "auto",
-                }}
-              >
-                <div>
-                  <h3 className="text-base font-bold leading-tight tracking-tight sm:text-lg">
-                    {c.name}
-                  </h3>
-                  <p className="mt-0.5 text-xs font-semibold text-[#EC4899]">
-                    {c.category}
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setOpenName(c.name)}
-                  aria-label={`Open ${c.name} details`}
-                  className="grid h-8 w-8 shrink-0 cursor-pointer place-items-center bg-[#EC4899] text-black transition hover:bg-white sm:h-9 sm:w-9"
-                >
-                  <Plus size={16} />
-                </button>
-              </div>
-
-              {/* details panel */}
-              <div
-                className="absolute inset-0 z-10 flex flex-col justify-between bg-[#EC4899] p-4 text-black sm:p-5"
-                style={{
-                  transform: isOpen ? "translateY(0)" : "translateY(101%)",
-                  transition: "transform .5s cubic-bezier(.22,1,.36,1)",
-                  pointerEvents: isOpen ? "auto" : "none",
-                }}
-                aria-hidden={!isOpen}
-              >
-                <div>
-                  <p className="text-[11px] font-extrabold uppercase tracking-wider">
-                    {c.location}
-                  </p>
-                  <h3 className="font-display mt-1 text-xl font-black leading-tight tracking-tight sm:text-2xl">
-                    {c.name}
-                  </h3>
-                  <p className="mt-2.5 text-xs font-semibold leading-6 sm:text-sm">
-                    {c.bio}
-                  </p>
-                </div>
-
-                <div className="flex items-center justify-between gap-2">
-                  <div className="flex gap-2">
-                    <a
-                      href={`https://instagram.com/${handle}`}
-                      target="_blank"
-                      rel="noreferrer"
-                      aria-label={`${c.name} on Instagram`}
-                      tabIndex={isOpen ? 0 : -1}
-                      className="grid h-9 w-9 place-items-center border-2 border-black transition hover:bg-black hover:text-[#EC4899]"
-                    >
-                      <Instagram size={15} />
-                    </a>
-                    <button
-                      type="button"
-                      tabIndex={isOpen ? 0 : -1}
-                      onClick={() => onOpenInquiry?.(c.name)}
-                      className="inline-flex cursor-pointer items-center gap-1 bg-black px-3 text-xs font-bold text-white transition hover:bg-white hover:text-black"
-                    >
-                      Collaborate <ArrowUpRight size={13} />
-                    </button>
-                  </div>
-                  <button
-                    type="button"
-                    tabIndex={isOpen ? 0 : -1}
-                    onClick={() => setOpenName(null)}
-                    aria-label={`Close ${c.name} details`}
-                    className="grid h-9 w-9 shrink-0 cursor-pointer place-items-center bg-black text-[#EC4899]"
-                  >
-                    <Minus size={16} />
-                  </button>
-                </div>
-              </div>
-            </article>
-          );
-        })}
-      </div>
-    ) : (
-      <div className="mt-8 border border-dashed border-[#EC4899]/50 px-6 py-16 text-center">
-        <p className="font-display text-2xl font-black uppercase tracking-tight sm:text-4xl">
-          No creators found
-        </p>
-        <p className="mx-auto mt-2.5 max-w-sm text-sm leading-7 text-white/60">
-          Try a different niche or search word, or clear the filters.
-        </p>
-        <button
-          type="button"
-          onClick={reset}
-          className="mt-5 cursor-pointer bg-[#EC4899] px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-black transition hover:bg-white sm:text-sm"
-        >
-          Clear filters
-        </button>
-      </div>
-    )}
-  </div>
-</section>
-
-{/* ===================================================== SPOTLIGHT */}
-<section className="bg-[#141414] px-5 py-16 sm:px-12 sm:py-24">
-  <div className="mx-auto grid max-w-[1400px] items-center gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
-    <div className="tc-in group relative mx-auto w-full max-w-[360px]">
-      <span
-        aria-hidden="true"
-        className="absolute inset-0 translate-x-3.5 translate-y-3.5 border border-[#EC4899]"
-      />
-      <div className="relative aspect-[4/5] w-full">
-        <Duo src={TOP_CREATOR.image} alt={TOP_CREATOR.name} name={TOP_CREATOR.name} />
-      </div>
-    </div>
-
-    <div className="tc-in">
-      <p className="text-xs font-bold uppercase tracking-widest text-[#EC4899]">
-        Most followed on our roster
-      </p>
-      <h2 className="font-display mt-2 text-4xl font-black uppercase leading-tight tracking-tight sm:text-6xl">
-        {TOP_CREATOR.name}
-      </h2>
-      <p className="mt-2.5 text-sm font-bold sm:text-base">
-        {TOP_CREATOR.category}
-        <span className="text-white/55"> , {TOP_CREATOR.location}</span>
-      </p>
-
-      <p className="mt-6 font-display text-4xl font-black leading-none tracking-tight text-[#EC4899] sm:text-6xl">
-        {TOP_CREATOR.followers}
-      </p>
-      <p className="mt-1.5 text-xs font-semibold uppercase tracking-wider text-white/60">
-        followers
-      </p>
-
-      <p className="mt-6 max-w-xl text-sm leading-7 text-white/70 sm:text-base">
-        {TOP_CREATOR.bio}
-      </p>
-
-      <div className="mt-7 flex flex-wrap gap-3">
-        <button
-          type="button"
-          onClick={() => onOpenInquiry?.(TOP_CREATOR.name)}
-          className="inline-flex cursor-pointer items-center gap-2 bg-[#EC4899] px-5 py-3 text-xs font-bold uppercase tracking-wider text-black transition hover:bg-white sm:text-sm"
-        >
-          Collaborate <ArrowUpRight size={15} />
-        </button>
-        <a
-          href={`https://instagram.com/${TOP_CREATOR.handle}`}
-          target="_blank"
-          rel="noreferrer"
-          className="inline-flex items-center gap-2 border border-white/25 px-5 py-3 text-xs font-bold uppercase tracking-wider transition hover:border-[#EC4899] hover:text-[#EC4899] sm:text-sm"
-        >
-          <Instagram size={15} /> Instagram
-        </a>
-      </div>
-    </div>
-  </div>
-</section>
-
-{/* =================================================== REACH TIERS */}
-<section className="px-5 py-16 sm:px-12 sm:py-24">
-  <div className="mx-auto max-w-[1400px]">
-    <h2 className="tc-in font-display max-w-2xl text-3xl font-black uppercase leading-[1.02] tracking-[-0.03em] sm:text-5xl">
-      Pick your reach
-      <span className="text-[#EC4899]">.</span>
-    </h2>
-
-    <div className="mt-8 grid items-end gap-4 lg:grid-cols-3">
-      {tiers.map((t, i) => {
-        const featured = i === 1;
-        const heights = ["lg:min-h-[280px]", "lg:min-h-[340px]", "lg:min-h-[400px]"];
-        return (
-          <article
-            key={t.title}
-            className={`tc-in flex min-h-[240px] flex-col justify-between p-6 sm:p-7 ${heights[i]} ${
-              featured ? "bg-[#EC4899] text-black" : "border border-white/20"
-            }`}
-            style={{ transitionDelay: `${i * 80}ms` }}
-          >
-            <h3
-              className={`text-xs font-bold uppercase tracking-wider ${
-                featured ? "text-black/75" : "text-[#EC4899]"
-              }`}
-            >
-              {t.title}
-            </h3>
-            <div>
-              <p className="font-display text-4xl font-black leading-none tracking-tight sm:text-5xl">
-                {t.range}
-              </p>
-              <p
-                className={`mt-3 max-w-xs text-xs leading-6 sm:text-sm ${
-                  featured ? "text-black/80" : "text-white/70"
-                }`}
-              >
-                {t.text}
-              </p>
-              <button
-                type="button"
-                onClick={() => onOpenInquiry?.(t.title)}
-                className={`mt-5 inline-flex cursor-pointer items-center gap-1.5 px-4 py-2.5 text-xs font-bold uppercase tracking-wider transition ${
-                  featured
-                    ? "bg-black text-white hover:bg-white hover:text-black"
-                    : "bg-[#EC4899] text-black hover:bg-white"
-                }`}
-              >
-                Find them <ArrowUpRight size={14} />
-              </button>
+        {/* REACH BARS */}
+        <section className="sx pad rch">
+          <div className="g">
+            <div className="tx">
+              <span className="lab">Find influencers</span>
+              <h2 className="an rv">Pick your reach</h2>
+              <p>Different goals need different audiences. Choose the tier that fits the campaign and we shortlist from there.</p>
+              <ul>{TIERS.map(([n, r, d]) => <li key={n}><b>{n} · {r}</b><span>{d}</span></li>)}</ul>
+              <button className="btn" style={{ marginTop: 28 }} onClick={() => talk("Find creators")}>Tell us your goal →</button>
             </div>
-          </article>
-        );
-      })}
-    </div>
-  </div>
-</section>
+            <div className="bars2">{TIERS.map(([n, r, , im, h], i) => <div className="bar" key={n} style={{ "--h": h + "%", "--d": i * 0.2 + "s" }}><img src={U(im, 700)} alt="" loading="lazy" /><div className="lb"><small>{n}</small><b>{r}</b></div></div>)}</div>
+          </div>
+        </section>
 
-{/* ========================================== WAYS TO COLLABORATE */}
-<section className="border-t border-white/15 px-5 py-16 sm:px-12 sm:py-24">
-  <div className="mx-auto grid max-w-[1400px] gap-10 lg:grid-cols-[0.75fr_1.25fr] lg:gap-16">
-    <div className="tc-in lg:sticky lg:top-28 lg:self-start">
-      <h2 className="font-display text-3xl font-black uppercase leading-[1.02] tracking-[-0.03em] sm:text-5xl">
-        Ways to work together
-        <span className="text-[#EC4899]">.</span>
-      </h2>
-      <p className="mt-4 max-w-sm text-sm leading-7 text-white/65 sm:text-base">
-        Pick one format or mix a few. We shape the campaign around your goal.
-      </p>
-      <button
-        type="button"
-        onClick={() => onOpenInquiry?.("Creator campaign")}
-        className="mt-6 inline-flex cursor-pointer items-center gap-2 bg-[#EC4899] px-5 py-3 text-xs font-bold uppercase tracking-wider text-black transition hover:bg-white sm:text-sm"
-      >
-        Plan a campaign <ArrowUpRight size={15} />
-      </button>
-    </div>
+        {/* HOW WE WORK WITH CREATORS */}
+        <section className="sx pad way">
+          <span className="lab" style={{ color: "#c2185b" }}>How it works</span>
+          <h2 className="an rv">Creators and brands, connected</h2>
+          <div className="wy">{WAYS.map(([t, d, im], i) => <div className={"wb" + (wy === i ? " on" : "")} key={t} onMouseEnter={() => setWy(i)} onClick={() => setWy(i)}><img src={U(im, 1400)} alt="" loading="lazy" /><div><div><small>0{i + 1}</small><h3>{t}</h3></div><p>{d}</p></div></div>)}</div>
+        </section>
 
-    <ul className="border-b border-white/15">
-      {formats.map((f, i) => (
-        <li key={f.title} className="tc-in" style={{ transitionDelay: `${i * 60}ms` }}>
-          <button
-            type="button"
-            onClick={() => onOpenInquiry?.(f.title)}
-            className="tc-row flex w-full cursor-pointer items-start justify-between gap-5 border-t border-white/15 px-1 py-4 text-left sm:px-3 sm:py-5"
-          >
-            <span>
-              <span className="block text-xl font-bold tracking-tight sm:text-2xl">
-                {f.title}
-              </span>
-              <span className="mt-1 block max-w-md text-xs leading-6 opacity-70 sm:text-sm">
-                {f.text}
-              </span>
-            </span>
-            <ArrowUpRight className="mt-1 h-5 w-5 shrink-0" />
-          </button>
-        </li>
-      ))}
-    </ul>
-  </div>
-</section>
+        {/* JOIN */}
+        <section className="sx pad jn" id="join">
+          <div className="bg" aria-hidden="true">{[IM.hero, IM.g, IM.b, IM.i, IM.k, IM.d].map((im, i) => <img key={i} src={U(im, 500)} alt="" />)}</div>
+          <div className="g">
+            <div>
+              <span className="lab">Are you a creator?</span>
+              <h2 className="an rv">Join the roster</h2>
+              <div className="jl">
+                <a href="/talent">Sign with Influserv Talents<span>Exclusive, long-term management</span></a>
+                <a href="/talent-management">Get booked through Talent Management<span>Open-market, per assignment</span></a>
+                <a href="/academy">Train at the Academy<span>For aspiring creators</span></a>
+              </div>
+            </div>
+            <div className="jb rv"><h3>Are you a brand?</h3><p>Tell us about your campaign, audience and goals. We will bring you the creators who fit.</p><button className="btn k" onClick={() => talk("Find creators")}>Find creators →</button></div>
+          </div>
+        </section>
+      </main>
 
-{/* ============================================ HOW TO COLLABORATE */}
-<section className="bg-[#141414] px-5 py-16 sm:px-12 sm:py-24">
-  <div className="mx-auto max-w-[1400px]">
-    <h2 className="tc-in font-display max-w-2xl text-3xl font-black uppercase leading-[1.02] tracking-[-0.03em] sm:text-5xl">
-      Working with creators is simple
-      <span className="text-[#EC4899]">.</span>
-    </h2>
-
-    <ol className="mt-10 grid gap-8 md:grid-cols-3 md:gap-7">
-      {steps.map((s, i) => (
-        <li
-          key={s.title}
-          className="tc-in border-t-2 border-[#EC4899] pt-4"
-          style={{ transitionDelay: `${i * 80}ms` }}
-        >
-          <span className="font-display text-3xl font-black leading-none tracking-tight text-[#EC4899] sm:text-4xl">
-            {i + 1}
-          </span>
-          <h3 className="mt-3 text-lg font-bold tracking-tight sm:text-xl">{s.title}</h3>
-          <p className="mt-2 max-w-xs text-xs leading-6 text-white/65 sm:text-sm">{s.text}</p>
-        </li>
-      ))}
-    </ol>
-  </div>
-</section>
-
-      {/* ======================================================= CTA */}
-   <section className="bg-[#EC4899] px-5 py-16 text-black sm:px-12 sm:py-24">
-  <div className="tc-in mx-auto max-w-[1400px]">
-    <h2 className="font-display max-w-3xl text-3xl font-black uppercase leading-tight tracking-tight sm:text-5xl">
-      Are you a creator? Join the collective
-    </h2>
-    <p className="mt-4 max-w-lg text-sm font-semibold leading-7 sm:text-base">
-      Get discovered by brands, grow your craft, and work on campaigns that fit your style.
-    </p>
-    <div className="mt-7 flex flex-wrap gap-3">
-      <a
-        href={joinHref}
-        className="inline-flex items-center gap-2 bg-black px-6 py-3.5 text-xs font-bold uppercase tracking-wider text-white transition hover:bg-white hover:text-black sm:text-sm"
-      >
-        Join as a creator <ArrowUpRight size={15} />
-      </a>
-      <button
-        type="button"
-        onClick={() => onOpenInquiry?.("Creator campaign")}
-        className="inline-flex cursor-pointer items-center gap-2 border-2 border-black px-6 py-3 text-xs font-bold uppercase tracking-wider transition hover:bg-black hover:text-white sm:text-sm"
-      >
-        Hire a creator
-      </button>
-    </div>
-  </div>
-</section>
+      {/* STORY VIEWER */}
+      {S && (
+        <div className="sv" role="dialog" aria-modal="true" aria-label={S.n} onClick={(e) => e.target === e.currentTarget && setSv(null)}>
+          <div className="cd" key={sv}>
+            <Im src={S.img} fb={S.fb} />
+            <div className="bars">{CRE.map((_, i) => <i key={i + "-" + sv} className={i < sv ? "d" : i === sv ? "c" : ""}><b onAnimationEnd={() => i === sv && go(1)} /></i>)}</div>
+            <div className="hd"><Im src={S.img} fb={S.fb} />{S.h}<button onClick={() => setSv(null)} aria-label="Close">×</button></div>
+            <button className="tap l" onClick={() => go(-1)} aria-label="Previous story" /><button className="tap r" onClick={() => go(1)} aria-label="Next story" />
+            <div className="bd"><small>{S.cat} · {S.tier}</small><h3>{S.n}</h3><p>{S.bio}</p><div className="mt"><span>{S.loc}</span><span>{S.fol} followers</span></div>
+              <div className="ac"><a className="btn" href={`https://instagram.com/${S.h}`} target="_blank" rel="noreferrer">Instagram ↗</a><button className="btn o" onClick={() => { setSv(null); talk("Collaborate with " + S.n); }}>Collaborate</button></div></div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
