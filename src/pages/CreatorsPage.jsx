@@ -4,6 +4,48 @@ import { useEffect, useRef, useState } from "react";
    Same family as the other pages (black / pink / white, Anton + Plus Jakarta), photo-led.
    The roster (names, niches, cities, follower counts, bios, handles) is taken from the creators data on your site.
    Plain React, no extra libraries. Pass onOpenInquiry to open your inquiry modal. */
+/* ── SEO for this page (from "Influserv Collective Website SEO & Content Changes", Part 2 §7 + Steps 3, 4, 6) ──
+   If the shared <Seo path="/creators" /> component from src/seo.ts (Step 3) exists, use it instead of the
+   <title>/<meta>/<link> tags rendered below. React 19 moves these tags into <head> automatically;
+   on React 18, wrap them in <Helmet> from react-helmet-async.
+   Nothing marked [CONFIRM] may go live: replace it with the real fact, or remove that sentence. */
+const SITE = "{domain}"; // [CONFIRM] final domain, e.g. "https://www.influserv.in" (no trailing slash)
+const PAGE = {
+  path: "/creators",
+  title: "Models & Influencers in Kerala | Influserv Collective",
+  description: "Meet the models, actors and influencers in Kerala represented by Influserv Collective. View profiles and book talent for your next campaign.",
+  image: "/og/default.jpg", // 1200 × 630 JPG under 200 KB in public/og/
+};
+const PAGE_URL = SITE + PAGE.path;
+// Filters on this page change React state only, not the URL, so the canonical above is enough.
+// If filters ever write to the URL (e.g. /creators?type=models), keep the canonical pointing to /creators.
+
+/* Profile pages (/creators/[name-slug]) don't exist yet. Linking to them now would create broken links,
+   so the "View [first name]'s profile →" link stays off until those pages are live. */
+const PROFILES_LIVE = false;
+const slug = (n) => n.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
+
+/* Schema (Step 6): CollectionPage + BreadcrumbList. Person schema goes on each profile page later.
+   Organization (6a) lives in the shared layout and is referenced here by @id. */
+const SCHEMA = [
+  {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    name: "Our Models and Influencers",
+    description: PAGE.description,
+    url: PAGE_URL,
+    publisher: { "@id": SITE + "/#org" },
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Home", item: SITE + "/" },
+      { "@type": "ListItem", position: 2, name: "Creators", item: PAGE_URL },
+    ],
+  },
+];
+
 const U = (id, w = 900) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${w}&q=80`;
 const SITE_IMG = "https://influservcollective.com/assets/img/influencer/"; // your own creator photos
 const IM = { hero: "1524504388940-b1c1722653e1", a: "1522202176988-66273c2fd55f", b: "1534528741775-53994a69daeb", c: "1516321497487-e288fb19713f", d: "1542038784456-1ea8e935640e", e: "1540575467063-178a50c2df87", f: "1507003211169-0a1dd7228f2d", g: "1500648767791-00dcc994a43e", h: "1519085360753-af0119f7cbe7", i: "1517841905240-472988babdf9", j: "1506794778202-cad84cf45f1d", k: "1529626455594-4ff0802cfb7e" };
@@ -12,6 +54,11 @@ function Im({ src, fb, alt = "", ...p }) {
   return <img src={src} alt={alt} loading="lazy" draggable="false" onError={(e) => { if (!e.currentTarget.dataset.f) { e.currentTarget.dataset.f = 1; e.currentTarget.src = U(fb, 800); } }} {...p} />;
 }
 
+// [CONFIRM: real roster. Remove all sample names (Alex Carter, Zoya Siddiqui, Meera Krishnan, Rohan Nair, Vikram Rao,
+//  Ananya Sharma, Kabir Verma, Arjun Menon) unless they are real people who have agreed to be listed.]
+// PDF card format: photo, name, category (e.g. "Beauty influencer"), city, platforms + follower range
+// (e.g. "Instagram 120K · YouTube 45K"), one-line bio. PDF filter groups: Models · Actors · Fashion influencers ·
+// Beauty influencers · Lifestyle · Tech · Food · Comedy · Artists and hosts — set "group" to these once the real roster is in.
 // [name, category, location, followers, handle, bio, photo (site file or null), fallback photo, group]
 const RAW = [
   ["Alex Carter", "Fashion Icon", "Mumbai, India", "240K+", "alexcarter", "Fashion storyteller blending streetwear aesthetics with high-editorial brand campaigns.", "makeup.jpg", IM.hero, "Fashion & beauty"],
@@ -124,6 +171,10 @@ h1.an,h2.an{font:400 clamp(2.6rem,6.4vw,5.4rem)/.95 var(--an);text-transform:upp
 }
 @media(max-width:520px){.cg{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}.tick div,.sc img{animation:none}.bar{clip-path:none}}
+
+/* ── added for SEO content: new or re-tagged elements only, existing rules above are unchanged ── */
+.ch .slg{font:400 clamp(2.6rem,6.4vw,5.4rem)/.95 var(--an);text-transform:uppercase;letter-spacing:-.005em;margin:6px 0 20px;text-shadow:0 4px 40px #050505}
+.bc h3{font:400 1.7rem/1 var(--an);text-transform:uppercase;margin:6px 0 10px}
 `;
 
 export default function InfluservCreators({ onOpenInquiry }) {
@@ -154,16 +205,31 @@ export default function InfluservCreators({ onOpenInquiry }) {
 
   return (
     <div ref={root}>
+      {/* SEO head tags (Step 3) */}
+      <title>{PAGE.title}</title>
+      <meta name="description" content={PAGE.description} />
+      <link rel="canonical" href={PAGE_URL} />
+      <meta property="og:type" content="website" />
+      <meta property="og:site_name" content="Influserv Collective" />
+      <meta property="og:title" content={PAGE.title} />
+      <meta property="og:description" content={PAGE.description} />
+      <meta property="og:url" content={PAGE_URL} />
+      <meta property="og:image" content={SITE + PAGE.image} />
+      <meta property="og:locale" content="en_IN" />
+      <meta name="twitter:card" content="summary_large_image" />
+      {SCHEMA.map((d, i) => (
+        <script key={i} type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(d) }} />
+      ))}
       <style>{CSS}</style>
       <main>
         {/* HERO */}
         <section className="ch" onMouseMove={mv}>
           {SCAT.map(([ci, x, y, w, d, r], i) => <div className="sc" key={i} aria-hidden="true" style={{ left: x + "%", top: y + "%", width: w, "--d": d, "--r": r + "deg" }}><Im src={CRE[ci].img} fb={CRE[ci].fb} style={{ "--dl": -i * 0.7 + "s" }} /></div>)}
           <div className="hc">
-            <span className="lab">Influserv Creators</span>
-            <h1 className="an">Meet the creators</h1>
-            <p>Influencers and creative voices across fashion, food, travel, tech, fitness and more. Real audiences, real stories, matched to the brands that fit them.</p>
-            <div className="row"><button className="btn" onClick={() => talk("Find creators")}>Find creators for your brand →</button><a className="btn o" href="#join">Join as a creator</a></div>
+            <h1 className="lab" style={{ margin: "0 0 14px", textShadow: "none" }}>Our Models and Influencers</h1>
+            <div className="slg">Meet the creators</div>
+            <p>Meet the models, actors, influencers and artists represented by Influserv Talents and booked through Talent Management. Our roster brings together Kerala models and creators with audiences across India, in fashion, beauty, lifestyle, food, tech, comedy and more. Browse by category, open a profile, and request the talent you want for your next campaign, shoot or event.</p>
+            <div className="row"><button className="btn" onClick={() => talk("Find creators")}>Request talent →</button><a className="btn o" href="#join">Want to join the roster?</a></div>
           </div>
         </section>
         <div className="tick" aria-hidden="true"><div>{[0, 1].map((k) => CRE.map((c) => <span key={c.n + k}>{c.cat} ✦</span>))}</div></div>
@@ -184,11 +250,11 @@ export default function InfluservCreators({ onOpenInquiry }) {
           <div className="cg">{list.map((c, i) => (
             <div role="button" tabIndex={0} className={"tc" + (fl === c.n ? " fl" : "")} key={flt + c.n} style={{ "--d": i * 0.06 + "s" }} onMouseMove={tilt} onMouseLeave={untilt} onClick={() => setFl(fl === c.n ? null : c.n)} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setFl(fl === c.n ? null : c.n); } }} aria-label={c.n + ", " + c.cat + ". Press to flip."}>
               <span className="tci">
-                <span className="fc"><Im src={c.img} fb={c.fb} /><i className="sh" /><span className={"tr" + (c.tier === "Celebrity" ? " cel" : "")}>{c.tier}</span><span className="cp"><b>{c.n}</b><span>{c.cat}</span><span className="fo"><span>{c.loc}</span><span>{c.fol}</span></span></span></span>
-                <span className="bc"><span><small>{c.cat}</small><h4>{c.n}</h4><p>{c.bio}</p><dl><dt>Followers</dt><dd>{c.fol}</dd><dt>Based in</dt><dd>{c.loc}</dd><dt>Handle</dt><dd>@{c.h}</dd></dl></span><span className="ac"><a href={`https://instagram.com/${c.h}`} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()}>Instagram ↗</a><button type="button" onClick={(e) => { e.stopPropagation(); talk("Collaborate with " + c.n); }}>Collaborate</button></span></span>
+                <span className="fc"><Im src={c.img} fb={c.fb} alt={`${c.n}, ${c.cat}, Influserv Collective`} /><i className="sh" /><span className={"tr" + (c.tier === "Celebrity" ? " cel" : "")}>{c.tier}</span><span className="cp"><b>{c.n}</b><span>{c.cat}</span><span className="fo"><span>{c.loc}</span><span>{c.fol}</span></span></span></span>
+                <span className="bc"><span><small>{c.cat}</small><h3>{c.n}</h3><p>{c.bio}</p><dl><dt>Followers</dt><dd>{c.fol}</dd><dt>Based in</dt><dd>{c.loc}</dd><dt>Handle</dt><dd>@{c.h}</dd></dl></span><span className="ac">{PROFILES_LIVE && <a href={`/creators/${slug(c.n)}`} onClick={(e) => e.stopPropagation()}>View {c.n.split(" ")[0]}'s profile →</a>}<a href={`https://instagram.com/${c.h}`} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()}>Instagram ↗</a><button type="button" onClick={(e) => { e.stopPropagation(); talk("Collaborate with " + c.n); }}>Collaborate</button></span></span>
               </span>
             </div>))}</div>
-          <p className="hint">Press a card to flip it. Follower counts and bios are from your creators data; replace the photos with each creator's own.</p>
+          <p className="hint">Press a card to flip it. [CONFIRM: real roster with each person's consent; remove sample names before launch.]</p>
         </section>
 
         {/* REACH BARS */}
@@ -234,7 +300,7 @@ export default function InfluservCreators({ onOpenInquiry }) {
       {S && (
         <div className="sv" role="dialog" aria-modal="true" aria-label={S.n} onClick={(e) => e.target === e.currentTarget && setSv(null)}>
           <div className="cd" key={sv}>
-            <Im src={S.img} fb={S.fb} />
+            <Im src={S.img} fb={S.fb} alt={`${S.n}, ${S.cat}, Influserv Collective`} />
             <div className="bars">{CRE.map((_, i) => <i key={i + "-" + sv} className={i < sv ? "d" : i === sv ? "c" : ""}><b onAnimationEnd={() => i === sv && go(1)} /></i>)}</div>
             <div className="hd"><Im src={S.img} fb={S.fb} />{S.h}<button onClick={() => setSv(null)} aria-label="Close">×</button></div>
             <button className="tap l" onClick={() => go(-1)} aria-label="Previous story" /><button className="tap r" onClick={() => go(1)} aria-label="Next story" />

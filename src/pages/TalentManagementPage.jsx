@@ -3,6 +3,76 @@ import { useEffect, useRef, useState } from "react";
 /* INFLUSERV TALENTS page content only (no header / footer).
    Same family as the Home and Social pages: black / pink / white, Anton + Plus Jakarta.
    Plain React, no extra libraries. Pass onOpenInquiry to open your inquiry modal. */
+/* ── SEO for /talent ("Influserv Collective Website SEO & Content Changes", Part 2 §2 + Steps 3, 4, 6) ──
+   If the shared <Seo path="/talent" /> component from src/seo.ts exists, use it instead of the
+   <title>/<meta>/<link> tags rendered below, so nothing is duplicated. React 19 moves these tags into <head>
+   automatically; on React 18, wrap them in <Helmet> from react-helmet-async.
+   Primary keyword: modelling agency · Secondary: modelling agency in Kerala, artist management company.
+   Nothing marked [CONFIRM] may go live: replace it with the real fact, or remove that sentence. */
+const DOMAIN = "https://influservcollective.com"; // [CONFIRM] final domain (same as the Talent Management page)
+const PAGE = {
+  path: "/talent",
+  title: "Modelling Agency & Artist Management in Kerala | Influserv",
+  description: "Influserv Talents gives models, actors, influencers and artists exclusive long-term management: branding, brand endorsements and career growth.",
+  image: "/og/default.jpg", // 1200 × 630 JPG under 200 KB in public/og/
+};
+const PAGE_URL = DOMAIN + PAGE.path;
+const APPLY_URL = "/contact?type=talent"; // PDF destination for every "Apply" button
+
+/* "What artist management includes" (shown on the agreement paper) */
+const INCLUDES = [
+  ["Personal branding", "positioning, bio, social media direction and a consistent look."],
+  ["Portfolio", "professional shoots and a model or actor portfolio that casting teams want to see."],
+  ["Brand endorsements", "we pitch our talent to brands and agencies, and negotiate fees and contracts."],
+  ["Career planning", "a 6–12 month plan for the work, platforms and partnerships that move each career forward."],
+  ["Visibility", "features on Influserv Social's news and reels channels, and places in our fashion shows and events."],
+];
+
+/* "How signing with our modelling agency works" */
+const STEPS = [
+  ["Apply", "Send your photos, social links and a short note through the contact form."],
+  ["Meet", "If there's a fit, we invite you to meet our team in Kochi or online [CONFIRM]."],
+  ["Agree", "We agree the terms of an exclusive management agreement, including duration and commission [CONFIRM]."],
+  ["Grow", "Your manager builds your plan, portfolio and brand pitches, and reviews progress with you regularly."],
+];
+
+/* FAQs: same array drives the visible FAQ and the FAQPage schema */
+const FAQS = [
+  { q: "How do I join a modelling agency in Kerala?", a: "Apply through Influserv Talents' contact form with recent photos, your height and measurements for modelling, and your social media links. If your profile fits, we invite you to a meeting before offering a management agreement." },
+  // [CONFIRM the joining-fee policy] The PDF gives this as a suggested answer, only if it is true. Change or remove it before launch.
+  { q: "Do you charge models a fee to sign?", a: "[CONFIRM] No. Influserv Talents does not charge a joining fee. We earn a commission on the work we secure for you, agreed in writing before you sign." },
+  { q: "What is the difference between a modelling agency and artist management?", a: "A modelling agency mainly finds bookings for models. Artist management goes further: it builds a person's brand, plans their career and handles endorsements across modelling, acting and social media. Influserv Talents does both." },
+  { q: "Do I need a portfolio before applying?", a: "No. Clear, recent photos taken on a phone in natural light are enough to apply. If we sign you, we help you build a professional portfolio." },
+];
+
+/* Schema (Step 6): Service, BreadcrumbList, FAQPage.
+   No Organization @id exists in this codebase yet, so the provider is named inline.
+   When the shared Organization schema (Step 6a) is added, switch provider to { "@id": DOMAIN + "/#org" }. */
+const SCHEMA = [
+  {
+    "@context": "https://schema.org",
+    "@type": "Service",
+    name: "Model and artist management",
+    description: "Exclusive long-term management for models, actors, influencers and artists.",
+    url: PAGE_URL,
+    provider: { "@type": "Organization", name: "Influserv Collective", url: DOMAIN + "/" },
+    areaServed: ["Kerala", "India"],
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Home", item: DOMAIN + "/" },
+      { "@type": "ListItem", position: 2, name: "Influserv Talents", item: PAGE_URL },
+    ],
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: FAQS.map(({ q, a }) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })),
+  },
+];
+
 const U = (id, w = 900) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${w}&q=80`;
 const IM = { hero: "1524504388940-b1c1722653e1", a: "1522202176988-66273c2fd55f", b: "1534528741775-53994a69daeb", c: "1516321497487-e288fb19713f", d: "1542038784456-1ea8e935640e", e: "1540575467063-178a50c2df87", f: "1507003211169-0a1dd7228f2d", g: "1500648767791-00dcc994a43e", h: "1519085360753-af0119f7cbe7", i: "1517841905240-472988babdf9", j: "1506794778202-cad84cf45f1d", k: "1529626455594-4ff0802cfb7e" };
 
@@ -93,14 +163,45 @@ h1.an,h2.an{font:400 clamp(2.6rem,6.4vw,5.4rem)/.95 var(--an);text-transform:upp
  .opm .mt{display:none}.cl{grid-template-columns:34px 1fr 26px}
 }
 @media(prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}.tg2,.bdg svg{animation:none}}
+
+/* ── added for SEO content: new elements only, existing rules above are unchanged ── */
+.th .bcr{position:absolute;z-index:4;top:clamp(78px,11vh,96px);left:clamp(18px,4.5vw,64px);font-size:.7rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
+.bcr ol{list-style:none;display:flex;gap:10px;align-items:center}.bcr li+li:before{content:"›";margin-right:10px;color:var(--pk)}.bcr a{opacity:.7;transition:opacity .3s}.bcr a:hover{opacity:1}
+.th .slg{font:400 clamp(2.6rem,6.4vw,5.4rem)/.95 var(--an);text-transform:uppercase;letter-spacing:-.005em;margin-bottom:22px}
+.cmp .intro{max-width:52ch;opacity:.72;margin-top:16px}
+.ctr .intro{max-width:52ch;margin:18px auto 0;text-align:center;opacity:.78}
+.cl p b{font-weight:800}
+.sgn{background:#f4efea;color:#0f0b12}
+.sgn .top{display:flex;justify-content:space-between;align-items:flex-end;gap:30px;flex-wrap:wrap}
+.stp4{list-style:none;display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:50px;counter-reset:s}
+.stp4 li{position:relative;background:#fff;border:2px solid #0f0b12;border-radius:24px;padding:28px 24px 26px;transition:transform .4s,background .4s,color .4s}
+.stp4 li:hover{background:#0f0b12;color:#fff;transform:translateY(-6px)}
+.stp4 li:not(:last-child):after{content:"→";position:absolute;right:-14px;top:30px;z-index:2;width:26px;height:26px;border-radius:50%;background:var(--pk);color:#fff;display:grid;place-items:center;font-weight:800;font-size:.8rem}
+.stp4 .n{font:400 3.6rem/.8 var(--an);color:var(--pk)}.stp4 b{display:block;font:400 1.8rem var(--an);text-transform:uppercase;margin:16px 0 8px}.stp4 p{font-size:.9rem;opacity:.8}
+.wy .vs{margin-top:90px;display:grid;grid-template-columns:1fr 1fr;gap:50px;align-items:end}.wy .vs p{max-width:52ch;opacity:.8}
+.ftd{background:#050505}
+.ftd .top{display:flex;justify-content:space-between;align-items:flex-end;gap:30px;flex-wrap:wrap}
+.ftd .note{margin-top:18px;max-width:60ch;font-size:.82rem;opacity:.55}
+.fqs{background:#fff;color:#0f0b12}
+.fq{margin-top:40px;border-top:1px solid rgba(15,11,18,.2)}
+.fq details{border-bottom:1px solid rgba(15,11,18,.2)}
+.fq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:20px;padding:20px 0}
+.fq summary::-webkit-details-marker{display:none}
+.fq summary h3{font:400 clamp(1.3rem,2.4vw,1.9rem)/1.1 var(--an);text-transform:uppercase}
+.fq summary:after{content:"+";flex:none;font:800 1.5rem/1 'Plus Jakarta Sans',sans-serif;color:var(--pk);transition:transform .3s}
+.fq details[open] summary:after{transform:rotate(45deg)}
+.fq details p{max-width:62ch;padding-bottom:22px;opacity:.75}
+@media(max-width:900px){.stp4{grid-template-columns:1fr 1fr}.stp4 li:after{display:none}.wy .vs{grid-template-columns:1fr;gap:16px;margin-top:60px}}
+@media(max-width:520px){.stp4{grid-template-columns:1fr}}
 `;
 
+// "Who we represent": the PDF's four kinds of talent (descriptions = PDF copy). Bullet points are the page's existing ones.
+// [CONFIRM] Images are samples; replace them with photos of signed talent, with each person's consent.
 const TYPES = [
-  { n: "Models", imgs: [IM.hero, IM.k, IM.b, IM.i], d: "Careers built on image, presence and the right commercial partners.", pts: ["Personal branding and public image", "Brand endorsements and paid opportunities", "Booking, negotiation and contracting"] },
-  { n: "Actors", imgs: [IM.g, IM.f, IM.j, IM.h], d: "Long-term career planning for people building a life on screen and stage.", pts: ["Career planning and talent development", "Identifying suitable opportunities", "Booking enquiries and coordination"] },
-  { n: "Creators", imgs: [IM.b, IM.a, IM.k, IM.hero], d: "Social media creators growing a profile that brands take seriously.", pts: ["Social media strategy", "Professional profile development", "Commercial partnerships"] },
-  { n: "Influencers", imgs: [IM.i, IM.d, IM.e, IM.c], d: "Audiences turned into sustainable, well-negotiated work.", pts: ["Brand endorsements", "Negotiations and contracting", "Positioning and public image"] },
-  { n: "Artists", imgs: [IM.e, IM.d, IM.h, IM.g], d: "Creative artists who want their work and name managed properly.", pts: ["Professional positioning", "Talent development", "Paid opportunities and coordination"] },
+  { n: "Models", ap: "a model", imgs: [IM.hero, IM.k, IM.b, IM.i], d: "Fashion, commercial, print and runway models, including new faces developed through our Talent Academy.", pts: ["Personal branding and public image", "Brand endorsements and paid opportunities", "Booking, negotiation and contracting"] },
+  { n: "Actors", ap: "an actor", imgs: [IM.g, IM.f, IM.j, IM.h], d: "Film, web series and ad film actors looking for roles and brand work.", pts: ["Career planning and talent development", "Identifying suitable opportunities", "Booking enquiries and coordination"] },
+  { n: "Influencers and creators", ap: "a creator", imgs: [IM.b, IM.a, IM.i, IM.d], d: "Instagram and YouTube creators in fashion, beauty, lifestyle, food, travel, tech and comedy, including Malayalam creators.", pts: ["Social media strategy", "Brand endorsements", "Negotiations and contracting"] },
+  { n: "Artists", ap: "an artist", imgs: [IM.e, IM.d, IM.h, IM.g], d: "Anchors, hosts, dancers, musicians and performers for events and campaigns.", pts: ["Professional positioning", "Talent development", "Paid opportunities and coordination"] },
 ];
 const OP = [
   ["Build", "A sustainable professional profile", "Personal branding, positioning and public image.", IM.hero],
@@ -108,7 +209,6 @@ const OP = [
   ["Negotiate", "Commercial engagements", "Endorsements, partnerships and contracts.", IM.d],
   ["Manage", "Agreed parts of your career", "Day to day, through a long-term relationship.", IM.k],
 ];
-const CLAUSES = ["Exclusive representation through a long-term agreement", "Management of models, actors, influencers, creators and artists", "Personal branding, professional positioning and public image", "Brand endorsements, commercial partnerships and paid opportunities", "Booking enquiries, negotiations, contracting and coordination", "Career planning, talent development and suitable opportunities", "Social media strategy and professional profile development"];
 
 export default function InfluservTalents({ onOpenInquiry }) {
   const root = useRef(null);
@@ -127,22 +227,41 @@ export default function InfluservTalents({ onOpenInquiry }) {
 
   const mv = (e) => { const r = e.currentTarget.getBoundingClientRect(); root.current.style.setProperty("--mx", (e.clientX - r.left) / r.width - 0.5); root.current.style.setProperty("--my", (e.clientY - r.top) / r.height - 0.5); };
   const talk = () => (onOpenInquiry ? onOpenInquiry("Influserv Talents") : (location.href = "mailto:hello@influserv.com"));
+  // "Apply" buttons are real links to /contact?type=talent (crawlable, per the PDF).
+  // If the inquiry modal is passed in, it opens instead and the link is not followed.
+  const apply = (e) => { if (onOpenInquiry) { e.preventDefault(); talk(); } };
   const T = TYPES[ti], n = TYPES.length;
 
   return (
     <div ref={root}>
+      {/* SEO head tags (Step 3) */}
+      <title>{PAGE.title}</title>
+      <meta name="description" content={PAGE.description} />
+      <link rel="canonical" href={PAGE_URL} />
+      <meta property="og:type" content="website" />
+      <meta property="og:site_name" content="Influserv Collective" />
+      <meta property="og:title" content={PAGE.title} />
+      <meta property="og:description" content={PAGE.description} />
+      <meta property="og:url" content={PAGE_URL} />
+      <meta property="og:image" content={DOMAIN + PAGE.image} />
+      <meta property="og:locale" content="en_IN" />
+      <meta name="twitter:card" content="summary_large_image" />
+      {SCHEMA.map((d, i) => (
+        <script key={i} type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(d) }} />
+      ))}
       <style>{CSS}</style>
       <main>
         {/* HERO */}
         <section className="th pad">
+          <nav className="bcr" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li aria-current="page">Influserv Talents</li></ol></nav>
           <div className="tx">
-            <span className="lab">Influserv Talents</span>
-            <h1 className="an">Represented. Not just listed.</h1>
-            <p>We manage the careers of models, actors, creators, influencers and artists who sign exclusively with us. It is an ongoing relationship, not one-off access to a database.</p>
-            <div className="row"><button className="btn" onClick={talk}>Apply to be represented →</button><a className="btn o" href="#types">Who we represent</a></div>
+            <h1 className="lab" style={{ margin: "0 0 14px" }}>Modelling Agency and Artist Management in Kerala</h1>
+            <div className="slg">Represented. Not just listed.</div>
+            <p>Influserv Talents is the modelling agency and artist management division of Influserv Collective. We give models, actors, influencers and artists exclusive, long-term management from our base in Kochi, Kerala [CONFIRM], and represent them to brands across India. Our job is to build careers, not just fill bookings: we shape each person's brand, find the right endorsements and plan the next step.</p>
+            <div className="row"><a className="btn" href={APPLY_URL} onClick={apply}>Apply to join Influserv Talents →</a><a className="btn o" href="/creators">Hiring talent? See our roster →</a></div>
           </div>
           <div className="stg" onMouseMove={mv}>
-            <div className="arch"><img src={U(IM.hero, 1000)} alt="Represented talent" /></div>
+            <div className="arch"><img src={U(IM.hero, 1000)} alt="Model represented by Influserv Talents" /></div>
             <div className="bdg" aria-hidden="true">
               <svg viewBox="0 0 130 130"><circle cx="65" cy="65" r="64" fill="#F2579A" /><defs><path id="cp" d="M65,65 m-47,0 a47,47 0 1,1 94,0 a47,47 0 1,1 -94,0" /></defs><text><textPath href="#cp">EXCLUSIVE ✦ LONG-TERM ✦ MANAGED ✦ </textPath></text></svg>
               <b>2yr+</b>
@@ -154,6 +273,7 @@ export default function InfluservTalents({ onOpenInquiry }) {
         {/* WHO: comp cards */}
         <section className="sx pad cmp" id="types">
           <h2 className="an rv">Who we represent</h2>
+          <p className="intro">We manage four kinds of talent, each with a dedicated manager [CONFIRM].</p>
           <div className="g">
             <div className="fan">
               {TYPES.map((t, i) => {
@@ -170,10 +290,10 @@ export default function InfluservTalents({ onOpenInquiry }) {
             </div>
             <div className="dt" key={ti}>
               <h3>{T.n}</h3>
-              <p className="d">{T.d} Sample images, replace with your signed talent.</p>
+              <p className="d">{T.d}</p>
               <ul>{T.pts.map((p) => <li key={p}>{p}</li>)}</ul>
               <div className="ar"><button aria-label="Previous" onClick={() => setTi((ti + n - 1) % n)}>←</button><button aria-label="Next" onClick={() => setTi((ti + 1) % n)}>→</button><button className="btn" style={{ all: "unset" }} />
-                <a className="btn" href="#join" onClick={(e) => { e.preventDefault(); talk(); }}>Apply as {T.n.toLowerCase().replace(/s$/, "")} →</a></div>
+                <a className="btn" href={APPLY_URL} onClick={apply}>Apply as {T.ap} →</a></div>
             </div>
           </div>
         </section>
@@ -201,13 +321,23 @@ export default function InfluservTalents({ onOpenInquiry }) {
           </div>
         </section>
 
+        {/* HOW SIGNING WORKS (new content from the SEO brief) */}
+        <section className="sx pad sgn" id="signing">
+          <div className="top">
+            <div><span className="lab" style={{ color: "#c2185b" }}>Four steps</span><h2 className="an rv">How signing with our modelling agency works</h2></div>
+            <a className="btn" href={APPLY_URL} onClick={apply}>Apply to join Influserv Talents →</a>
+          </div>
+          <ol className="stp4">{STEPS.map(([t, d], i) => <li key={t} className="rv" style={{ "--d": i * 0.1 + "s" }}><div className="n">0{i + 1}</div><b>{t}</b><p>{d}</p></li>)}</ol>
+        </section>
+
         {/* WHAT'S IN IT: the agreement */}
         <section className="sx pad ctr" id="agreement">
-          <h2 className="an rv" style={{ textAlign: "center" }}>What representation covers</h2>
+          <h2 className="an rv" style={{ textAlign: "center" }}>What artist management includes</h2>
+          <p className="intro">Artist management at Influserv covers everything around the work, so talent can focus on the work itself.</p>
           <div className="paper">
             <h3>Representation &amp; management</h3>
             <div className="sb">An illustration of what we handle for signed talent</div>
-            {CLAUSES.map((c, i) => <div className="cl" key={c}><span className="nn">0{i + 1}</span><p>{c}</p><span className="tk" aria-hidden="true">✓</span></div>)}
+            {INCLUDES.map(([t, d], i) => <div className="cl" key={t}><span className="nn">0{i + 1}</span><p><b>{t}:</b> {d}</p><span className="tk" aria-hidden="true">✓</span></div>)}
             <div className="sig">
               <svg viewBox="0 0 260 70" aria-hidden="true"><path pathLength="1" d="M6 52 C24 6 44 6 38 44 S22 74 58 30 S92 4 100 40 S128 62 150 22 S176 12 188 44 L254 36" /></svg>
               <span className="stamp">SIGNED</span>
@@ -220,8 +350,12 @@ export default function InfluservTalents({ onOpenInquiry }) {
         <section className="sx pad wy" id="join">
           <h2 className="an rv">Two ways in</h2>
           <div className="g">
-            <div className="wc rv"><div><div className="n">01</div><h3>Apply directly</h3><p>Tell us about yourself and what you want your career to become. If it is the right fit, we discuss representation and agree the terms together.</p></div><button className="btn" style={{ width: "fit-content" }} onClick={talk}>Apply now →</button></div>
+            <div className="wc rv"><div><div className="n">01</div><h3>Apply directly</h3><p>Tell us about yourself and what you want your career to become. If it is the right fit, we discuss representation and agree the terms together.</p></div><a className="btn" style={{ width: "fit-content" }} href={APPLY_URL} onClick={apply}>Apply to join Influserv Talents →</a></div>
             <div className="wc rv" style={{ "--d": ".1s" }}><div><div className="n">02</div><h3>Start at the Academy</h3><p>Academy participants may be introduced to Influserv Talents, subject to suitability, consent and separate representation terms. Completing a course does not automatically create an agreement.</p></div><a className="btn" style={{ width: "fit-content" }} href="/academy">See the Academy →</a></div>
+          </div>
+          <div className="vs">
+            <h2 className="an rv">Influserv Talents or Talent Management?</h2>
+            <p>Influserv Talents is exclusive and long term: we manage your whole career. Talent Management books freelance and non-exclusive talent for single jobs. If you're not ready to sign exclusively, you can still be booked through Talent Management.</p>
           </div>
           <div className="cpr">
             <a href="/talent"><small>Exclusive <span className="here">YOU ARE HERE</span></small><b>Talents</b><dl><dt>Works with</dt><dd>Exclusively signed talent</dd><dt>Relationship</dt><dd>Long-term agreement</dd><dt>Outcome</dt><dd>Career growth and representation</dd></dl></a>
@@ -230,11 +364,30 @@ export default function InfluservTalents({ onOpenInquiry }) {
           </div>
         </section>
 
+        {/* FEATURED TALENT */}
+        <section className="sx pad ftd">
+          <div className="top">
+            <h2 className="an rv">Featured talent</h2>
+            <a className="btn" href="/creators">Meet all our models &amp; influencers →</a>
+          </div>
+          <p className="note">[CONFIRM: 3 to 6 real roster cards: photo, name, category, one line, link to profile.]</p>
+        </section>
+
+        {/* FAQ: answers stay in the HTML when collapsed; same FAQS array feeds the FAQPage schema */}
+        <section className="sx pad fqs">
+          <h2 className="an rv">Frequently asked questions</h2>
+          <div className="fq">
+            {FAQS.map(({ q, a }) => (
+              <details key={q}><summary><h3>{q}</h3></summary><p>{a}</p></details>
+            ))}
+          </div>
+        </section>
+
         {/* CTA */}
         <section className="sx pad ct">
-          <h2 className="an rv">Ready to be represented?</h2>
-          <p className="rv">Share a little about you and your goals. We will tell you honestly whether exclusive representation is the right route.</p>
-          <div className="row rv"><button className="btn" onClick={talk}>Talk to Influserv Talents →</button><a className="btn o" href="/creators">Meet our creators</a></div>
+          <h2 className="an rv">Ready to build your career?</h2>
+          <p className="rv">Tell us about yourself and our talent team will get back to you.</p>
+          <div className="row rv"><a className="btn" href={APPLY_URL} onClick={apply}>Apply to Influserv Talents →</a><a className="btn o" href="/creators">Meet our creators</a></div>
           <p className="sm rv">Prefer to stay independent? <a href="/talent-management">See Talent Management</a>.</p>
         </section>
       </main>

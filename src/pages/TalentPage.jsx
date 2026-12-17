@@ -5,6 +5,85 @@ import { useEffect, useRef, useState } from "react";
    creative minds, director, strengths, why choose us, featured profiles, testimonials, contact).
    Same family as Home / Social / Talents: black / pink / white, Anton + Plus Jakarta.
    Plain React, no extra libraries. Pass onOpenInquiry to open your inquiry modal. */
+/* ── SEO for /talent-management ──
+   Primary keyword: casting agency · Secondary: talent management agency, talent agency, celebrity management company.
+   If the shared <Seo path="/talent-management" /> component exists, use it instead of the head tags rendered below,
+   so nothing is duplicated. React 19 moves these tags into <head> automatically; on React 18, wrap them in <Helmet>. */
+const DOMAIN = "https://influservcollective.com";
+const PAGE = {
+  path: "/talent-management",
+  title: "Casting & Talent Management Agency in India | Influserv",
+  description: "Casting agency for brands, ad agencies and productions. We source and book models, actors, influencers and celebrities across Kerala and India.",
+  image: "/og/default.jpg", // 1200 × 630 JPG under 200 KB in public/og/
+};
+const PAGE_URL = DOMAIN + PAGE.path;
+const BOOK_URL = "/contact?type=booking";
+
+/* "Talent we book" */
+const BOOK = [
+  ["Models", "Fashion, commercial, print, runway and promotional models, including Kerala models for regional campaigns."],
+  ["Actors", "Actors for ad films, web series, corporate films and short films."],
+  ["Influencers", "Nano to celebrity creators on Instagram and YouTube across different niches and languages."],
+  ["Artists and performers", "Dancers, musicians, stand-up comedians and live performers."],
+  ["Anchors and hosts", "Hosts for product launches, award nights, corporate events and live shows."],
+  ["Celebrities", "Film and television personalities for endorsements, appearances and brand campaigns."],
+];
+
+/* "Who we work with" */
+const CLIENTS = [
+  "Brands running their own marketing campaigns.",
+  "Advertising agencies casting talent for their clients.",
+  "Film and advertising production houses.",
+  "Event companies looking for models, hosts and performers.",
+];
+
+/* "How talent booking works" (no turnaround times promised) */
+const STEPS = [
+  ["Share your brief", "Tell us about your project, dates, location, budget and desired talent profile."],
+  ["Get a shortlist", "We curate suitable talent profiles with photos and relevant details."],
+  ["Audition or look test", "We arrange auditions, look tests or video calls when required."],
+  ["Confirm the booking", "We coordinate talent confirmation, contracts and payment arrangements."],
+  ["On-set coordination", "We help coordinate call times, travel and on-set requirements."],
+];
+
+/* "Celebrity management and endorsements" */
+const CELEB = ["Brand endorsements", "Campaign shoots", "Store openings", "Event appearances", "Promotional activities"];
+
+/* FAQs: same array drives the visible FAQ and the FAQPage schema (text matches exactly) */
+const FAQS = [
+  { q: "What types of talent can I book through Influserv?", a: "You can book models, actors, influencers, artists and performers, anchors and hosts, and celebrities. That includes fashion, commercial, print, runway and promotional models; actors for ad films, web series, corporate films and short films; nano to celebrity creators on Instagram and YouTube; dancers, musicians, stand-up comedians and live performers; hosts for launches, award nights, corporate events and live shows; and film and television personalities." },
+  { q: "Does Influserv work with freelance and non-exclusive talent?", a: "Yes. Talent Management works with freelance and non-exclusive talent, which gives brands and production teams a wider choice for every project." },
+  { q: "Can I book talent for projects outside Kerala?", a: "Yes. We source and book talent for shoots, ad films, events and campaigns across Kerala and India. Share your project location and dates in your brief and we will shortlist suitable talent." },
+  { q: "Can Influserv arrange auditions and look tests?", a: "Yes. When a project needs it, we arrange auditions, look tests or video calls with shortlisted talent before the booking is confirmed." },
+];
+
+/* Schema: Service, BreadcrumbList, FAQPage.
+   No Organization schema @id exists in this codebase yet, so the provider is named inline instead of referenced. */
+const SCHEMA = [
+  {
+    "@context": "https://schema.org",
+    "@type": "Service",
+    name: "Casting and talent booking",
+    description: "Casting and booking of models, actors, influencers and celebrities for brands and productions.",
+    url: PAGE_URL,
+    provider: { "@type": "Organization", name: "Influserv Collective", url: DOMAIN + "/" },
+    areaServed: ["Kerala", "India"],
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Home", item: DOMAIN + "/" },
+      { "@type": "ListItem", position: 2, name: "Talent Management", item: PAGE_URL },
+    ],
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: FAQS.map(({ q, a }) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })),
+  },
+];
+
 const U = (id, w = 900) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${w}&q=80`;
 const IM = { hero: "1524504388940-b1c1722653e1", a: "1522202176988-66273c2fd55f", b: "1534528741775-53994a69daeb", c: "1516321497487-e288fb19713f", d: "1542038784456-1ea8e935640e", e: "1540575467063-178a50c2df87", f: "1507003211169-0a1dd7228f2d", g: "1500648767791-00dcc994a43e", h: "1519085360753-af0119f7cbe7", i: "1517841905240-472988babdf9", j: "1506794778202-cad84cf45f1d", k: "1529626455594-4ff0802cfb7e" };
 const SITE = "https://influservcollective.com/profile/";
@@ -150,6 +229,41 @@ h1.an,h2.an{font:400 clamp(2.6rem,6.4vw,5.4rem)/.95 var(--an);text-transform:upp
 }
 @media(max-width:520px){.fpg{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}.tick div,.roll,.scan .ln,.pc4.cs{animation:none}.gt .bar{transform:none}}
+
+/* ── added for SEO content: new elements only, existing rules above are unchanged ── */
+.hm .bcr{position:absolute;top:clamp(88px,12vh,110px);left:clamp(18px,4.5vw,64px);font-size:.72rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
+.bcr ol{list-style:none;display:flex;gap:10px;align-items:center}.bcr li+li:before{content:"›";margin-right:10px;color:var(--pk)}.bcr a{opacity:.7;transition:opacity .3s}.bcr a:hover{opacity:1}
+.hm .slg{font:400 clamp(2.6rem,6.4vw,5.4rem)/.95 var(--an);text-transform:uppercase;letter-spacing:-.005em;max-width:9.5em;margin:6px 0 20px}
+.hm p.p1{margin-bottom:12px}
+.tw{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:0 40px;margin-top:44px}
+.tw li{padding:18px 0;border-top:1px solid rgba(255,255,255,.2);font-size:.92rem}
+.tw li h3{font:400 1.35rem/1.1 var(--an);text-transform:uppercase;color:var(--pk);margin-bottom:4px}.tw li p{opacity:.75}
+.wwk{background:#fff;color:#0f0b12}
+.wwk .top{display:grid;grid-template-columns:1fr 1fr;gap:50px;align-items:end}.wwk .top p{max-width:46ch;opacity:.75}
+.cl4{list-style:none;display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:44px}
+.cl4 li{border:2px solid #0f0b12;border-radius:24px;padding:26px 22px;min-height:190px;display:flex;flex-direction:column;justify-content:space-between;gap:20px;font-weight:700;transition:background .3s,color .3s,transform .3s}
+.cl4 li:hover{background:#0f0b12;color:#fff;transform:translateY(-6px)}.cl4 li small{font:400 2.6rem/.8 var(--an);color:var(--pk)}
+.lc .steps{list-style:none;display:grid;grid-template-columns:repeat(5,1fr);gap:16px;margin-top:30px}
+.lc .steps li{font-size:.88rem;opacity:.85}.lc .steps small{display:block;font:700 .7rem 'Courier New',monospace;letter-spacing:.2em;color:#c2185b}.lc .steps h3{font:400 1.2rem var(--an);text-transform:uppercase;margin:2px 0 4px}
+.cel{background:#fff;color:#0f0b12}
+.cel .g{display:grid;grid-template-columns:1fr 1fr;gap:70px;align-items:center}
+.cel p{max-width:50ch;opacity:.78;margin-top:16px}
+.chp{list-style:none;display:flex;flex-wrap:wrap;gap:10px}
+.chp li{border:2px solid #0f0b12;border-radius:99px;padding:12px 22px;font:400 1.3rem var(--an);text-transform:uppercase;transition:background .3s,color .3s,border-color .3s}
+.chp li:nth-child(odd){background:var(--pk);border-color:var(--pk);color:#fff}.chp li:hover{background:#0f0b12;border-color:#0f0b12;color:#fff}
+.fqs{background:#f4efea;color:#0f0b12}
+.fq{margin-top:40px;border-top:1px solid rgba(15,11,18,.2)}
+.fq details{border-bottom:1px solid rgba(15,11,18,.2)}
+.fq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:20px;padding:20px 0}
+.fq summary::-webkit-details-marker{display:none}
+.fq summary h3{font:400 clamp(1.3rem,2.4vw,1.9rem)/1.1 var(--an);text-transform:uppercase}
+.fq summary:after{content:"+";flex:none;font:800 1.5rem/1 'Plus Jakarta Sans',sans-serif;color:var(--pk);transition:transform .3s}
+.fq details[open] summary:after{transform:rotate(45deg)}
+.fq details p{max-width:62ch;padding-bottom:22px;opacity:.75}
+.ctc .lead{max-width:52ch;opacity:.78;margin-top:16px}
+@media(max-width:1100px){.cl4{grid-template-columns:1fr 1fr}}
+@media(max-width:900px){.tw{grid-template-columns:1fr 1fr}.wwk .top,.cel .g{grid-template-columns:1fr;gap:24px}.lc .steps{grid-template-columns:1fr 1fr}}
+@media(max-width:520px){.tw,.cl4,.lc .steps{grid-template-columns:1fr}}
 `;
 
 const CATS = [
@@ -166,7 +280,7 @@ const STR = [
   ["Creative Professionals", "Stylists, MUAs, photographers and creative specialists.", ["Stylists", "MUAs", "Photographers"], "category/8/creative-artist", IM.d],
 ];
 const WHY = [["Verified Profiles", "Our network consists only of verified talent, organically ensuring authentic reach and engagement.", <div className="vz v1">✓</div>], ["All-Round Execution", "From ideation to pre-production and execution, our team manages every step seamlessly.", <div className="vz v2"><i style={{ "--i": 0 }} /><i style={{ "--i": 1 }} /><i style={{ "--i": 2 }} /></div>], ["Brand Safety First", "Clear, transparent contracts that protect brands and ensure smooth collaborations.", <div className="vz v3">🔒</div>], ["Pan-India Reach", "Connect with talent across major cities and creative hubs throughout India.", <div className="vz v4"><i /></div>]];
-const LIFE = [["Strategic planning", 0, 32], ["Talent alignment", 16, 36], ["Coordination", 36, 36], ["Execution", 54, 36], ["Delivery", 76, 24]];
+const LIFE = [["Share your brief", 0, 32], ["Get a shortlist", 16, 36], ["Audition or look test", 36, 36], ["Confirm the booking", 54, 36], ["On-set coordination", 76, 24]]; // booking steps; bar positions unchanged
 const QUOTES = [["Influserv helped us find the perfect talent for our campaign. The process was smooth, professional, and highly effective.", "Anjali Menon", "Brand Manager"], ["As a creator, the exposure and opportunities I received through Influserv were genuinely game-changing.", "Rahul S", "Fashion Photographer"], ["From models to creative artists, Influserv connects you with talent that truly elevates your brand.", "Neha Kapoor", "Creative Director"]];
 
 export default function InfluservTalentManagement({ onOpenInquiry }) {
@@ -187,19 +301,39 @@ export default function InfluservTalentManagement({ onOpenInquiry }) {
   }, []);
 
   const talk = () => (onOpenInquiry ? onOpenInquiry("Influserv Talent Management") : (location.href = "mailto:talent@influservcollective.com"));
+  // "Request talent" buttons are real links to /contact?type=booking (crawlable).
+  // If the inquiry modal is passed in, it opens instead and the link is not followed.
+  const book = (e) => { if (onOpenInquiry) { e.preventDefault(); talk(); } };
   const [qt, qn, qr] = QUOTES[qi];
 
   return (
     <div ref={root}>
+      {/* SEO head tags */}
+      <title>{PAGE.title}</title>
+      <meta name="description" content={PAGE.description} />
+      <link rel="canonical" href={PAGE_URL} />
+      <meta property="og:type" content="website" />
+      <meta property="og:site_name" content="Influserv Collective" />
+      <meta property="og:title" content={PAGE.title} />
+      <meta property="og:description" content={PAGE.description} />
+      <meta property="og:url" content={PAGE_URL} />
+      <meta property="og:image" content={DOMAIN + PAGE.image} />
+      <meta property="og:locale" content="en_IN" />
+      <meta name="twitter:card" content="summary_large_image" />
+      {SCHEMA.map((d, i) => (
+        <script key={i} type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(d) }} />
+      ))}
       <style>{CSS}</style>
       <main>
         {/* HERO: video */}
         <section className="hm pad">
           <video className="hv" autoPlay muted loop playsInline poster={U(IM.hero, 1400)} src={SITE + "assets/video/fashion-model-looks-to-the-camera-2025-12-17-03-32-44-utc.mov"} aria-hidden="true" />
-          <span className="lab">Influserv Talent Management</span>
-          <h1 className="an">Your connection to verified talent</h1>
-          <p>A curated talent ecosystem built for brands, agencies and creative teams. Models, actors, influencers and creative professionals, shortlisted through strict quality checks and managed from first brief to final delivery.</p>
-          <div className="row"><button className="btn" onClick={talk}>Book talent →</button><a className="btn o" href="#categories">Browse categories</a></div>
+          <nav className="bcr" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li aria-current="page">Talent Management</li></ol></nav>
+          <h1 className="lab" style={{ margin: "0 0 14px", maxWidth: "none" }}>Casting and Talent Booking Agency in India</h1>
+          <div className="slg">Your connection to verified talent</div>
+          <p className="p1">Talent Management is Influserv Collective's casting agency and talent management agency for brands, advertising agencies and production houses. We source and book models, actors, influencers, artists, anchors and celebrities for shoots, ad films, events and campaigns across Kerala and India.</p>
+          <p>We work with freelance and non-exclusive talent, giving brands and production teams a wider choice for every project.</p>
+          <div className="row"><a className="btn" href={BOOK_URL} onClick={book}>Request talent →</a><a className="btn o" href="/creators">Browse our roster →</a></div>
           <div className="cats">{CATS.map(([n, u]) => <a key={n} href={SITE + u} target="_blank" rel="noreferrer">{n}</a>)}</div>
         </section>
         <div className="tick" aria-hidden="true"><div>{[0, 1].map((k) => ["Verified talent", "Models", "Actors", "Creators", "Creative artists", "Pan-India", "End to end"].map((t) => <span key={t + k}>{t} ✦</span>))}</div></div>
@@ -225,12 +359,22 @@ export default function InfluservTalentManagement({ onOpenInquiry }) {
         {/* CATEGORIES */}
         <section className="sx pad cat" id="categories">
           <span className="lab">Talent categories</span>
-          <h2 className="an rv">Who you can book</h2>
+          <h2 className="an rv">Talent we book</h2>
           <div className="pnl">{CATS.map(([n, u, im, d], i) => (
             <a className={"pn" + (pn === i ? " on" : "")} key={n} href={SITE + u} target="_blank" rel="noreferrer" onMouseEnter={() => setPn(i)} onFocus={() => setPn(i)}>
               <Im src={U(im, 1000)} fb={im} /><small>0{i + 1}</small><h3>{n}</h3>
-              <div className="mo"><span style={{ opacity: .85, fontSize: ".9rem" }}>{d}</span><br /><b style={{ fontSize: ".85rem", borderBottom: "2px solid var(--pk)" }}>Browse profiles →</b></div>
+              <div className="mo"><span style={{ opacity: .85, fontSize: ".9rem" }}>{d}</span><br /><b style={{ fontSize: ".85rem", borderBottom: "2px solid var(--pk)" }}>Browse {n.toLowerCase()} profiles →</b></div>
             </a>))}</div>
+          <ul className="tw">{BOOK.map(([t, d]) => <li key={t}><h3>{t}</h3><p>{d}</p></li>)}</ul>
+        </section>
+
+        {/* WHO WE WORK WITH */}
+        <section className="sx pad wwk">
+          <div className="top">
+            <div><span className="lab" style={{ color: "#c2185b" }}>Our clients</span><h2 className="an rv">Who we work with</h2></div>
+            <p>As a casting and talent booking agency, we book talent for:</p>
+          </div>
+          <ul className="cl4">{CLIENTS.map((c, i) => <li key={c} className="rv" style={{ "--d": i * 0.08 + "s" }}><small>0{i + 1}</small>{c}</li>)}</ul>
         </section>
 
         {/* CREATIVE MINDS */}
@@ -255,9 +399,10 @@ export default function InfluservTalentManagement({ onOpenInquiry }) {
               <span className="lab">Director</span>
               <h2 className="an rv">Rayyana Masoom Reaz</h2>
               <p className="rv">Known for directing high-fashion runways, luxury brand launches and immersive live experiences, she is the director and creative strategic force behind Influserv. Her discipline and visual storytelling bring structure and vision to every production she leads.</p>
-              <div className="row rv"><a className="btn" href={SITE + "ryyana-masoom.php"} target="_blank" rel="noreferrer">Explore work →</a><a className="btn o" href="tel:+919947246447">Call</a></div>
+              <div className="row rv"><a className="btn" href={SITE + "ryyana-masoom.php"} target="_blank" rel="noreferrer">Explore Rayyana's work →</a><a className="btn o" href="tel:+919947246447">Call</a></div>
             </div>
-            <div className="col3 rv"><Im src={A("swarna.jpg")} fb={IM.hero} /><Im src={A("Crafted in soft pastels with flora.jpg")} fb={IM.b} /><Im src={A("High.jpg")} fb={IM.i} /></div>
+            {/* Alt text assumes these are photos of productions Rayyana directed; adjust if not */}
+            <div className="col3 rv"><Im src={A("swarna.jpg")} fb={IM.hero} alt="Fashion production directed by Rayyana Masoom Reaz, Influserv" /><Im src={A("Crafted in soft pastels with flora.jpg")} fb={IM.b} alt="Pastel floral fashion look directed by Rayyana Masoom Reaz, Influserv" /><Im src={A("High.jpg")} fb={IM.i} alt="High-fashion runway look directed by Rayyana Masoom Reaz, Influserv" /></div>
           </div>
         </section>
 
@@ -280,10 +425,24 @@ export default function InfluservTalentManagement({ onOpenInquiry }) {
 
         {/* LIFECYCLE */}
         <section className="sx pad lc">
-          <span className="lab" style={{ color: "#c2185b" }}>The complete campaign lifecycle</span>
-          <h2 className="an rv">Planning to delivery, in one team</h2>
+          <span className="lab" style={{ color: "#c2185b" }}>Five steps</span>
+          <h2 className="an rv">How talent booking works</h2>
           <p className="p2">Influserv goes beyond talent discovery. Whether it is a high-fashion production, a branded digital campaign or a large-scale event, we manage every stage so you work with confidence, clarity and consistency.</p>
           <div className="gt">{LIFE.map(([n, l, w], i) => <div className="gr" key={n}><b>{n}</b><div className="tk"><span className="bar" style={{ left: l + "%", width: w + "%", "--d": i * 0.18 + "s" }}>0{i + 1}</span></div></div>)}</div>
+          <ol className="steps">{STEPS.map(([t, d], i) => <li key={t}><small>0{i + 1}</small><h3>{t}</h3>{d}</li>)}</ol>
+        </section>
+
+        {/* CELEBRITY MANAGEMENT AND ENDORSEMENTS */}
+        <section className="sx pad cel">
+          <div className="g">
+            <div>
+              <span className="lab" style={{ color: "#c2185b" }}>Celebrity management</span>
+              <h2 className="an rv">Celebrity management and endorsements</h2>
+              <p>We connect brands with film, television and social media celebrities for brand endorsements, campaign shoots, store openings, event appearances and promotional activities.</p>
+              <p>Our team handles the talent approach, negotiations and contracts, and matches the right personality to your brand's audience and budget.</p>
+            </div>
+            <ul className="chp rv">{CELEB.map((c) => <li key={c}>{c}</li>)}</ul>
+          </div>
         </section>
 
         {/* FEATURED */}
@@ -292,7 +451,7 @@ export default function InfluservTalentManagement({ onOpenInquiry }) {
           <h2 className="an rv">Discover our talent</h2>
           <div className="fpg">
             <div className="pc4 cs"><div className="sil" /><div className="cp"><small>Coming soon</small><b>New talent</b></div></div>
-            <a className="pc4" href={SITE + "profile-detail.html"} target="_blank" rel="noreferrer"><Im src={U(IM.k, 700)} fb={IM.k} /><div className="cp"><small>Model</small><b>Vismaya</b></div></a>
+            <a className="pc4" href={SITE + "profile-detail.html"} target="_blank" rel="noreferrer"><Im src={U(IM.k, 700)} fb={IM.k} alt="Vismaya, model, Influserv Collective" /><div className="cp"><small>Model</small><b>Vismaya</b></div></a>
             <div className="pc4 cs"><div className="sil" /><div className="cp"><small>Coming soon</small><b>New talent</b></div></div>
             <div className="pc4 cs"><div className="sil" /><div className="cp"><small>Coming soon</small><b>New talent</b></div></div>
           </div>
@@ -305,6 +464,23 @@ export default function InfluservTalentManagement({ onOpenInquiry }) {
           <span className="lab" style={{ color: "#000" }}>What brands &amp; creators say</span>
           <blockquote key={qi}>“{qt}”<div className="who"><i>{qn[0]}</i><div><b>{qn}</b><span>{qr}</span></div></div></blockquote>
           <div className="dots" role="tablist">{QUOTES.map((_, i) => <button key={i} role="tab" aria-selected={qi === i} aria-label={"Quote " + (i + 1)} className={qi === i ? "on" : ""} onClick={() => setQi(i)} />)}</div>
+        </section>
+
+        {/* FAQ: answers stay in the HTML when collapsed; same FAQS array feeds the FAQPage schema */}
+        <section className="sx pad fqs">
+          <h2 className="an rv">Frequently asked questions</h2>
+          <div className="fq">
+            {FAQS.map(({ q, a }) => (
+              <details key={q}><summary><h3>{q}</h3></summary><p>{a}</p></details>
+            ))}
+          </div>
+        </section>
+
+        {/* FINAL CTA */}
+        <section className="sx pad ctc">
+          <h2 className="an rv">Looking for the right talent for your next project?</h2>
+          <p className="lead">Tell us about your project, and let Influserv help you find the right models, actors, influencers and performers.</p>
+          <div className="cta"><a className="btn" href={BOOK_URL} onClick={book}>Request talent →</a></div>
         </section>
 
         {/* CONTACT */}

@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { ArrowUpRight, Instagram, Newspaper, Crown, Briefcase, GraduationCap, Sparkles } from "lucide-react";
+import { ArrowUpRight, Instagram, Newspaper, Crown, Briefcase, GraduationCap, Sparkles, AppWindow } from "lucide-react";
 
 const U = (id, w = 800) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${w}&q=80`;
 
@@ -10,6 +10,7 @@ const pages = [
   { name: "Creators", to: "/creators" },
   { name: "Services", to: "/services", isServices: true },
   { name: "Contact", to: "/contact" },
+  { name: "App", to: "https://app.influserv.com/", isApp: true },
 ];
 
 const services = [
@@ -19,6 +20,13 @@ const services = [
   { name: "Influserv Talent Academy", to: "/academy", note: "Training, grooming & industry readiness", Icon: GraduationCap },
   { name: "Influserv Experiences", to: "/experiences", note: "Fashion shows, events, shoots & brand experiences", Icon: Sparkles },
 ];
+
+const appInfo = {
+  name: "Influserv App",
+  href: "https://app.influserv.com/",
+  note: "Launch the Influserv web application & platform workspace",
+  Icon: AppWindow,
+};
 
 const socials = [
   { name: "Instagram", href: "https://www.instagram.com/influservcollective/", icon: <Instagram className="h-4 w-4 sm:h-5 sm:w-5" /> },
@@ -122,19 +130,27 @@ const CSS = `
 `;
 
 const serviceRoutes = new Set(services.map((s) => s.to));
+const AppIcon = appInfo.Icon;
 
 export default function Navbar({ onOpenInquiry = () => {} }) {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [showServices, setShowServices] = useState(true);
+  const [showApp, setShowApp] = useState(false);
   const { pathname } = useLocation();
   const first = useRef(null);
 
   const close = () => setOpen(false);
-  useEffect(() => { close(); }, [pathname]);
+  useEffect(() => {
+    close();
+    setShowApp(false);
+  }, [pathname]);
 
   useEffect(() => {
-    if (open) setShowServices(true);
+    if (open) {
+      setShowServices(true);
+      setShowApp(false);
+    }
   }, [open]);
 
   useEffect(() => {
@@ -220,10 +236,21 @@ export default function Navbar({ onOpenInquiry = () => {} }) {
                       <button
                         ref={i === 0 ? first : null}
                         type="button"
-                        onClick={() => setShowServices(true)}
-                        onMouseEnter={() => setShowServices(true)}
-                        aria-expanded={showServices}
-                        className={"ic-pg" + (isCurrent ? " cur" : "") + (showServices ? " svc-active" : "")}
+                        onClick={() => { setShowServices(true); setShowApp(false); }}
+                        onMouseEnter={() => { setShowServices(true); setShowApp(false); }}
+                        aria-expanded={showServices && !showApp}
+                        className={"ic-pg" + (isCurrent ? " cur" : "") + (showServices && !showApp ? " svc-active" : "")}
+                      >
+                        <small>0{i + 1}</small>{p.name}<ArrowUpRight size={22} />
+                      </button>
+                    ) : p.isApp ? (
+                      <button
+                        ref={i === 0 ? first : null}
+                        type="button"
+                        onClick={() => setShowApp((prev) => !prev)}
+                        onMouseEnter={() => setShowApp(true)}
+                        aria-expanded={showApp}
+                        className={"ic-pg" + (showApp ? " svc-active" : "")}
                       >
                         <small>0{i + 1}</small>{p.name}<ArrowUpRight size={22} />
                       </button>
@@ -231,8 +258,8 @@ export default function Navbar({ onOpenInquiry = () => {} }) {
                       <Link
                         ref={i === 0 ? first : null}
                         to={p.to}
-                        onClick={() => { setShowServices(false); close(); }}
-                        onMouseEnter={() => setShowServices(false)}
+                        onClick={() => { setShowServices(false); setShowApp(false); close(); }}
+                        onMouseEnter={() => { setShowServices(false); setShowApp(false); }}
                         className={"ic-pg" + (isCurrent ? " cur" : "")}
                       >
                         <small>0{i + 1}</small>{p.name}<ArrowUpRight size={22} />
@@ -245,8 +272,27 @@ export default function Navbar({ onOpenInquiry = () => {} }) {
           </nav>
 
           <div>
-            <p className="ic-h it" style={{ "--i": 0 }}>What we do</p>
-            {showServices ? (
+            <p className="ic-h it" style={{ "--i": 0 }}>{showApp ? "Web App" : "What we do"}</p>
+            {showApp ? (
+              <ul className="ic-ul">
+                <li className="it" style={{ "--i": 1 }}>
+                  <a
+                    href={appInfo.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={close}
+                    className="ic-sc"
+                  >
+                    <span className="ic-ic"><AppIcon size={20} /></span>
+                    <span className="ic-tx">
+                      <b>{appInfo.name}</b>
+                      <span>{appInfo.note}</span>
+                    </span>
+                    <ArrowUpRight size={18} />
+                  </a>
+                </li>
+              </ul>
+            ) : showServices ? (
               <ul className="ic-ul">
                 {services.map(({ name, to, note, Icon }, i) => (
                   <li key={name} className="it" style={{ "--i": i + 1 }}>

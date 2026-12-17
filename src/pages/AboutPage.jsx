@@ -1,529 +1,257 @@
-import { useEffect, useRef } from "react";
-import { ArrowUpRight, ArrowDown } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 
-// PLACEHOLDER COPY: rewrite the story, values and team in your own words.
-const STORY =
-  "Influserv Collective brings brands and creators together. We believe the best campaigns come from real voices, so we find talent that fits, help new creators grow, and manage partnerships that feel natural to the audience. Everything we do starts with culture and ends with results you can measure.";
+/* INFLUSERV ABOUT page content only (no header / footer).
+   Same look as the other pages (black / pink / white, Anton + Plus Jakarta).
+   Text, headings, breadcrumb, links, alt text, title/description and schema follow the SEO & Content
+   document (section 8: About). Plain React, no extra libraries. Swap <a href> for <Link to> if you use react-router. */
+const U = (id, w = 900) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${w}&q=80`;
+const IM = { hero: "1524504388940-b1c1722653e1", a: "1522202176988-66273c2fd55f", b: "1534528741775-53994a69daeb", c: "1516321497487-e288fb19713f", d: "1542038784456-1ea8e935640e", e: "1540575467063-178a50c2df87", f: "1507003211169-0a1dd7228f2d", g: "1500648767791-00dcc994a43e", h: "1519085360753-af0119f7cbe7", i: "1517841905240-472988babdf9", j: "1506794778202-cad84cf45f1d", k: "1529626455594-4ff0802cfb7e" };
 
-const pillars = [
-  {
-    title: "Talent Find",
-    text: "We help brands discover the right talent for their campaigns, goals, and audience.",
-    color: "#FCE7F3", // Soft Pink tint
-    dark: true,
-  },
-  {
-    title: "Influencer Academy",
-    text: "We help aspiring influencers build their skills, grow their presence, and create better content.",
-    color: "#EC4899", // Influserv Signature Pink
-    dark: false,
-  },
-  {
-    title: "Creators",
-    text: "We connect creators with brands and opportunities that fit their style, audience, and goals.",
-    color: "#241038", // Deep Plum / Dark Violet
-    dark: false,
-  },
+// ---------- facts the Influserv team must confirm (empty values are simply not shown) ----------
+const DOMAIN = "https://www.yourdomain.in"; // [CONFIRM] final domain, no trailing slash
+const FACTS = { founded: "", office: "", email: "", phone: "" }; // [CONFIRM] founding year, full office address, email, phone
+const STORY_TEXT = ""; // [CONFIRM] paste the confirmed story (100 to 150 words). Until then a safe line is shown.
+const SOCIAL_URLS = []; // [CONFIRM] Instagram, Facebook, YouTube, LinkedIn URLs
+// [CONFIRM] add 2 to 4 leaders: { name, role, bio, img, fb, link, linkedin }
+const LEADERS = [
+  { name: "Rayyana Masoom Reaz", role: "Director", bio: "Known for directing high-fashion runways, luxury brand launches and immersive live experiences, Rayyana Masoom Reaz is the director and creative strategic force behind Influserv.", img: encodeURI("https://influservcollective.com/profile/assets/images/swarna.jpg"), fb: IM.hero, link: "https://influservcollective.com/profile/ryyana-masoom.php", linkedin: "" },
 ];
 
-const values = [
-  {
-    title: "Culture first",
-    text: "We start with what people actually care about, not what a brief says they should.",
-  },
-  {
-    title: "Creators come first",
-    text: "Good work needs creators who are respected, informed and paid fairly.",
-  },
-  {
-    title: "Impact you can measure",
-    text: "Every campaign has a goal, and we report back on it clearly.",
-  },
-  {
-    title: "Honest partnerships",
-    text: "We say what works, what doesn’t, and what we’d do differently.",
-  },
+const SEO = { title: "About Influserv Collective | Talent Agency in Kerala", description: "Influserv Collective is a Kerala-based talent, media and events company with five divisions, from training new talent to running brand campaigns." };
+
+const DIVS = [
+  ["Influserv Social", "Influencer marketing and digital media.", "/social", "Explore influencer marketing", IM.c, "Influserv Social: influencer marketing and digital media"],
+  ["Influserv Talents", "Exclusive, long-term management for models, actors, creators and artists.", "/talent", "Explore artist management", IM.d, "Influserv Talents: artist and model management"],
+  ["Talent Management", "Casting and bookings for brands, agencies and productions.", "/talent-management", "Explore casting and bookings", IM.k, "Talent Management: casting and talent booking"],
+  ["Talent Academy", "Modelling, grooming, pageant and acting classes.", "/academy", "Explore the modelling academy", IM.i, "Talent Academy: modelling and grooming classes"],
+  ["Influserv Experiences", "Fashion shows, ad films, brand events and photoshoots.", "/experiences", "Explore fashion shows and events", IM.e, "Influserv Experiences: fashion shows, ad films and events"],
 ];
-
-// PLACEHOLDERS: add real names, roles and photos (image: "/images/team/name.jpg")
-const team = [
-  { name: "Team member", role: "Role", image: null, color: "#FFD928" },
-  { name: "Team member", role: "Role", image: null, color: "#EC4899" },
-  { name: "Team member", role: "Role", image: null, color: "#B9E4C9" },
-  { name: "Team member", role: "Role", image: null, color: "#C7B5F5" },
+const BELIEFS = [
+  ["Talent deserves a path.", "Training, representation and visibility should connect, not sit with separate companies."],
+  ["Brands deserve results they can measure.", "Every campaign ends with a clear report."],
+  ["No false promises.", "Our academy builds skills and portfolios. It never guarantees work."],
 ];
+const TRACK = [["Train", "Talent Academy", IM.i], ["Be represented", "Influserv Talents", IM.d], ["Get booked", "Talent Management", IM.k], ["Be seen", "Influserv Social", IM.c]];
+const L = "/videos/logos/";
+const BRANDS = [["Amukti", "828c35e3-7d5d-46f0-b81f-ca6e1a071600_AMUKTI.jpg"], ["Brio", "14012020053719409_brio.png"], ["Caprese", "Caprese-Logo-Horizontal_1509x.webp"], ["De Moza", "De-Moza-Logo.png"], ["DHM", "DHM_Composite_Color.png"], ["GICW", "GICW (1) (1).jpg"], ["HiLite Mall", "HiLiteMall-Calicut-Logo (1).jpg"], ["Joyalukkas", "JOY_ALUKKAS (1).png"], ["LuLu Celebrate", "Lulu-celebrate (1).jpg"], ["LuLu Fashion Week", "lulu-fashion-week (1) (1).png"], ["Malabar Gold", "malabarloogooo.jpg"], ["American Tourister", "New-AT-Logo-with-red-patch-scaled.jpg"], ["NSE", "NSE_EQ_INE611L01021.png"], ["Peter England", "peter-england-logo-png_seeklogo-...png"], ["Viviana Mall", "Ruff-Viviana-Mall-Thane-Mumbai.w...png"], ["Safari", "Safari-1920-x1080-px.jpg"], ["Times of India", "TIMES OF INDIA (1).png"]].map(([n, f]) => [n, encodeURI(L + f)]);
+const INTRO = "Influserv Collective is a talent agency and media company based in Kochi, Kerala, building India's talent, media and creative ecosystem.".split(" ");
 
-const clamp = (n, min = 0, max = 1) => Math.min(max, Math.max(min, n));
-
-const HERO_LINES = ["Culture-first creators.", "Measurable brand impact."];
-
-export default function AboutPage({ onOpenInquiry }) {
-  const pageRef = useRef(null);
-  const storyRef = useRef(null);
-  const wordRefs = useRef([]);
-
-  const storyWords = STORY.split(" ");
-
-  // Fade-ins, and the story words lighting up as you scroll
+function useSeo() {
   useEffect(() => {
-    const page = pageRef.current;
-    if (!page) return;
+    document.documentElement.lang = "en-IN";
+    document.title = SEO.title;
+    const put = (sel, tag, attrs) => { let n = document.head.querySelector(sel); if (!n) { n = document.createElement(tag); document.head.appendChild(n); } Object.entries(attrs).forEach(([k, v]) => n.setAttribute(k, v)); return n; };
+    const url = DOMAIN + "/about";
+    put('meta[name="description"]', "meta", { name: "description", content: SEO.description });
+    put('link[rel="canonical"]', "link", { rel: "canonical", href: url });
+    [["og:type", "website"], ["og:site_name", "Influserv Collective"], ["og:title", SEO.title], ["og:description", SEO.description], ["og:url", url], ["og:image", DOMAIN + "/og/about.jpg"], ["og:locale", "en_IN"]].forEach(([p, c]) => put(`meta[property="${p}"]`, "meta", { property: p, content: c }));
+    put('meta[name="twitter:card"]', "meta", { name: "twitter:card", content: "summary_large_image" });
+    const ctx = "https://schema.org", id = DOMAIN + "/#org";
+    const data = [
+      { "@context": ctx, "@type": "Organization", "@id": id, name: "Influserv Collective", legalName: "Influserv Social Ventures Private Limited", url: DOMAIN + "/", logo: DOMAIN + "/logo.png", description: "Talent management, modelling and influencer marketing agency in Kerala, India, with five divisions: Influserv Social, Influserv Talents, Talent Management, Talent Academy and Influserv Experiences.", areaServed: ["Kerala", "India"], ...(SOCIAL_URLS.length ? { sameAs: SOCIAL_URLS } : {}) },
+      { "@context": ctx, "@type": "AboutPage", name: SEO.title, url, description: SEO.description, mainEntity: { "@id": id } },
+      ...LEADERS.map((p) => ({ "@context": ctx, "@type": "Person", name: p.name, jobTitle: p.role, image: p.img, worksFor: { "@id": id }, ...(p.linkedin ? { sameAs: [p.linkedin] } : {}) })),
+      { "@context": ctx, "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, name: "Home", item: DOMAIN + "/" }, { "@type": "ListItem", position: 2, name: "About", item: url }] },
+    ];
+    const nodes = data.map((o, i) => { const n = put(`script[data-ld="about-${i}"]`, "script", { type: "application/ld+json", "data-ld": "about-" + i }); n.textContent = JSON.stringify(o); return n; });
+    return () => nodes.forEach((n) => n.remove());
+  }, []);
+}
 
-    const items = page.querySelectorAll(".ab-reveal");
-    const reduceMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)"
-    ).matches;
+const CSS = `
+@import url('https://fonts.googleapis.com/css2?family=Anton&family=Plus+Jakarta+Sans:wght@400;500;700;800&family=Instrument+Serif:ital@0;1&display=swap');
+:root{--pk:#F2579A;--bl:#FFDCEA;--an:Anton,'Plus Jakarta Sans',sans-serif;--sf:'Instrument Serif',serif}
+*{box-sizing:border-box;margin:0;padding:0}html{scroll-behavior:smooth}
+body{background:#050505;color:#fff;font-family:'Plus Jakarta Sans',sans-serif;line-height:1.65;overflow-x:hidden}
+a{color:inherit;text-decoration:none}img{display:block;max-width:100%}button{font:inherit}
+:focus-visible{outline:3px solid var(--pk);outline-offset:3px}
+.pad{padding-inline:clamp(18px,4.5vw,64px)}.sx{padding-block:110px}
+h1.an,h2.an{font:400 clamp(2.6rem,6.4vw,5.4rem)/.95 var(--an);text-transform:uppercase;letter-spacing:-.005em}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:14px 28px;border-radius:99px;background:var(--pk);color:#fff;font-weight:700;font-size:.9rem;border:2px solid var(--pk);transition:.3s;cursor:pointer}
+.btn:hover{background:#fff;color:#000;border-color:#fff;transform:translateY(-3px)}.btn.k{background:#0f0b12;border-color:#0f0b12}.btn.k:hover{background:#fff;color:#000;border-color:#fff}
+.lab{display:inline-block;font-size:.7rem;letter-spacing:.26em;text-transform:uppercase;font-weight:700;color:var(--pk);margin-bottom:14px}
+.rv{opacity:0;transform:translateY(50px);transition:1s cubic-bezier(.2,.7,.2,1);transition-delay:var(--d,0s)}.rv.in{opacity:1;transform:none}
+@keyframes mq{to{transform:translateX(-50%)}}@keyframes up{from{opacity:0;transform:translateY(16px)}}
 
-    if (reduceMotion) {
-      items.forEach((el) => el.classList.add("is-visible"));
-      wordRefs.current.forEach((el) => el && (el.style.opacity = "1"));
-      return;
-    }
+/* breadcrumb */
+.bc{position:absolute;z-index:6;top:92px;left:clamp(18px,4.5vw,64px)}.bc ol{list-style:none;display:flex;gap:10px;font-size:.78rem;font-weight:700;letter-spacing:.06em}.bc li+li:before{content:"›";margin-right:10px;opacity:.5}.bc a{opacity:.7}.bc a:hover{opacity:1;color:var(--pk)}.bc [aria-current]{color:var(--pk)}
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (!entry.isIntersecting) return;
-          entry.target.classList.add("is-visible");
-          observer.unobserve(entry.target);
-        });
-      },
-      { threshold: 0.15, rootMargin: "0px 0px -40px 0px" }
-    );
-    items.forEach((el) => observer.observe(el));
+/* hero: five frames moving up and down */
+.ah{position:relative;height:100vh;min-height:640px;overflow:hidden;display:grid;place-items:center;text-align:center;background:#050505}
+.cols{position:absolute;inset:0;display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.cl{position:relative;overflow:hidden}.cl img{position:absolute;left:0;top:-14%;width:100%;height:128%;object-fit:cover;filter:brightness(.55) saturate(1.1);transform:translateY(calc(var(--sy,0) * var(--k) * 1px))}
+.ah:after{content:"";position:absolute;inset:0;background:radial-gradient(55% 50% at 50% 50%,rgba(5,5,5,.88),rgba(5,5,5,.35) 80%);z-index:1}
+.ah .hc{position:relative;z-index:3;padding:0 20px;max-width:1000px}.ah h1{margin:8px 0 20px}.ah p{max-width:50ch;margin:0 auto;opacity:.85}
+.tick{background:var(--pk);color:#000;overflow:hidden;padding:15px 0;position:relative;z-index:4}.tick div{display:flex;gap:40px;width:max-content;animation:mq 34s linear infinite;font:400 1.5rem var(--an);text-transform:uppercase}
 
-    let raf = 0;
-    const update = () => {
-      raf = 0;
-      const story = storyRef.current;
-      if (!story) return;
+/* intro */
+.it{background:#fff;color:#0f0b12}
+.lead{font:400 clamp(2.2rem,5.4vw,4.8rem)/1.05 var(--an);text-transform:uppercase;max-width:15em}.lead .w{opacity:.16;transition:opacity .35s,color .35s}.lead .w.on{opacity:1}.lead .w.hi.on{color:var(--pk)}
+.it p.d{max-width:62ch;margin-top:34px;font-size:1.05rem;opacity:.8}
 
-      const vh = window.innerHeight;
-      const rect = story.getBoundingClientRect();
-      // 0 when the paragraph reaches 80% down the screen, 1 when its bottom is at 40%
-      const p = clamp((vh * 0.8 - rect.top) / (vh * 0.4 + rect.height));
-      const total = storyWords.length;
+/* story */
+.sty{background:#050505}
+.sty .g{display:grid;grid-template-columns:1fr 1fr;gap:70px;align-items:center}
+.sty p{max-width:52ch;opacity:.82;margin-top:18px}
+.trk{margin-top:44px;display:grid;grid-template-columns:repeat(4,1fr);gap:16px;position:relative}
+.trk:before{content:"";position:absolute;left:8%;right:8%;top:46px;height:3px;background:rgba(255,255,255,.18)}
+.trk:after{content:"";position:absolute;left:8%;right:8%;top:46px;height:3px;background:var(--pk);transform-origin:left;transform:scaleX(0);transition:transform 2s cubic-bezier(.7,0,.2,1) .3s}.trk.in:after{transform:none}
+.st{position:relative;z-index:1;text-align:center}.st .ph{width:92px;height:92px;border-radius:50%;overflow:hidden;margin:0 auto 14px;border:3px solid var(--pk);background:#111}.st .ph img{width:100%;height:100%;object-fit:cover}
+.st b{display:block;font:400 1.25rem var(--an);text-transform:uppercase}.st span{font-size:.72rem;opacity:.65;font-weight:700;letter-spacing:.06em}
+.sty .pic{position:relative;aspect-ratio:4/5;border-radius:6px;overflow:hidden;max-height:70vh}.sty .pic img{width:100%;height:100%;object-fit:cover}
 
-      wordRefs.current.forEach((el, i) => {
-        if (!el) return;
-        const t = clamp(p * (total + 6) - i);
-        el.style.opacity = String(0.16 + 0.84 * t);
-      });
+/* divisions */
+.dv{background:#f4efea;color:#0f0b12}
+.dr{display:grid;grid-template-columns:90px 1fr 1fr;gap:34px;align-items:center;padding:30px 0;border-top:1px solid rgba(15,11,18,.2)}.dr:last-child{border-bottom:1px solid rgba(15,11,18,.2)}
+.dr .n{font:400 clamp(3rem,6vw,5rem)/.9 var(--an);color:var(--pk)}
+.dr h3{font:400 clamp(2rem,3.8vw,3.2rem)/1 var(--an);text-transform:uppercase;margin-bottom:8px}.dr p{opacity:.75;max-width:40ch}.dr a.go{display:inline-block;margin-top:14px;font-weight:800;font-size:.88rem;border-bottom:2px solid var(--pk);padding-bottom:2px}.dr a.go:hover{color:var(--pk)}
+.dr .im{aspect-ratio:16/9;overflow:hidden;border-radius:6px;clip-path:inset(0 100% 0 0);transition:clip-path 1.2s cubic-bezier(.7,0,.2,1)}.dr.in .im{clip-path:inset(0)}
+.dr .im img{width:100%;height:100%;object-fit:cover;transition:transform 1.4s}.dr:hover .im img{transform:scale(1.07)}
+
+/* beliefs */
+.bl{background:#050505}
+.bg{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:44px}
+.bk{border-radius:26px;padding:34px;min-height:380px;display:flex;flex-direction:column;justify-content:space-between;transition:transform .4s}.bk:hover{transform:translateY(-8px) rotate(-1deg)}
+.bk:nth-child(1){background:var(--pk);color:#000}.bk:nth-child(2){background:#fff;color:#0f0b12}.bk:nth-child(3){background:#151515;color:#fff;border:1px solid rgba(255,255,255,.2)}
+.bk .n{font:400 5rem/.8 var(--an);opacity:.9}.bk h3{font:400 clamp(1.8rem,2.8vw,2.5rem)/1.02 var(--an);text-transform:uppercase;margin-bottom:12px}.bk p{font-size:.95rem;opacity:.85;max-width:30ch}
+
+/* leadership */
+.ld{background:#fff;color:#0f0b12}
+.lg{display:grid;gap:24px;margin-top:44px}
+.lc{display:grid;grid-template-columns:.8fr 1.2fr;gap:50px;align-items:center;max-width:1000px}
+.lc .ph{aspect-ratio:4/5;border-radius:6px;overflow:hidden;box-shadow:14px 14px 0 var(--pk)}.lc .ph img{width:100%;height:100%;object-fit:cover}
+.lc small{font-size:.7rem;font-weight:800;letter-spacing:.22em;text-transform:uppercase;color:#c2185b}.lc h3{font:400 clamp(2.4rem,5vw,4.4rem)/.98 var(--an);text-transform:uppercase;margin:8px 0 16px}.lc p{max-width:46ch;opacity:.78}.lc .ac{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px}
+
+/* brands */
+.br{background:var(--pk);color:#000;overflow:hidden}
+.br .hd{display:flex;align-items:flex-end;gap:30px;flex-wrap:wrap;margin-bottom:12px}.br h2.bh{font:inherit;display:flex;align-items:flex-end;gap:26px;flex-wrap:wrap}.br .cn{font:400 clamp(6rem,18vw,15rem)/.82 var(--an)}.br .an2{font:400 clamp(2.4rem,5vw,4.4rem)/.95 var(--an);text-transform:uppercase}
+.br p.s{max-width:56ch;font-weight:600;margin-bottom:44px}
+.mr{display:flex;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}.mr+.mr{margin-top:18px}
+.mr .t{display:flex;width:max-content;animation:mq 60s linear infinite}.mr.r .t{animation-direction:reverse;animation-duration:75s}.mr:hover .t{animation-play-state:paused}.mr .grp{display:flex;gap:18px;padding-right:18px}
+.lgo{width:170px;height:88px;flex:none;background:#fff;border-radius:16px;display:grid;place-items:center;padding:14px}.lgo img{max-width:100%;max-height:100%;object-fit:contain}.lgo .fb{display:none;font:400 1.05rem var(--an);text-transform:uppercase;text-align:center}
+
+/* company details */
+.fs{background:#050505}
+.fs dl{margin-top:44px;border-top:2px solid #fff;max-width:900px}
+.fs .row{display:grid;grid-template-columns:200px 1fr;gap:20px;padding:20px 0;border-bottom:1px solid rgba(255,255,255,.2)}
+.fs dt{font-size:.7rem;font-weight:800;letter-spacing:.22em;text-transform:uppercase;color:var(--pk);padding-top:.4em}.fs dd{font:400 clamp(1.3rem,2.4vw,2rem)/1.2 var(--an);text-transform:uppercase}.fs dd a{border-bottom:2px solid var(--pk)}
+.fs .cta{margin-top:44px}
+
+@media(max-width:900px){
+ .cols{grid-template-columns:repeat(3,1fr)}.cl:nth-child(n+4){display:none}
+ .sty .g,.lc{grid-template-columns:1fr}.trk{grid-template-columns:1fr 1fr;row-gap:30px}.trk:before,.trk:after{display:none}
+ .dr{grid-template-columns:60px 1fr}.dr .im{grid-column:1/3}.bg{grid-template-columns:1fr}.bk{min-height:260px}.fs .row{grid-template-columns:1fr;gap:4px}.bc{top:84px}
+}
+@media(prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}.tick div,.mr .t{animation:none}.lead .w{opacity:1}.dr .im{clip-path:none}.trk:after{transform:none}.cl img{transform:none}}
+`;
+
+export default function InfluservAbout() {
+  const root = useRef(null);
+  useSeo();
+
+  useEffect(() => {
+    const el = root.current, qa = (s) => [...el.querySelectorAll(s)];
+    const io = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && e.target.classList.add("in")), { threshold: 0.3 });
+    qa(".rv,.trk,.dr").forEach((n) => io.observe(n));
+    const words = qa(".lead .w"), lead = el.querySelector(".lead"), cl = (v) => Math.min(1, Math.max(0, v)); let raf = 0;
+    const tick = () => {
+      raf = 0; const vh = innerHeight;
+      el.style.setProperty("--sy", scrollY);
+      const r = lead.getBoundingClientRect(), p = cl((vh * 0.85 - r.top) / (r.height + vh * 0.2));
+      words.forEach((w, i) => w.classList.toggle("on", i / words.length < p * 1.1));
     };
-
-    const onScroll = () => {
-      if (!raf) raf = requestAnimationFrame(update);
-    };
-
-    update();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
-
-    return () => {
-      observer.disconnect();
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
-      if (raf) cancelAnimationFrame(raf);
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    const on = () => !raf && (raf = requestAnimationFrame(tick));
+    tick(); addEventListener("scroll", on, { passive: true }); addEventListener("resize", on);
+    return () => { io.disconnect(); removeEventListener("scroll", on); removeEventListener("resize", on); };
   }, []);
 
+  const facts = [["Brand name", "Influserv Collective"], ["Registered name", "Influserv Social Ventures Private Limited"], ...(FACTS.founded ? [["Founded", FACTS.founded]] : []), ["Office", (FACTS.office ? FACTS.office + ", " : "") + "Kochi, Kerala"], ["Serves", "Kerala and all of India"], ...(FACTS.email || FACTS.phone ? [["Contact", [FACTS.email, FACTS.phone].filter(Boolean).join(" · ")]] : [])];
+
   return (
-    // overflow-x-clip (not overflow-hidden) keeps the sticky story heading working
-    <div
-      ref={pageRef}
-      className="w-full overflow-x-clip bg-[#120B1E] text-white"
-    >
-      <style>{`
-        .ab-reveal {
-          opacity: 0;
-          transform: translateY(40px);
-          transition:
-            opacity 800ms cubic-bezier(0.22, 1, 0.36, 1),
-            transform 800ms cubic-bezier(0.22, 1, 0.36, 1);
-        }
-        .ab-reveal.is-visible {
-          opacity: 1;
-          transform: none;
-        }
-
-        /* Hero headline words rise out of a mask */
-        .ab-word-mask {
-          display: inline-block;
-          overflow: hidden;
-          vertical-align: bottom;
-          padding-bottom: 0.1em;
-        }
-        .ab-word {
-          display: inline-block;
-          transform: translateY(112%);
-          transition: transform 900ms cubic-bezier(0.22, 1, 0.36, 1);
-        }
-        .ab-reveal.is-visible .ab-word {
-          transform: none;
-        }
-
-        .ab-spin {
-          animation: ab-spin 16s linear infinite;
-        }
-        @keyframes ab-spin {
-          to { transform: rotate(360deg); }
-        }
-
-        .ab-float {
-          animation: ab-float 6s ease-in-out infinite;
-        }
-        @keyframes ab-float {
-          0%, 100% { transform: translateY(0); }
-          50% { transform: translateY(-14px); }
-        }
-
-        .ab-outline {
-          -webkit-text-stroke: 1.5px rgb(255 255 255 / 35%);
-          color: transparent;
-        }
-
-        /* Pillar cards */
-        .ab-pillar {
-          transition:
-            transform 500ms cubic-bezier(0.34, 1.4, 0.64, 1),
-            box-shadow 300ms ease;
-        }
-        .ab-pillar:hover {
-          transform: translateY(-10px) rotate(-1.2deg);
-          box-shadow: 0 30px 60px rgb(0 0 0 / 40%);
-        }
-
-        /* Values */
-        .ab-value-title {
-          background: linear-gradient(#ec4899, #ec4899) 0 100% / 0 3px no-repeat;
-          transition: background-size 600ms cubic-bezier(0.22, 1, 0.36, 1);
-        }
-        .ab-value:hover .ab-value-title {
-          background-size: 100% 3px;
-        }
-        .ab-value:hover .ab-outline {
-          color: #ec4899;
-          -webkit-text-stroke-color: #ec4899;
-        }
-        .ab-outline {
-          transition: color 400ms ease, -webkit-text-stroke-color 400ms ease;
-        }
-
-        /* Team photo zoom */
-        .ab-team-img {
-          transition: transform 700ms cubic-bezier(0.22, 1, 0.36, 1);
-        }
-        .ab-team:hover .ab-team-img {
-          transform: scale(1.07);
-        }
-
-        @media (prefers-reduced-motion: reduce) {
-          .ab-reveal {
-            opacity: 1;
-            transform: none;
-            transition: none;
-          }
-          .ab-word {
-            transform: none;
-            transition: none;
-          }
-          .ab-spin,
-          .ab-float {
-            animation: none;
-          }
-          .ab-pillar,
-          .ab-team-img,
-          .ab-value-title,
-          .ab-outline {
-            transition: none;
-          }
-        }
-      `}</style>
-
-      {/* Hero */}
-     <section className="relative isolate px-5 pb-14 pt-20 sm:px-12 sm:pb-20 sm:pt-24">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -right-32 top-10 -z-10 h-[34rem] w-[34rem] rounded-full bg-[#EC4899]/20 blur-[120px]"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -left-40 bottom-0 -z-10 h-[26rem] w-[26rem] rounded-full bg-[#FFD928]/10 blur-[110px]"
-        />
-
-        <div className="mx-auto max-w-7xl">
-          <p className="ab-reveal text-[11px] font-bold uppercase tracking-[0.25em] text-[#EC4899] sm:text-xs">
-            About Influserv Collective
-          </p>
-
-          <h1 className="ab-reveal font-display mt-3 max-w-4xl text-3xl font-black leading-[1.05] tracking-[-0.04em] sm:text-5xl lg:text-6xl">
-            {HERO_LINES.map((line, lineIndex) => (
-              <span key={line} className="block">
-                {line.split(" ").map((word, index) => (
-                  <span key={index} className="ab-word-mask">
-                    <span
-                      className="ab-word"
-                      style={{
-                        transitionDelay: `${(lineIndex * 3 + index) * 70}ms`,
-                      }}
-                    >
-                      {word}&nbsp;
-                    </span>
-                  </span>
-                ))}
-              </span>
-            ))}
-          </h1>
-
-          <div className="ab-reveal mt-7 flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
-            <div className="max-w-md">
-              <p className="text-sm leading-7 text-white/65 sm:text-base">
-                We’re the team that connects brands with the creators their
-                audience already loves.
-              </p>
-              <div className="mt-5 flex flex-wrap gap-3">
-                <button
-                  type="button"
-                  onClick={() => onOpenInquiry?.(null)}
-                  className="inline-flex items-center gap-2 rounded-full bg-[#EC4899] px-6 py-3 text-xs font-bold text-white transition hover:bg-white hover:text-[#120B1E] sm:text-sm"
-                >
-                  Partner with us <ArrowUpRight size={16} />
-                </button>
-                <a
-                  href="#roster"
-                  className="inline-flex items-center gap-2 rounded-full border border-white/25 px-6 py-3 text-xs font-bold transition hover:bg-white hover:text-[#120B1E] sm:text-sm"
-                >
-                  Meet the creators
-                </a>
-              </div>
-            </div>
-
-            {/* Rotating badge */}
-            <div className="ab-float hidden shrink-0 sm:block" aria-hidden="true">
-              <div className="relative grid h-32 w-32 place-items-center rounded-full bg-[#EC4899]">
-                <svg viewBox="0 0 120 120" className="ab-spin absolute inset-0 h-full w-full">
-                  <defs>
-                    <path
-                      id="about-badge-path"
-                      d="M60,60 m-42,0 a42,42 0 1,1 84,0 a42,42 0 1,1 -84,0"
-                    />
-                  </defs>
-                  <text fontSize="11" fontWeight="800" fill="#fff">
-                    <textPath
-                      href="#about-badge-path"
-                      textLength="258"
-                      lengthAdjust="spacing"
-                    >
-                      INFLUSERV COLLECTIVE • ABOUT US • EST. WITH CULTURE •
-                    </textPath>
-                  </text>
-                </svg>
-                <ArrowDown size={24} />
-              </div>
-            </div>
+    <div ref={root}>
+      <style>{CSS}</style>
+      <main>
+        {/* HERO */}
+        <section className="ah">
+          <nav className="bc" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li aria-current="page">About</li></ol></nav>
+          <div className="cols" aria-hidden="true">{DIVS.map(([, , , , im], i) => <div className="cl" key={i}><img src={U(im, 700)} alt="" width="700" height="1000" style={{ "--k": [-0.07, 0.05, -0.1, 0.06, -0.05][i] }} {...(i === 2 ? { fetchPriority: "high" } : { loading: "lazy" })} /></div>)}</div>
+          <div className="hc">
+            <span className="lab">Who we are</span>
+            <h1 className="an">About Influserv Collective</h1>
+            <p>Five connected divisions, one team: from training new talent to running brand campaigns.</p>
           </div>
-        </div>
-      </section>
+        </section>
+        <div className="tick" aria-hidden="true"><div>{[0, 1].map((k) => ["Influserv Social", "Influserv Talents", "Talent Management", "Talent Academy", "Influserv Experiences"].map((t) => <span key={t + k}>{t} ✦</span>))}</div></div>
 
-      {/* Story: heading stays pinned, words light up as you scroll */}
-   <section className="px-5 py-14 sm:px-12 sm:py-24">
-        <div className="mx-auto grid max-w-7xl gap-8 lg:grid-cols-[0.7fr_1.3fr] lg:gap-16">
-          <div className="text-left lg:sticky lg:top-24 lg:self-start">
-            <p className="text-[11px] font-bold uppercase tracking-[0.25em] text-[#EC4899] sm:text-xs">
-              Our story
-            </p>
-            <h2 className="font-display mt-3 text-3xl font-black leading-[1.05] tracking-[-0.04em] sm:text-5xl">
-              Why we do
-              <br />
-              this<span className="text-[#FFD928]">.</span>
-            </h2>
-          </div>
+        {/* INTRO */}
+        <section className="sx pad it">
+          <p className="lead">{INTRO.map((w, i) => <span key={i} className={"w" + (/^(talent|media|creative|ecosystem\.)$/i.test(w.replace(/[,]/g, "")) ? " hi" : "")}>{w} </span>)}</p>
+          <p className="d rv">Through five connected divisions, we train new talent, manage and book models and creators, run influencer campaigns, and produce fashion shows, ad films and brand events. The company is registered as Influserv Social Ventures Private Limited.</p>
+        </section>
 
-          <p
-            ref={storyRef}
-            className="font-display text-left text-xl font-bold leading-[1.5] tracking-tight sm:text-2xl sm:leading-[1.45] lg:text-3xl lg:leading-[1.4]"
-          >
-            {storyWords.map((word, index) => (
-              <span
-                key={index}
-                ref={(el) => (wordRefs.current[index] = el)}
-                className="inline-block will-change-[opacity]"
-                style={{ opacity: 0.16 }}
-              >
-                {word}&nbsp;
-              </span>
-            ))}
-          </p>
-        </div>
-      </section>
-
-      {/* What we do */}
-      <section className="px-5 py-16 sm:px-12 sm:py-24">
-        <div className="mx-auto max-w-7xl">
-          <div className="ab-reveal mb-12 flex flex-col justify-between gap-4 sm:mb-16 sm:flex-row sm:items-end">
+        {/* STORY */}
+        <section className="sx pad sty">
+          <div className="g">
             <div>
-              <p className="text-[11px] font-bold uppercase tracking-[0.25em] text-[#EC4899] sm:text-xs">
-                What we do
-              </p>
-              <h2 className="font-display mt-3 text-4xl font-black leading-[1.02] tracking-[-0.04em] sm:text-6xl">
-                Three ways we help<span className="text-[#FFD928]">.</span>
-              </h2>
+              <span className="lab">How it fits together</span>
+              <h2 className="an rv">Our story</h2>
+              <p className="rv">{STORY_TEXT || "Today a creator can train at our academy, be represented by Influserv Talents, get booked through Talent Management, run campaigns with Influserv Experiences and be seen on Influserv Social, all with one team."}</p>
+              <div className="trk">{TRACK.map(([t, d, im]) => <div className="st" key={t}><div className="ph"><img src={U(im, 300)} alt="" width="92" height="92" loading="lazy" /></div><b>{t}</b><span>{d}</span></div>)}</div>
             </div>
+            <div className="pic rv"><img src={U(IM.a, 1000)} alt="The Influserv Collective team at work on a campaign" width="1000" height="1250" loading="lazy" /></div>
           </div>
+        </section>
 
-          <div className="grid gap-5 md:grid-cols-3">
-            {pillars.map((pillar, index) => (
-              <article
-                key={pillar.title}
-                className="ab-reveal ab-pillar flex min-h-[380px] flex-col justify-between rounded-[28px] p-7 sm:p-8"
-                style={{
-                  backgroundColor: pillar.color,
-                  color: pillar.dark ? "#120B1E" : "#fff",
-                  transitionDelay: `${index * 120}ms`,
-                }}
-              >
-                <span
-                  className="text-7xl font-black leading-none tracking-[-0.06em] sm:text-8xl"
-                  style={{
-                    WebkitTextStroke: `1.5px ${pillar.dark ? "rgb(18 11 30 / 45%)" : "rgb(255 255 255 / 60%)"}`,
-                    color: "transparent",
-                  }}
-                >
-                  0{index + 1}
-                </span>
+        {/* FIVE DIVISIONS */}
+        <section className="sx pad dv" id="divisions">
+          <span className="lab" style={{ color: "#c2185b" }}>What we do</span>
+          <h2 className="an rv">Five divisions, one team</h2>
+          <div style={{ marginTop: 44 }}>{DIVS.map(([n, d, href, link, im, alt], i) => (
+            <div className="dr" key={n}>
+              <span className="n">0{i + 1}</span>
+              <div><h3>{n}</h3><p>{d}</p><a className="go" href={href}>{link} →</a></div>
+              <div className="im"><img src={U(im, 900)} alt={alt} width="900" height="506" loading="lazy" /></div>
+            </div>))}</div>
+        </section>
 
-                <div>
-                  <h3 className="text-3xl font-black tracking-[-0.03em] sm:text-4xl">
-                    {pillar.title}
-                  </h3>
-                  <p className="mt-3 text-sm leading-7 opacity-80">
-                    {pillar.text}
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => onOpenInquiry?.(pillar.title)}
-                    className="mt-6 inline-flex items-center gap-2 rounded-full px-5 py-3 text-xs font-bold transition hover:opacity-80"
-                    style={{
-                      backgroundColor: pillar.dark ? "#120B1E" : "#fff",
-                      color: pillar.dark ? "#fff" : "#120B1E",
-                    }}
-                  >
-                    Enquire <ArrowUpRight size={15} />
-                  </button>
-                </div>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
+        {/* BELIEFS */}
+        <section className="sx pad bl">
+          <span className="lab">Our principles</span>
+          <h2 className="an rv">What we believe</h2>
+          <div className="bg">{BELIEFS.map(([t, d], i) => <div className="bk rv" style={{ "--d": i * 0.1 + "s" }} key={t}><span className="n" aria-hidden="true">0{i + 1}</span><div><h3>{t}</h3><p>{d}</p></div></div>)}</div>
+        </section>
 
-      {/* Values */}
-      <section className="px-5 py-16 sm:px-12 sm:py-28">
-        <div className="mx-auto max-w-7xl">
-          <div className="ab-reveal mb-12 sm:mb-16">
-            <p className="text-[11px] font-bold uppercase tracking-[0.25em] text-[#EC4899] sm:text-xs">
-              How we work
-            </p>
-            <h2 className="font-display mt-3 text-4xl font-black leading-[1.02] tracking-[-0.04em] sm:text-6xl">
-              What we stand for<span className="text-[#FFD928]">.</span>
-            </h2>
-          </div>
+        {/* LEADERSHIP */}
+        <section className="sx pad ld">
+          <span className="lab" style={{ color: "#c2185b" }}>The people</span>
+          <h2 className="an rv">Leadership</h2>
+          <div className="lg">{LEADERS.map((p) => (
+            <article className="lc" key={p.name}>
+              <div className="ph"><img src={p.img} alt={`${p.name}, ${p.role} of Influserv Collective`} width="800" height="1000" loading="lazy" onError={(e) => { if (!e.currentTarget.dataset.f) { e.currentTarget.dataset.f = 1; e.currentTarget.src = U(p.fb, 800); } }} /></div>
+              <div><small>{p.role}</small><h3>{p.name}</h3><p>{p.bio}</p>
+                <div className="ac">{p.link && <a className="btn k" href={p.link} target="_blank" rel="noopener">View {p.name.split(" ")[0]}'s work →</a>}{p.linkedin && <a className="btn" href={p.linkedin} target="_blank" rel="noopener">LinkedIn →</a>}</div></div>
+            </article>))}</div>
+        </section>
 
-          <div className="grid gap-x-16 sm:grid-cols-2">
-            {values.map((value, index) => (
-              <article
-                key={value.title}
-                className="ab-reveal ab-value flex gap-5 border-t border-white/15 py-8 sm:gap-8 sm:py-10"
-                style={{ transitionDelay: `${(index % 2) * 120}ms` }}
-              >
-                <span className="ab-outline text-5xl font-black leading-none tracking-[-0.06em] sm:text-6xl">
-                  0{index + 1}
-                </span>
-                <div>
-                  <h3 className="text-2xl font-black tracking-[-0.02em] sm:text-3xl">
-                    <span className="ab-value-title">{value.title}</span>
-                  </h3>
-                  <p className="mt-3 max-w-sm text-sm leading-7 text-white/60">
-                    {value.text}
-                  </p>
-                </div>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
+        {/* BRANDS */}
+        <section className="sx pad br">
+          <div className="hd"><h2 className="bh rv"><span className="cn">{BRANDS.length}</span><span className="an2">brands we've<br />worked with</span></h2></div>
+          <p className="s">Influserv has run influencer, celebrity and event campaigns for {BRANDS.length} brands.</p>
+          {[false, true].map((rv) => (
+            <div className={"mr" + (rv ? " r" : "")} key={String(rv)} aria-hidden={rv}>
+              <div className="t">{[0, 1].map((k) => <div className="grp" key={k}>{(rv ? [...BRANDS].reverse() : BRANDS).map(([n, src]) => <div className="lgo" key={n}><img src={src} alt={k || rv ? "" : n + " logo"} width="160" height="80" loading="lazy" onError={(e) => { e.currentTarget.style.display = "none"; e.currentTarget.nextElementSibling.style.display = "block"; }} /><span className="fb">{n}</span></div>)}</div>)}</div>
+            </div>
+          ))}
+        </section>
 
-      {/* Team */}
-      <section className="rounded-t-[32px] bg-white px-5 py-20 text-[#120B1E] sm:rounded-t-[48px] sm:px-12 sm:py-28">
-        <div className="mx-auto max-w-7xl">
-          <div className="ab-reveal mb-12 sm:mb-16">
-            <p className="text-[11px] font-bold uppercase tracking-[0.25em] text-[#EC4899] sm:text-xs">
-              The team
-            </p>
-            <h2 className="font-display mt-3 text-4xl font-black leading-[1.02] tracking-[-0.04em] sm:text-6xl">
-              The people behind it<span className="text-[#EC4899]">.</span>
-            </h2>
-          </div>
-
-          <div className="grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
-            {team.map((member, index) => (
-              <article
-                key={index}
-                className="ab-reveal ab-team"
-                style={{ transitionDelay: `${index * 100}ms` }}
-              >
-                <div
-                  className="relative aspect-[4/5] overflow-hidden rounded-[22px]"
-                  style={{ backgroundColor: member.color }}
-                >
-                  {member.image ? (
-                    <img
-                      src={member.image}
-                      alt={member.name}
-                      loading="lazy"
-                      className="ab-team-img h-full w-full object-cover"
-                    />
-                  ) : (
-                    <span className="ab-team-img grid h-full w-full place-items-center text-7xl text-[#120B1E]/25">
-                      ✦
-                    </span>
-                  )}
-                </div>
-                <h3 className="mt-3 font-bold tracking-tight">{member.name}</h3>
-                <p className="mt-0.5 text-xs text-[#120B1E]/55">{member.role}</p>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Closing CTA */}
-      <section className="relative isolate overflow-hidden bg-[#EC4899] px-5 py-20 text-center sm:px-12 sm:py-32">
-        <span
-          aria-hidden="true"
-          className="ab-spin pointer-events-none absolute left-1/2 top-1/2 -z-10 -translate-x-1/2 -translate-y-1/2 text-[26rem] leading-none text-white/10"
-        >
-          ✦
-        </span>
-
-        <div className="ab-reveal mx-auto max-w-3xl">
-          <h2 className="font-display text-4xl font-black leading-[1.02] tracking-[-0.04em] sm:text-7xl">
-            Let’s build something people can’t scroll past.
-          </h2>
-          <p className="mx-auto mt-5 max-w-md text-sm leading-7 text-white/85 sm:text-base">
-            Brand, creator or aspiring influencer, tell us what you’re working
-            on.
-          </p>
-          <button
-            type="button"
-            onClick={() => onOpenInquiry?.(null)}
-            className="mt-8 inline-flex items-center gap-2 rounded-full bg-[#120B1E] px-8 py-4 text-xs font-bold uppercase tracking-wider text-white transition hover:bg-white hover:text-[#120B1E] sm:text-sm"
-          >
-            Partner with us <ArrowUpRight size={16} />
-          </button>
-        </div>
-      </section>
+        {/* COMPANY DETAILS */}
+        <section className="sx pad fs" id="details">
+          <span className="lab">The facts</span>
+          <h2 className="an rv">Company details</h2>
+          <dl>{facts.map(([k, v]) => <div className="row" key={k}><dt>{k}</dt><dd>{k === "Contact" ? v : v}</dd></div>)}</dl>
+          <div className="cta"><a className="btn" href="/contact">Work with us →</a></div>
+        </section>
+      </main>
     </div>
   );
 }
