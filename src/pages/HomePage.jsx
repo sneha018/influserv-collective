@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
    Plain React, no extra libraries. All styles start with .ifh, so they cannot change your header or footer. */
 const BRAND = { pink: "#F2579A", purple: "#8A3FFC", btn1: "#A83A92", btn2: "#6A35CC", text: "#DDB0F2" }; // glass colours; btn1 and btn2 are the buttons
 // SPEED. Smaller numbers = slower and softer.
-const SCROLL = { wheel: 0.75, glide: 5.5, follow: 5.5, logos: 34 }; // mouse wheel, how softly it stops, how softly the card follows, logo speed
+const SCROLL = { wheel: 0.75, glide: 4.2, follow: 4.6, touch: 9, logos: 0.85 }; // mouse wheel, how softly it stops, how softly the card follows (computer, phone), logos per second
 
 // [CONFIRM] Sample photos. Replace with your own WebP files (Step 8 of the document).
 const U = (id, w = 900) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${w}&q=80`;
@@ -50,7 +50,7 @@ const CSS = `
 .ifh .btn.o{background:linear-gradient(115deg,rgba(255,255,255,.2),rgba(255,255,255,.05));-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 0 0 1px rgba(255,255,255,.2)}
 
 /* section headings come into focus once */
-.ifh .fo{opacity:0;filter:blur(18px);transform:scale(1.05);transform-origin:0 50%;transition:opacity .9s,filter 1.1s,transform 1.2s cubic-bezier(.2,.7,.2,1)}
+.ifh .fo{opacity:0;filter:blur(18px);transform:scale(1.05);transform-origin:0 50%;transition:opacity 1.2s,filter 1.4s,transform 1.5s cubic-bezier(.16,.8,.2,1)}
 .ifh .fo.in{opacity:1;filter:none;transform:none}
 
 /* ---- the journey: one pinned scene, one glass card ---- */
@@ -72,8 +72,9 @@ const CSS = `
 .ifh .card{position:absolute;left:50%;top:50%;z-index:4;will-change:transform,width,height;background:linear-gradient(140deg,rgba(255,255,255,.34),rgba(255,255,255,.06) 40%,color-mix(in srgb,var(--pu) 34%,transparent)),rgba(8,2,16,.3)}
 .ifh .card .in2{position:absolute;inset:var(--fr,10px);border-radius:calc(var(--cr,30px) - var(--fr,10px));overflow:hidden;background:#000}
 .ifh .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.ifh .card .ly{position:absolute;inset:0;isolation:isolate;transition:opacity .25s}
-.ifh .card .fz{filter:blur(22px) brightness(.8) saturate(.9);transform:scale(1.15)}
+.ifh .card .ly{position:absolute;inset:0;isolation:isolate}
+.ifh .card .ly:nth-child(3){background:#000}
+.ifh .card .fz{filter:blur(9px) brightness(.8) saturate(.9);transform:scale(1.15)}
 .ifh .card .tint{position:absolute;inset:0;background:linear-gradient(150deg,rgba(255,255,255,.28),transparent 45%,color-mix(in srgb,var(--pk) 40%,transparent)),color-mix(in srgb,var(--pu) 26%,transparent)}
 .ifh .card .clr{clip-path:circle(var(--lr,90px) at var(--sx,50%) var(--sy,40%))}
 .ifh .card .rg{position:absolute;left:0;top:0;width:calc(2*var(--lr,90px));aspect-ratio:1;border-radius:50%;transform:translate(calc(var(--sx,50%) - 50%),calc(var(--sy,40%) - 50%));box-shadow:inset 0 2px 3px rgba(255,255,255,.8),inset 0 -14px 34px -8px var(--pk),inset 0 0 0 1px rgba(255,255,255,.35),0 24px 50px rgba(0,0,0,.4)}
@@ -99,7 +100,7 @@ const CSS = `
 .ifh .pt .n{color:var(--tx);font-weight:700;margin-bottom:12px}
 .ifh .pt h2,.ifh .pt .tl{font:300 clamp(1.7rem,3.1vw,3.1rem)/1.14 var(--disp);letter-spacing:-.035em}
 .ifh .pt h2 em{font-style:normal;display:grid;font-size:1.5em;line-height:1.2;font-weight:500;letter-spacing:-.055em}
-.ifh .pt h2 em span{grid-area:1/1;opacity:0;transform:translateY(.25em);transition:opacity .5s,transform .6s}.ifh .pt h2 em span.on{opacity:1;transform:none}.ifh .pt h2 em .sr{transition:none}
+.ifh .pt h2 em span{grid-area:1/1;opacity:0;transform:translateY(.25em);transition:opacity .18s,transform 0s .2s}.ifh .pt h2 em span.on{opacity:1;transform:none;transition:opacity .5s .16s,transform .7s cubic-bezier(.16,.8,.2,1) .16s}.ifh .pt h2 em .sr{transition:none}
 .ifh .pt .p{color:var(--soft);margin:18px 0;max-width:54ch}
 .ifh .pt ul{display:flex;flex-wrap:wrap;gap:6px 26px;font-weight:600;font-size:.95rem;margin-bottom:26px}
 .ifh .pt ul.two{display:grid;grid-template-columns:auto auto;gap:6px 34px}
@@ -130,10 +131,15 @@ const CSS = `
 
 /* ---- logos move by themselves ---- */
 .ifh .brd{padding-inline:0;overflow:clip}.ifh .brd>h2,.ifh .brd>.sub{margin-inline:var(--pad)}
-.ifh .belt{margin:46px 0 0;padding:26px 0;border-radius:0;display:grid;gap:18px;overflow:hidden;cursor:grab;touch-action:pan-y;user-select:none}.ifh .belt:active{cursor:grabbing}
-.ifh .belt ul{display:flex;width:max-content;will-change:transform}
-.ifh .lg{flex:none;margin-right:18px;width:clamp(136px,13.5vw,196px);height:clamp(80px,7.6vw,108px);padding:16px;display:grid;place-items:center;border-radius:22px;background:#fff;color:#000}
+/* logos ride a wave, and each one is enlarged as it passes the glass lens */
+.ifh .brd{overflow:clip}
+.ifh .flow{--w:188px;--lens:318px;position:relative;height:430px;margin-top:8px;cursor:grab;touch-action:pan-y;user-select:none;-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}.ifh .flow:active{cursor:grabbing}
+.ifh .flow li{position:absolute;left:50%;top:50%;width:var(--w);height:calc(var(--w)*.58);margin:calc(var(--w)*-.29) 0 0 calc(var(--w)*-.5);will-change:transform,opacity}
+.ifh .lg{padding:calc(var(--w)*.09);display:grid;place-items:center;border-radius:calc(var(--w)*.13);background:#fff;color:#000}
 .ifh .lg img{width:auto;height:auto;pointer-events:none;max-width:100%;max-height:100%;min-height:0;object-fit:contain}.ifh .lg span{display:none;font-weight:700;text-align:center;line-height:1.2}
+.ifh .flow .far{filter:blur(3px)}
+.ifh .flow .eye{z-index:3;width:var(--lens);height:var(--lens);margin:calc(var(--lens)/-2);border-radius:50%;pointer-events:none;background:radial-gradient(circle at 30% 18%,rgba(255,255,255,.2),transparent 34%);box-shadow:inset 0 3px 5px rgba(255,255,255,.85),inset 0 -26px 54px -10px var(--pk),inset 0 0 0 1.5px rgba(255,255,255,.4),0 0 90px -10px var(--pu),0 34px 70px rgba(0,0,0,.5)}
+.ifh .now{position:relative;margin-top:-18px;text-align:center;font:300 clamp(1.15rem,2vw,1.8rem)/1.2 var(--disp);letter-spacing:-.04em;min-height:1.3em;transition:opacity .35s}
 /* ---- one roof: the words light up as you scroll ---- */
 .ifh .say{min-height:100vh;display:grid;place-content:center;text-align:center}
 .ifh .say h2{font-size:clamp(1.75rem,3.1vw,3.3rem);max-width:10.5em;margin-inline:auto}.ifh .say h2 span{opacity:.14}
@@ -141,13 +147,15 @@ const CSS = `
 
 /* ---- all divisions in one sheet of glass ---- */
 .ifh .idx .gl{margin-top:44px}
-.ifh .idx li{display:grid;grid-template-columns:132px 1fr 1.25fr 262px;gap:clamp(18px,2.6vw,44px);align-items:center;padding:18px clamp(16px,2vw,30px) 18px 18px;position:relative}
+.ifh .idx li{--f:0;position:relative;overflow:hidden;isolation:isolate;display:grid;grid-template-columns:1fr 1.15fr 300px;gap:clamp(18px,3vw,56px);align-items:center;min-height:178px;padding:26px 30px 26px clamp(22px,3vw,46px)}
 .ifh .idx li+li{border-top:1px solid var(--line)}
-.ifh .idx .im{display:block;aspect-ratio:4/3;overflow:hidden;border-radius:16px}.ifh .idx img{width:100%;height:100%;object-fit:cover;transition:scale .8s}
-.ifh .idx h3{font-size:clamp(1.15rem,1.75vw,1.7rem)}.ifh .idx p{color:var(--soft);font-size:.96rem}.ifh .idx small{display:block;margin-top:6px;font:500 .88rem/1.5 'Plus Jakarta Sans',sans-serif;letter-spacing:0;color:var(--tx)}
-.ifh .idx .go2{justify-content:flex-end;display:flex;align-items:center;gap:12px;font-weight:700;font-size:.92rem}.ifh .idx .go2:after{content:"";position:absolute;inset:0}
-.ifh .idx .go2 i{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:linear-gradient(115deg,var(--b1),var(--b2));box-shadow:inset 0 1px 0 rgba(255,255,255,.55)}.ifh .idx .go2 svg{width:18px}
-@media(hover:hover){.ifh .idx li:hover img{scale:1.08}.ifh .idx li:hover{background:rgba(255,255,255,.05)}}
+/* the photo waits behind frosted glass and clears as its row reaches the middle of the screen */
+.ifh .idx .im{position:absolute;z-index:-1;right:0;top:0;bottom:0;width:46%;overflow:hidden;opacity:calc(.12 + .88*var(--f));-webkit-mask-image:linear-gradient(90deg,transparent,rgba(0,0,0,.55) 45%,#000 80%);mask-image:linear-gradient(90deg,transparent,rgba(0,0,0,.55) 45%,#000 80%)}
+.ifh .idx img{width:100%;height:100%;object-fit:cover;transform:scale(calc(1.22 - .18*var(--f)))}
+.ifh .idx h3{font-size:clamp(1.3rem,2.15vw,2.1rem)}.ifh .idx p{color:var(--soft);font-size:.98rem}.ifh .idx small{display:block;margin-top:8px;font:500 .88rem/1.5 'Plus Jakarta Sans',sans-serif;letter-spacing:0;color:var(--tx)}
+.ifh .idx .go2{justify-content:flex-end;display:flex;align-items:center;gap:12px;font-weight:700;font-size:.92rem;text-shadow:0 1px 10px #000}.ifh .idx .go2:after{content:"";position:absolute;inset:0}
+.ifh .idx .go2 i{flex:none;display:grid;place-items:center;width:50px;height:50px;border-radius:50%;background:linear-gradient(115deg,var(--b1),var(--b2));box-shadow:inset 0 1px 0 rgba(255,255,255,.55);transform:scale(calc(.86 + .14*var(--f)))}.ifh .idx .go2 svg{width:18px}
+@media(hover:hover){.ifh .idx li{transition:background .4s}.ifh .idx li:hover{background:rgba(255,255,255,.06)}}
 .ifh .idx ul.gl>li:first-child{border-radius:28px 28px 0 0}.ifh .idx ul.gl>li:last-child{border-radius:0 0 28px 28px}
 .ifh .app{padding:clamp(22px,2.4vw,34px);display:flex;align-items:center;justify-content:space-between;gap:30px}.ifh .idx .app{margin-top:16px}
 .ifh .app p{max-width:58ch;margin-top:8px}.ifh .app .btn{flex:none}
@@ -175,8 +183,11 @@ const CSS = `
 @keyframes ifh-t{to{transform:translateX(-50%)}}
 
 /* ---- brand, creator or model ---- */
-.ifh .three{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:46px}
-.ifh .three article{display:flex;flex-direction:column;align-items:flex-start;padding:12px;border-radius:32px}
+.ifh .three{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:46px;perspective:1700px}
+/* three panes of a folding screen: they open flat, and their glass clears */
+.ifh .three .im:after{content:"";position:absolute;inset:0;opacity:var(--fr,0);background:linear-gradient(150deg,rgba(255,255,255,.3),transparent 45%,color-mix(in srgb,var(--pk) 45%,transparent)),color-mix(in srgb,var(--pu) 40%,rgba(8,2,16,.5))}
+.ifh .three .im img{transform:scale(calc(1.02 + .2*var(--fr,0)))}
+.ifh .three article{will-change:transform;display:flex;flex-direction:column;align-items:flex-start;padding:12px;border-radius:32px}
 .ifh .three .im{position:relative;width:100%;aspect-ratio:16/11;border-radius:22px;overflow:hidden}
 .ifh .three .tx{display:flex;flex:1;flex-direction:column;align-items:flex-start;gap:12px;padding:24px 16px 14px;width:100%}
 .ifh .three h3{font-size:clamp(1.3rem,1.9vw,1.85rem)}.ifh .three p{color:var(--soft);font-size:.96rem;margin-bottom:10px}.ifh .three .btn{margin-top:auto}
@@ -185,25 +196,35 @@ const CSS = `
 .ifh .last{padding-top:10px}.ifh .last .gl{border-radius:40px;padding:clamp(36px,6.5vw,104px) clamp(22px,6vw,100px);text-align:center;display:grid;justify-items:center;gap:24px}
 .ifh .last h2{font-size:clamp(1.9rem,4.6vw,4.4rem)}.ifh .last p{color:var(--soft);max-width:62ch}
 
-/* phones and tablets held upright: the card on top, the words in glass under it */
+.ifh .rise{will-change:transform,opacity}
+/* phones and tablets held upright: a big card, and a sheet of glass over its lower half */
 @media(max-width:900px) and (max-aspect-ratio:13/10){
- .ifh .jr{height:calc(100vh + 6.6*120vh)}
- .ifh .op{grid-template:auto auto minmax(0,1fr) auto auto auto/1fr;padding:84px 20px 14px;gap:10px;text-align:center;justify-items:center}
- .ifh .op .a{text-align:center}.ifh .op .disp span{font-size:clamp(1.45rem,7vw,3rem);max-width:13em}
- .ifh .op h1{font-size:clamp(.84rem,2.1vw,1.05rem);max-width:34ch}.ifh .op .slot{width:auto;height:100%}
- .ifh .op .ft{flex-direction:column;align-items:center;gap:14px;width:100%}.ifh .op .ft p{font-size:clamp(.84rem,2vw,1rem);line-height:1.5}
- .ifh .op .row{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;max-width:520px}.ifh .op .btn{min-height:52px;padding:8px 12px;font-size:.84rem}
- .ifh .pt,.ifh .pt.l,.ifh .pt.r{left:14px;right:14px;width:auto;max-width:620px;margin-inline:auto;top:calc(var(--zone,320px) + 14px);bottom:auto;padding:20px 18px;border-radius:26px;background:linear-gradient(140deg,rgba(255,255,255,.14),rgba(255,255,255,.02) 45%),rgba(8,2,16,.5);-webkit-backdrop-filter:blur(20px) saturate(1.6);backdrop-filter:blur(20px) saturate(1.6);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 0 0 1px rgba(255,255,255,.1),inset 0 -30px 50px -30px var(--b1)}
- .ifh .pt .n{margin-bottom:4px;font-size:.9rem}.ifh .pt h2,.ifh .pt .tl{font-size:clamp(1.22rem,5.6vw,2.1rem)}.ifh .pt .p{margin:10px 0;font-size:clamp(.9rem,2.1vw,1.05rem);line-height:1.5}.ifh .pt ul{gap:2px 16px;font-size:.84rem;margin-bottom:14px}.ifh .pt .btn{min-height:50px;width:100%}
- .ifh .bad{justify-content:center;font-size:.76rem;gap:2px 16px;margin:0}
- .ifh .path{bottom:6px}.ifh .path button{font-size:0;height:24px;padding:0}
- .ifh .card .tag{padding:8px 12px;font-size:.78rem;left:8px;right:8px;bottom:8px}.ifh .card .tag b{font-size:.92rem}
- .ifh .ev{left:14px;right:14px;width:auto;bottom:18px}.ifh .ev .tt p{font-size:.94rem}.ifh .ev .btn{width:100%}
+ .ifh .jr{height:calc(100vh + 6.6*125vh)}
+ .ifh .op{z-index:5;display:flex;flex-direction:column;align-items:center;text-align:center;padding:78px 16px 12px;pointer-events:none}.ifh .op a{pointer-events:auto}
+ .ifh .op h1{font-size:clamp(.8rem,2.1vw,1.05rem);line-height:1.4;max-width:34ch}
+ .ifh .op .disp span{max-width:12.5em;font-size:clamp(1.5rem,min(7.6vw,5svh),3.2rem);line-height:1.12}.ifh .op .a{text-align:center;margin-top:8px}.ifh .op .b{margin-bottom:14px;text-shadow:0 2px 24px rgba(0,0,0,.65)}
+ .ifh .op .slot{flex:1;width:100%;min-height:40px;aspect-ratio:auto}
+ .ifh .op .ft,.ifh .pt,.ifh .pt.l,.ifh .pt.r{background:linear-gradient(140deg,rgba(255,255,255,.16),rgba(255,255,255,.03) 45%),rgba(8,2,16,.62);-webkit-backdrop-filter:blur(11px) saturate(1.5);backdrop-filter:blur(11px) saturate(1.5);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 0 0 1px rgba(255,255,255,.1),inset 0 -30px 50px -30px var(--b1);border-radius:30px}
+ .ifh .op .ft{flex-direction:column;align-items:stretch;gap:12px;width:100%;max-width:620px;padding:16px 14px 12px}.ifh .op .ft p{max-width:none;color:rgba(255,255,255,.88);font-size:clamp(.8rem,min(3.45vw,2.1svh),1.02rem);line-height:1.48}
+ .ifh .op .row{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ifh .op .btn{min-height:50px;padding:7px 10px;font-size:clamp(.78rem,3.4vw,.92rem)}
+ .ifh .bad{justify-content:center;font-size:clamp(.66rem,2.9vw,.82rem);gap:2px 14px;margin:9px 0 0}
+ .ifh .pt,.ifh .pt.l,.ifh .pt.r{left:8px;right:8px;top:auto;bottom:7px;width:auto;max-width:640px;margin-inline:auto;padding:20px 16px 9px 18px}
+ .ifh .pt .n{margin-bottom:5px;font-size:.88rem}.ifh .pt h2,.ifh .pt .tl{font-size:clamp(1.3rem,min(6.2vw,4.2svh),2.3rem)}.ifh .pt .p{margin:9px 0 12px;font-size:clamp(.88rem,min(3.75vw,2.35svh),1.08rem);line-height:1.5;color:rgba(255,255,255,.88)}.ifh .pt ul{gap:2px 16px;font-size:clamp(.8rem,3.4vw,.95rem);margin-bottom:13px}
+ .ifh .pt .btn,.ifh .ev .btn{min-height:52px;width:100%;padding-inline:12px;font-size:clamp(.8rem,3.6vw,.95rem)}
+ .ifh .card .fz{filter:none}.ifh .card,.ifh .gh{-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 0 0 1px rgba(255,255,255,.14)}.ifh .gh img{filter:none;opacity:.6}
+ .ifh .ly .fz,.ifh .ly .clr{top:-15%;height:118%}.ifh .op .ft p{text-wrap:balance}
+ /* the progress line sits just under the menu */
+ .ifh .path{top:74px;bottom:auto;width:min(46vw,260px)}.ifh .path button{font-size:0;height:22px;padding:0}
+ .ifh .tag,.ifh .card .tag{top:10px;bottom:auto;left:10px;right:auto;padding:8px 14px;font-size:.78rem;-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(10,2,18,.72)}.ifh .card .tag b{font-size:.94rem}
+ .ifh .top{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(0,0,0,.78);font-size:.74rem}
+ .ifh .ev{left:8px;right:8px;width:auto;max-width:640px;margin-inline:auto;bottom:7px;padding:20px 16px 9px 18px;border-radius:30px}.ifh .ev .tt p{font-size:clamp(.88rem,3.75vw,1.05rem);line-height:1.5;margin-top:8px}.ifh .ev .btn{margin-top:14px}.ifh .ev .n{margin-bottom:5px}
 }
-@media(max-height:700px) and (max-width:900px) and (max-aspect-ratio:13/10){.ifh .op{padding-top:74px;gap:7px}.ifh .op .ft p{font-size:.78rem;line-height:1.42}.ifh .bad{font-size:.66rem;gap:2px 12px}.ifh .pt{padding:14px 16px!important}.ifh .pt .p{font-size:.84rem;line-height:1.42;margin:7px 0}.ifh .pt ul{margin-bottom:9px;font-size:.78rem}.ifh .pt .btn{min-height:46px}.ifh .top{font-size:.6rem}.ifh .card .tag{font-size:.68rem;padding:6px 9px}.ifh .card .tag b{font-size:.74rem}}
+/* room beside the main button for the round WhatsApp button */
+@media(max-width:700px) and (max-aspect-ratio:13/10){.ifh .pt .btn,.ifh .ev .btn,.ifh .sec .three .btn{width:calc(100% - 58px)}}
+@media(max-height:560px) and (max-width:900px) and (max-aspect-ratio:13/10){.ifh .op{padding-top:74px}.ifh .op h1{font-size:.74rem}.ifh .op .disp span{font-size:1.32rem}.ifh .op .b{margin-bottom:8px}.ifh .op .ft{padding:11px 12px 10px;gap:9px}.ifh .op .ft p{font-size:.735rem;line-height:1.4}.ifh .op .btn{min-height:44px;font-size:.76rem}.ifh .bad{margin-top:6px;font-size:.64rem}.ifh .pt{padding-top:14px!important}.ifh .pt .p{font-size:.84rem;line-height:1.42;margin:6px 0 9px}.ifh .pt ul{margin-bottom:9px}}
 /* phones held sideways */
 @media(max-height:520px) and (min-aspect-ratio:13/10){
- .ifh .op{padding:60px var(--pad) 14px}.ifh .op h1{display:block;font-size:.8rem}.ifh .op .ft p{font-size:.72rem;line-height:1.4}.ifh .op .disp span{font-size:3.3vw}.ifh .op .btn{min-height:42px;padding:6px 16px;font-size:.78rem}
+ .ifh .op{padding:78px var(--pad) 10px;grid-template-columns:1fr 27vh 1fr}.ifh .op .ft{gap:20px}.ifh .op .row{gap:8px}.ifh .op h1{display:block;font-size:.8rem}.ifh .op .ft p{font-size:.72rem;line-height:1.4}.ifh .op .disp span{font-size:3.3vw}.ifh .op .btn{min-height:42px;padding:6px 16px;font-size:.78rem}
  .ifh .pt{top:56px;bottom:26px;width:50vw}.ifh .pt .n{margin-bottom:2px;font-size:.82rem}.ifh .pt h2,.ifh .pt .tl{font-size:1.2rem}.ifh .pt .p{font-size:.8rem;line-height:1.4;margin:7px 0}.ifh .pt ul{font-size:.76rem;margin-bottom:9px}.ifh .pt .btn,.ifh .ev .btn{min-height:40px;font-size:.82rem}
  .ifh .path{bottom:2px}.ifh .path button{font-size:0;height:20px;padding:0}
  .ifh .ev{padding:16px 20px;bottom:12px;width:min(480px,60vw)}.ifh .ev h3{font-size:1.3rem}.ifh .ev .tt p{font-size:.82rem;margin-top:5px}.ifh .ev .btn{margin-top:10px}
@@ -211,18 +232,28 @@ const CSS = `
 @media(max-width:900px){
  .ifh .sec{padding-inline:20px}.ifh .brd{padding-inline:0}.ifh .brd>h2,.ifh .brd>.sub{margin-inline:20px}
  .ifh .say{min-height:92vh}
- .ifh .idx li{grid-template-columns:84px 1fr auto;gap:6px 16px;padding:18px 14px;align-items:start}.ifh .idx .go2{grid-area:1/3}.ifh .idx h3{grid-area:1/2}.ifh .idx .im{grid-area:1/1/3/2;aspect-ratio:3/4;border-radius:14px}.ifh .idx p{grid-area:2/2/3/4;font-size:.9rem;line-height:1.5}.ifh .idx .go2 span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.ifh .idx .go2 i{width:40px;height:40px}
+ .ifh .idx .gl{margin-top:30px}
+ .ifh .idx li{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:10px;min-height:min(96vw,500px);padding:22px 18px 22px}
+ .ifh .idx .im{width:100%;bottom:36%;opacity:calc(.3 + .7*var(--f));-webkit-mask-image:linear-gradient(180deg,#000 55%,transparent);mask-image:linear-gradient(180deg,#000 55%,transparent)}
+ .ifh .idx h3{font-size:clamp(1.45rem,6.8vw,2.2rem);padding-right:60px;text-shadow:0 2px 18px rgba(0,0,0,.8)}.ifh .idx small{font-size:.86rem;margin-top:5px}.ifh .idx p{font-size:.95rem;line-height:1.55}
+ .ifh .idx .go2{position:static}.ifh .idx .go2 i{position:absolute;right:16px;top:16px;width:46px;height:46px}.ifh .idx .go2{order:0!important;font-size:0;height:0}
  .ifh .app{flex-direction:column;align-items:stretch;gap:18px}
  .ifh .aca{grid-template-columns:1fr}.ifh .aca .gl{position:relative;top:0}.ifh .aca li{font-size:clamp(1.45rem,6.6vw,2.6rem);padding:15px 0}
  .ifh .car{height:min(52vh,400px);margin-top:34px}.ifh .car a{margin-left:calc(min(52vh,400px)*-.36)}
- .ifh .belt{gap:12px}.ifh .lg{margin-right:12px}
+ .ifh .flow{--w:124px;--lens:212px;height:290px;margin-top:0}
+ .ifh .gl:not(.card,.gh){-webkit-backdrop-filter:blur(11px) saturate(1.5);backdrop-filter:blur(11px) saturate(1.5)}.ifh .car .gl,.ifh .three .gl{-webkit-backdrop-filter:none;backdrop-filter:none}.ifh .flow .far{display:none}
+ .ifh .fo{filter:none;transform:translateY(26px)}
+ .ifh h2{font-size:clamp(1.7rem,7.4vw,3rem)}.ifh .sec{padding-block:clamp(72px,12vh,120px)}
  .ifh .faq{grid-template-columns:1fr}
- .ifh .three{grid-template-columns:1fr;gap:14px;margin-top:34px}.ifh .three article{border-radius:28px}.ifh .three .tx{padding:20px 10px 8px}.ifh .three .im{aspect-ratio:16/10}
+ /* a deck: each card slides over the one before */
+ .ifh .three{display:block;perspective:none;margin-top:30px}.ifh .three article{position:sticky;top:78px;margin-bottom:18px;border-radius:30px;transform-origin:50% 0;background-color:#0d0518}
+ .ifh .three .im{aspect-ratio:auto;height:min(31svh,250px)}.ifh .three .tx{padding:18px 10px 8px;gap:9px}.ifh .three h3{font-size:clamp(1.35rem,6.2vw,2.1rem)}.ifh .three p{font-size:.94rem;line-height:1.55;margin-bottom:6px}
  .ifh .last{padding-bottom:70px}
 }
 @media(max-width:560px){.ifh .sec .btn{width:100%}}
+@media(max-height:520px) and (min-aspect-ratio:13/10) and (max-width:760px){.ifh .op .ft .row{flex-direction:column}.ifh .op .ft p{max-width:none;font-size:.7rem}.ifh .op .btn{min-height:38px}}
 @media(max-height:720px) and (min-width:901px){.ifh .pt .p{margin:12px 0}.ifh .pt ul{margin-bottom:16px}.ifh .pt h2,.ifh .pt .tl{font-size:clamp(1.5rem,2.5vw,2.4rem)}.ifh .op .ft p{font-size:.88rem;line-height:1.5}}
-@media(prefers-reduced-motion:reduce){.ifh *{transition-duration:.01s!important;animation:none!important}.ifh .fo{opacity:1;filter:none;transform:none}.ifh .say h2 span,.ifh .aca li{opacity:1!important}}
+@media(prefers-reduced-motion:reduce){.ifh *{transition-duration:.01s!important;animation:none!important}.ifh .fo{opacity:1;filter:none;transform:none}.ifh .say h2 span,.ifh .aca li{opacity:1!important}.ifh .idx li{--f:.8}}
 `;
 
 const DIVS = [
@@ -347,7 +378,7 @@ const FRAG = "precision mediump float; varying vec4 v; void main(){ gl_FragColor
 function makeRibbon(canvas) {
   const gl = canvas.getContext("webgl", { antialias: true, alpha: true, powerPreference: "low-power" });
   if (!gl) return null; // very old device: the page simply stays black behind the glass
-  const small = innerWidth < 900, S = small ? 90 : 170, N = 150;
+  const small = innerWidth < 900, S = small ? 64 : 170, N = 150;
   const pts = new Float32Array(S * N * 3), ix = new Uint16Array(S * (N - 1) * 2);
   let p = 0, q = 0;
   for (let s = 0; s < S; s++) {
@@ -366,7 +397,7 @@ function makeRibbon(canvas) {
   gl.uniform3fv(u.C0, rgb(BRAND.pink)); gl.uniform3fv(u.C1, rgb(BRAND.purple));
   gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.clearColor(0, 0, 0, 0);
   return (o) => {
-    const d = Math.min(devicePixelRatio || 1, 1.5), w = Math.round(canvas.clientWidth * d), h = Math.round(canvas.clientHeight * d);
+    const d = Math.min(devicePixelRatio || 1, innerWidth < 900 ? 1.25 : 1.5), w = Math.round(canvas.clientWidth * d), h = Math.round(canvas.clientHeight * d);
     if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; gl.viewport(0, 0, w, h); }
     gl.clear(gl.COLOR_BUFFER_BIT);
     if (o.G < 0.01) return;
@@ -392,40 +423,43 @@ export default function InfluservHome() {
 
   useEffect(() => {
     const el = root.current, q = (s) => el.querySelector(s), qa = (s) => [...el.querySelectorAll(s)];
-    const cl = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), sm = (t) => t * t * (3 - 2 * t), mix = (a, b, t) => a + (b - a) * t;
+    const cl = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), sm = (t) => t * t * t * (t * (6 * t - 15) + 10), mix = (a, b, t) => a + (b - a) * t;
     const step = (v, rest) => { const f = Math.floor(v); return f + sm(cl((v - f - rest) / (1 - 2 * rest))); }; // moves, then rests at each stop
     const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: 0.25 });
     qa(".fo").forEach((n) => io.observe(n));
 
-    const draw = makeRibbon(cv.current), jr = q(".jr"), st = q(".jr .st"), op = q(".op"), slot = q(".slot"), card = q(".card"), path = q(".path"), ev = q(".ev"), feed = q(".fd");
+    const draw = makeRibbon(cv.current), jr = q(".jr"), st = q(".jr .st"), op = q(".op"), slot = q(".slot"), card = q(".card"), nm = q(".nm"), path = q(".path"), ev = q(".ev"), feed = q(".fd");
     const layers = qa(".card .ly"), pts = qa(".pt"), gh = qa(".gh"), posts = qa(".po").map((n) => [...n.children].map((r) => [r, r.firstChild])), people = qa(".car a"), words = qa(".say h2 span"), lines = qa(".aca li"), say = q(".say h2");
-    const later = qa("[data-k]").map((n) => ({ n, v: [+n.dataset.k, +n.dataset.g, +(n.dataset.x || 0)] }));
+    const rows3 = qa(".idx li"), folds = qa(".three article"), rises = qa(".rise").map((n) => ({ n, y: 0, p: -1 })), later = qa("[data-k]").map((n) => ({ n, v: [+n.dataset.k, +n.dataset.g, +(n.dataset.x || 0)] }));
     const ptr = { x: 0, y: 0, sx: 0, sy: 0 }, lens = { on: false, x: 0.5, y: 0.4, sx: 0.5, sy: 0.4 };
-    let keys = [], W = 0, H = 0, spin = 0, wide = true;
+    let keys = [], W = 0, H = 0, spin = 0, wide = true, peek = 0.3, lite = false; // lite: phones skip the heavy blur effects, so everything stays smooth
 
     // where the card is at each stop: x, y (from the centre), width, height, corner, frame, tilt
     const measure = () => {
-      W = st.clientWidth; H = st.clientHeight; wide = W > 900 || W > H * 1.3;
+      W = st.clientWidth; H = st.clientHeight; wide = W > 900 || W > H * 1.3; lite = W <= 900 || matchMedia("(pointer: coarse)").matches;
       const a = slot.getBoundingClientRect(), b = st.getBoundingClientRect();
-      const z = H * (H < 700 ? 0.37 : 0.41), fit = wide ? 1 : H < 700 ? 0.74 : 0.84; el.style.setProperty("--zone", z + "px");
-      const first = [a.left - b.left + a.width / 2 - W / 2, a.top - b.top + a.height / 2 - H / 2, a.width * fit, a.height * fit, wide ? 30 : 22, wide ? 10 : 7, wide ? -3 : -2];
-      const at = (x, h, r, c, tilt) => wide ? [x * W, -0.015 * H, Math.min(h * r, 0.4) * H, h * H, c, 11, tilt] : [0, -0.5 * H + 74 + (z - 74) / 2, (z - 74) * Math.min(r + 0.06, 0.78), z - 74, c * 0.66, 7, tilt * 0.6];
+      const A = op.querySelector(".a").getBoundingClientRect().bottom - b.top + 12, ah = H - A - 22; // phones: the card fills the space under the first words
+      const first = wide ? [a.left - b.left + a.width / 2 - W / 2, a.top - b.top + a.height / 2 - H / 2, a.width, a.height, 30, 10, -3] : [0, A + ah / 2 - H / 2, Math.min(W * 0.84, ah * 0.92), ah, 30, 8, -1.5];
+      peek = cl((op.querySelector(".b").getBoundingClientRect().top - b.top - A) / 2 / ah, 0.12, 0.34); // phones: the clear circle stays in the part of the card you can see
+      const at = (x, h, r, c, tilt) => { if (wide) return [x * W, -0.015 * H, Math.min(h * r, 0.4) * H, h * H, c, 11, tilt]; const ch = Math.round(H * 0.58); return [0, 88 + ch / 2 - H / 2, Math.round(Math.min(ch * (r < 0.6 ? 0.54 : 0.78), W * 0.84)), ch, c * 0.86, 8, tilt * 0.6]; };
       keys = [first, at(0.235, 0.7, 0.8, 34, 3), at(-0.235, 0.7, 0.74, 34, -3), at(0.22, 0.56, 0.74, 32, 0), at(-0.235, 0.77, 0.49, 50, -4), [0, 0, W + 2, H + 2, 0, 0, 0]];
     };
 
     const journey = (p) => {
-      const t = p * LEN, u = step(Math.min(t, 5), 0.24), a = Math.min(4, Math.floor(u)), f = u - a, k = keys[a].map((v, i) => mix(v, keys[a + 1][i], f));
-      const turning = a >= 1 && a <= 3 ? (f < 0.5 ? f : f - 1) * 180 : 0, flat = 1 - cl(u - 4);
+      const t = p * LEN, u = step(Math.min(t, 5), 0.15), a = Math.min(4, Math.floor(u)), f = u - a, k = keys[a].map((v, i) => mix(v, keys[a + 1][i], f)), end = sm(cl((t - LEN + 0.42) / 0.42)); // at the end the full screen becomes a card again and lets go
+      k[2] *= 1 - 0.1 * end; k[3] *= 1 - 0.12 * end; k[4] += 44 * end; k[5] += 10 * end; ev.style.translate = `0 ${-end * H * 0.05}px`;
+      const turning = Math.sin(3.1416 * f) * [10, -38, 38, -38, 0][a],  flat = 1 - cl(u - 4);
       card.style.width = k[2] + "px"; card.style.height = k[3] + "px"; card.style.borderRadius = k[4] + "px";
       card.style.setProperty("--fr", k[5] + "px"); card.style.setProperty("--cr", k[4] + "px");
       card.style.transform = `translate(-50%,-50%) translate(${k[0]}px,${k[1]}px) rotateY(${turning + ptr.sx * 9 * flat}deg) rotateX(${-ptr.sy * 7 * flat}deg) rotate(${k[6]}deg)`;
       // what is inside the card
-      const now = u < 2.5 ? 0 : u < 3.5 ? 1 : 2;
-      layers.forEach((l, i) => { l.style.opacity = i === 3 ? cl((u - 4.04) * 5) : i === now ? 1 : 0; });
+      // each picture melts in over the one before, so the card is never empty
+      const melt = [1, sm(cl((u - 2.2) * 1.7)), sm(cl((u - 3.2) * 1.7)), sm(cl((u - 4.02) * 3)), 0];
+      layers.forEach((l, i) => { l.style.opacity = melt[i]; l.style.visibility = melt[i] > 0.002 && melt[i + 1] < 0.998 ? "visible" : "hidden"; }); // a covered picture is switched off, which saves the phone work
       const diag = Math.hypot(k[2], k[3]);
       card.style.setProperty("--lr", (u < 1 ? mix(0.15, 0.24, u) : mix(0.24, 1.1, cl((u - 1) * 2.2))) * diag + "px");
-      card.querySelector(".nm").style.opacity = u > 1.5 ? 1 : 0;
+      nm.style.opacity = sm(cl((u - 1.3) * 2)) * (1 - cl((u - 2.08) * 5));
       feed.style.transform = `translateY(${-cl((t - 3.7) / 1) * Math.max(0, feed.scrollHeight - k[3])}px)`;
       // cards that fan out behind it at casting
       const fan = sm(cl(1 - Math.abs(u - 3) * 2.2));
@@ -435,15 +469,16 @@ export default function InfluservHome() {
         g.style.transform = `translate(-50%,-50%) translate(${k[0] + s * k[2] * (wide ? 0.4 : 0.44) * fan}px,${k[1] + Math.abs(s) * k[3] * 0.05 * fan}px) rotate(${s * 8 * fan}deg)`;
       });
       // words
-      const o0 = cl(1 - u * 2.6); op.style.opacity = o0; op.style.filter = o0 < 1 ? `blur(${(1 - o0) * 16}px)` : "none"; op.style.visibility = o0 ? "visible" : "hidden";
-      pts.forEach((n, i) => { const d = Math.abs(u - i - 1), o = cl(1 - d * 2.5); n.style.opacity = o; n.style.filter = o < 1 ? `blur(${(1 - o) * 16}px)` : "none"; n.style.pointerEvents = o > 0.6 ? "" : "none"; n.style.visibility = o ? "visible" : "hidden"; });
-      const oe = cl((u - 4.75) * 4); ev.style.opacity = oe; ev.style.visibility = oe ? "visible" : "hidden";
+      const o0 = 1 - sm(cl(u * 2.3)), soft2 = (n, o) => { if (o < 0.003 && n.style.visibility === "hidden") return; n.style.opacity = o; n.style.visibility = o > 0.003 ? "visible" : "hidden"; if (!lite) n.style.filter = o < 0.995 ? `blur(${(1 - o) * 9}px)` : "none"; };
+      soft2(op, o0); op.style.transform = `translateY(${-u * 70}px)`;
+      pts.forEach((n, i) => { const d = u - i - 1, o = 1 - sm(cl((Math.abs(d) - 0.06) * 1.6)); soft2(n, o); n.style.transform = `translateY(${-d * (wide ? 90 : 46)}px)`; n.style.pointerEvents = o > 0.6 ? "" : "none"; });
+      const oe = sm(cl((u - 4.5) * 2.1)); ev.style.opacity = oe; ev.style.transform = `translateY(${(1 - oe) * 46}px)`; ev.style.visibility = oe ? "visible" : "hidden";
       path.style.opacity = Math.min(cl((u - 0.5) * 3), cl((4.6 - u) * 3)); path.style.visibility = path.style.opacity > 0 ? "visible" : "hidden"; path.style.setProperty("--go", cl((u - 0.5) / 5));
       setSg(Math.round(u));
       // event photos
       const P = step(cl((t - 5.15) / (LEN - 5.3)) * (XP.length - 1), 0.2);
       posts.forEach((ribs, i) => ribs.forEach(([r, inner], n) => {
-        const m = i ? sm(cl((P - i + 1) * 1.7 - n * 0.1)) : 1;
+        const m = i ? sm(cl((P - i + 1) * 1.55 - n * 0.075)) : 1;
         r.style.transform = `translateY(${(1 - m) * 100}%)`; inner.style.transform = `translate(${(1 - m) * (n % 2 ? 60 : -60)}px,${-(1 - m) * 100}%)`; r.style.setProperty("--f", 1 - m);
       }));
       setXi(Math.round(P));
@@ -455,36 +490,49 @@ export default function InfluservHome() {
       people.forEach((n, i) => {
         const g = (i - spin) * gap, z = Math.cos(g), far = (1 - z) / 2;
         n.style.transform = `translateX(${Math.sin(g) * R}px) rotateY(${-Math.sin(g) * 42}deg) scale(${1 - far * 0.52})`;
-        n.style.zIndex = Math.round(z * 50) + 50; n.style.filter = far > 0.01 ? `blur(${far * 9}px) brightness(${1 - far * 0.65})` : "none";
+        n.style.zIndex = Math.round(z * 50) + 50; if (lite) n.style.opacity = 1 - far * 0.72; else n.style.filter = far > 0.01 ? `blur(${far * 9}px) brightness(${1 - far * 0.65})` : "none";
       });
     };
 
-    let raf = 0, last = 0, dirty = true, flow = scrollY, pos = -1, leg = [0, 0], t0 = performance.now();
+    let raf = 0, last = 0, dirty = true, ride = scrollY, pos = -1, leg = [0, 0], t0 = performance.now();
     const frame = (now) => {
       raf = 0;
       const dt = Math.min(0.05, (now - last) / 1000); last = now;
-      const k = calm ? 1 : 1 - Math.exp(-dt * SCROLL.follow), vh = innerHeight, box = el.getBoundingClientRect(), s = calm ? 0 : (now - t0) / 1000;
+      const k = calm ? 1 : 1 - Math.exp(-dt * (lite ? SCROLL.touch : SCROLL.follow)), vh = innerHeight, box = el.getBoundingClientRect(), s = calm ? 0 : (now - t0) / 1000;
       if (box.bottom > 0 && box.top < vh && !document.hidden) {
         if (dirty) measure();
         if (!calm) { ptr.sx += (ptr.x - ptr.sx) * k * 0.5; ptr.sy += (ptr.y - ptr.sy) * k * 0.5; }
         const r = jr.getBoundingClientRect(), to = cl(-r.top / Math.max(1, r.height - H)), seen = r.bottom > 0;
         if (seen || dirty || pos !== to) { pos = pos < 0 || !seen || Math.abs(to - pos) < 0.00005 ? to : mix(pos, to, k); leg = journey(pos); }
         if (seen && pos * LEN < 2) { // the clear circle drifts until you move over the card
-          const tx = lens.on ? lens.x : 0.5 + 0.2 * Math.sin(s * 0.7), ty = lens.on ? lens.y : 0.42 + 0.16 * Math.sin(s * 0.5 + 1);
+          const tx = lens.on ? lens.x : 0.5 + 0.2 * Math.sin(s * 0.7), ty = lens.on ? lens.y : wide ? 0.42 + 0.16 * Math.sin(s * 0.5 + 1) : mix(peek, 0.3, cl(pos * LEN)) + 0.03 * Math.sin(s * 0.5 + 1);
           lens.sx = mix(lens.sx, tx, k); lens.sy = mix(lens.sy, ty, k); const c = layers[0];
           c.style.setProperty("--sx", lens.sx * c.clientWidth + "px"); c.style.setProperty("--sy", lens.sy * c.clientHeight + "px");
         }
         const i = ring.current.i; if (dirty || Math.abs(spin - i) > 0.0005) { spin = Math.abs(spin - i) < 0.001 || calm ? i : mix(spin, i, k * 0.6); spinRing(); }
-        if (!calm) {
+        if (!calm && r.bottom < vh * 1.5) {
           const top = say.getBoundingClientRect().top; if (top < vh && top > -vh) { const n = cl((vh * 0.82 - top) / (vh * 0.5)) * (words.length + 2); words.forEach((w, i) => { w.style.opacity = 0.14 + 0.86 * cl((n - i) / 2); }); }
           if (lines[0].getBoundingClientRect().top < vh) lines.forEach((l) => { const b = l.getBoundingClientRect(); l.style.opacity = 0.2 + 0.8 * sm(cl(1.35 - Math.abs(b.top + b.height / 2 - vh * 0.5) / (vh * 0.2))); });
+        }
+        const below = r.bottom < vh * 1.5; // the sections under the journey only work when you are near them
+        if (!calm && below) {
+          // rows of divisions: the one in the middle of the screen clears
+          if (rows3[0].getBoundingClientRect().top < vh * 1.2) rows3.forEach((n) => { const b = n.getBoundingClientRect(); if (b.bottom > -80 && b.top < vh + 80) n.style.setProperty("--f", sm(cl(1.3 - Math.abs(b.top + b.height / 2 - vh * (wide ? 0.52 : 0.46)) / (vh * (wide ? 0.3 : 0.36)))).toFixed(3)); });
+          // folding screen on a computer, a deck of cards on a phone
+          const box3 = folds[0].parentNode.getBoundingClientRect();
+          if (box3.top < vh * 1.2 && box3.bottom > -vh) {
+            if (W > 900) { const o = sm(cl((vh * 1.02 - box3.top) / (vh * 0.72))); folds.forEach((n, i) => { n.style.transformOrigin = ["100% 50%", "50% 50%", "0% 50%"][i]; n.style.transform = `rotateY(${[58, 0, -58][i] * (1 - o)}deg) scale(${i === 1 ? 0.9 + 0.1 * o : 1})`; n.style.opacity = 1; n.style.setProperty("--fr", (1 - o).toFixed(3)); }); }
+            else folds.forEach((n, i) => { const nx = folds[i + 1], me = n.getBoundingClientRect(), o = sm(cl((vh * 0.98 - me.top) / (vh * 0.6))), t = nx ? sm(cl(1 - (nx.getBoundingClientRect().top - 78) / (vh * 0.75))) : 0; n.style.transform = `scale(${1 - t * 0.08})`; n.style.opacity = 1 - t * 0.75; n.style.setProperty("--fr", Math.max(1 - o, t * 0.8).toFixed(3)); });
+          }
+          // big panes of glass float up as they enter, tied to your scroll
+          rises.forEach((r) => { const top = r.n.getBoundingClientRect().top - r.y; if (top > vh * 1.3 && r.p === 0) return; const p = sm(cl((vh * 1.04 - top) / (vh * 0.5))); if (Math.abs(p - r.p) < 0.0005) return; r.p = p; r.y = (1 - p) * 70; r.n.style.transform = p === 1 ? "none" : `translateY(${r.y}px) scale(${0.95 + 0.05 * p})`; r.n.style.opacity = 0.15 + 0.85 * p; });
         }
         dirty = false;
         if (draw) {
           let a = RIB[leg[0]], b = RIB[leg[0] + 1], m = leg[1];
-          later.forEach((l, n) => { const top = l.n.getBoundingClientRect().top; if (top < vh) { a = n ? later[n - 1].v : RIB[5]; b = l.v; m = cl(1 - top / vh); } });
-          flow = mix(flow, scrollY, k); const big = W > 900;
-          draw({ T: s + flow * 0.0022 + 4, K0: a[0], K1: b[0], M: m, G: mix(a[1], b[1], m) * (big ? 1 : 0.6), X: wide ? mix(a[2], b[2], m) : 0, x: ptr.sx, y: -ptr.sy });
+          if (below) later.forEach((l, n) => { const top = l.n.getBoundingClientRect().top; if (top < vh) { a = n ? later[n - 1].v : RIB[5]; b = l.v; m = cl(1 - top / vh); } });
+          ride = mix(ride, scrollY, k); const big = W > 900;
+          draw({ T: s + ride * 0.0022 + 4, K0: a[0], K1: b[0], M: m, G: mix(a[1], b[1], m) * (big ? 1 : 0.6), X: wide ? mix(a[2], b[2], m) : 0, x: ptr.sx, y: -ptr.sy });
         }
       }
       if (!calm) raf = requestAnimationFrame(frame);
@@ -515,15 +563,23 @@ export default function InfluservHome() {
     const soft = !calm && matchMedia("(hover:hover) and (pointer:fine)").matches;
     if (soft) { addEventListener("wheel", wheel, { passive: false }); addEventListener("pointerdown", halt); addEventListener("keydown", halt); }
 
-    /* ---- logos: move by themselves, and follow your hand ---- */
-    const belt = q(".belt"), rows = qa(".belt ul").map((n, i) => ({ n, dir: i ? 1 : -1, x: 0 })); let bf = 0, bl = 0, bv = false, grab = null;
+    /* ---- logos: ride a wave, slow down in the lens, and follow your hand ---- */
+    const flow = q(".flow"), near = qa(".flow .lg:not(.far)"), far = qa(".flow .far"), label = q(".now"), N = near.length; let bf = 0, bl = 0, bv = false, grab = null, off = 0, vel = 0, shown = -1, tw = 188;
     const run = (now) => {
-      const dt = Math.min(0.05, (now - bl) / 1000); bl = now;
-      rows.forEach((r) => { const w = r.n.scrollWidth / 3; if (!grab && !calm) r.x += r.dir * SCROLL.logos * dt; r.x = ((r.x % w) - w) % w; r.n.style.transform = `translate3d(${r.x}px,0,0)`; });
+      const dt = Math.min(0.05, (now - bl) / 1000), FW = flow.clientWidth, gap = tw * 1.3, amp = FW > 900 ? 46 : 24, T = now / 1000; bl = now;
+      if (!grab) { off += (calm ? 0 : SCROLL.logos * (1 - 0.9 * Math.cos(6.2832 * off))) * dt + vel * dt; vel *= Math.exp(-dt * 2.6); } // glides from logo to logo, never stops dead
+      const place = (n, i, o, back) => {
+        let x = ((i - o) % N + N) % N; if (x > N / 2) x -= N; const px = x * gap * (back ? 0.72 : 1);
+        if (Math.abs(px) > FW / 2 + tw) { n.style.visibility = "hidden"; return x; }
+        const c = back ? 0 : Math.exp(-(x * x) / 0.34), w = Math.sin((px / FW) * 5.2 + T * (back ? -0.35 : 0.45) + (back ? 2 : 0)) * amp * (back ? 2.5 : 1) * (1 - c);
+        n.style.visibility = "visible"; n.style.transform = `translate3d(${px}px,${w}px,0) rotate(${Math.cos((px / FW) * 5.2 + T * 0.45) * (1 - c) * (back ? -5 : 5)}deg) scale(${back ? 0.5 : 0.8 + 0.5 * c})`; n.style.opacity = back ? 0.2 : 0.5 + 0.5 * c; n.style.zIndex = back ? 0 : c > 0.4 ? 2 : 1; return x;
+      };
+      near.forEach((n, i) => place(n, i, off)); far.forEach((n, i) => place(n, i + 0.5, -off * 0.6 - 4, true));
+      const at = ((Math.round(off) % N) + N) % N; if (at !== shown) { shown = at; label.style.opacity = 0; setTimeout(() => { label.textContent = BRANDS[at][0]; label.style.opacity = 1; }, 220); }
       bf = bv ? requestAnimationFrame(run) : 0;
     };
-    const bo = new IntersectionObserver(([e]) => { bv = e.isIntersecting; if (bv && !bf) { bl = performance.now(); bf = requestAnimationFrame(run); } }); bo.observe(belt);
-    const bd = (e) => { const u = e.target.closest("ul"); grab = { x: e.clientX, r: rows.filter((r) => !u || r.n === u) }; }, bm = (e) => { if (grab) { grab.r.forEach((r) => { r.x += e.clientX - grab.x; }); grab.x = e.clientX; } }, bu = () => { grab = null; };
+    const bo = new IntersectionObserver(([e]) => { bv = e.isIntersecting; if (bv && !bf) { tw = near[0].offsetWidth; bl = performance.now(); bf = requestAnimationFrame(run); } }, { rootMargin: "150px" }); bo.observe(flow);
+    const bd = (e) => { tw = near[0].offsetWidth; grab = { x: e.clientX, t: performance.now() }; vel = 0; }, bm = (e) => { if (!grab) return; const d = (grab.x - e.clientX) / (tw * 1.3), t = performance.now(); off += d; vel = mix(vel, (d / Math.max(0.008, (t - grab.t) / 1000)) * 0.9, 0.35); grab = { x: e.clientX, t }; }, bu = () => { if (grab) { if (performance.now() - grab.t > 90) vel = 0; vel = cl(vel, -14, 14); grab = null; } };
 
     // the ring of people: drag, or leave it and it moves on by itself
     const car = q(".car"); let sx = null, dragged = false;
@@ -539,13 +595,13 @@ export default function InfluservHome() {
     const roll = calm ? 0 : setInterval(() => setRo((v) => (v + 1) % ROLES_R.length), 2400);
 
     measure(); wake();
-    const on = [[belt, "pointerdown", bd], [window, "pointermove", bm], [window, "pointerup", bu], [window, "pointercancel", bu], [window, "scroll", wake], [window, "resize", resize], [window, "pointerup", up], [el, "pointermove", move], [el, "click", click], [car, "pointerdown", dn], [window, "pointermove", mv], [car, "click", pick], [car, "focusin", foc], [car, "dragstart", (e) => e.preventDefault()], [ppl, "pointerenter", hold], [ppl, "pointerleave", free], [ppl, "focusin", tabbed], [ppl, "focusout", free]];
+    const on = [[flow, "pointerdown", bd], [window, "pointermove", bm], [window, "pointerup", bu], [window, "pointercancel", bu], [window, "scroll", wake], [window, "resize", resize], [window, "pointerup", up], [el, "pointermove", move], [el, "click", click], [car, "pointerdown", dn], [window, "pointermove", mv], [car, "click", pick], [car, "focusin", foc], [car, "dragstart", (e) => e.preventDefault()], [ppl, "pointerenter", hold], [ppl, "pointerleave", free], [ppl, "focusin", tabbed], [ppl, "focusout", free]];
     on.forEach(([n, t, fn]) => n.addEventListener(t, fn, { passive: t === "scroll" }));
     if (document.fonts) document.fonts.ready.then(resize);
     return () => { io.disconnect(); bo.disconnect(); cancelAnimationFrame(bf); halt(); if (soft) { removeEventListener("wheel", wheel); removeEventListener("pointerdown", halt); removeEventListener("keydown", halt); } cancelAnimationFrame(raf); clearInterval(auto); clearInterval(roll); on.forEach(([n, t, fn]) => n.removeEventListener(t, fn)); };
   }, []);
 
-  const role = ROLES_R[ro][0], app = DIVS.find((d) => d[0] === "Influserv App"), half = Math.ceil(BRANDS.length / 2);
+  const role = ROLES_R[ro][0], app = DIVS.find((d) => d[0] === "Influserv App");
   const noLogo = (e) => { e.currentTarget.style.display = "none"; e.currentTarget.nextElementSibling.style.display = "block"; };
 
   return (
@@ -569,10 +625,10 @@ export default function InfluservHome() {
 
             {ROLES_R.slice(1, 5).map(([r, im]) => <div className="gl gh" key={r} aria-hidden="true"><img src={more ? U(im, 500) : undefined} alt="" /></div>)}
             <div className="gl card" aria-hidden="true"><div className="in2">
-              <div className="ly"><img className="fill fz" src={U(IM.hero, 900)} alt="" /><div className="tint" /><img className="fill clr" src={U(IM.hero, 900)} alt="" /><div className="rg" /><div className="tag nm"><b>{ROSTER.length ? PEOPLE[0].n : "Model"}</b>{ROSTER.length ? PEOPLE[0].c : "Influserv Talents"}</div></div>
+              <div className="ly"><img className="fill fz" src={U(IM.hero, 48)} alt="" /><div className="tint" /><img className="fill clr" src={U(IM.hero, 900)} alt="" /><div className="rg" /><div className="tag nm"><b>{ROSTER.length ? PEOPLE[0].n : "Model"}</b>{ROSTER.length ? PEOPLE[0].c : "Influserv Talents"}</div></div>
               <div className="ly">{ROLES_R.map(([r, im], i) => <img key={r} className={"fill fd0" + (ro === i ? " on" : "")} src={more ? U(im, 900) : undefined} alt="" />)}<div className="tag"><b>{role}</b></div></div>
               <div className="ly"><div className="top">influserv.social</div><div className="fd">{[["Creator collab", "A new influencer campaign with our creators.", IM.hero], ...POSTS.filter((p) => p[0] !== "Creator collab")].map(([t, c, im]) => <div className="pst" key={t}><img src={more ? U(im, 600) : undefined} alt="" /><b>{t}</b><p>{c}</p></div>)}</div></div>
-              <div className="ly">{XP.map(([t, , im, , alt], i) => <div className="po" key={t}>{Array.from({ length: 8 }, (_, k) => <div className="rb" key={k} style={{ left: k * 12.5 + "%", transform: i ? "translateY(100%)" : undefined }}><i><img src={more ? U(im, 1400) : undefined} alt={k ? "" : alt} style={{ left: -k * 100 + "%" }} /></i></div>)}</div>)}</div>
+              <div className="ly">{XP.map(([t, , im, , alt], i) => <div className="po" key={t}>{Array.from({ length: 8 }, (_, k) => <div className="rb" key={k} style={{ left: k * 12.5 + "%", transform: i ? "translateY(100%)" : undefined }}><i><img src={more ? U(im, innerWidth < 900 ? 900 : 1400) : undefined} alt={k ? "" : alt} style={{ left: -k * 100 + "%" }} /></i></div>)}</div>)}</div>
             </div></div>
 
             {STAGES.slice(0, 4).map((s, i) => (
@@ -600,10 +656,10 @@ export default function InfluservHome() {
         <section className="sec idx" data-k="3" data-g=".5">
           <h2 className="fo" style={{ maxWidth: "19em" }}>Five divisions of one talent management agency</h2>
           <p className="sub">Influserv Collective has five divisions that cover the full journey of a creator, from first training to brand campaigns.</p>
-          <ul className="gl">{DIVS.filter((d) => d !== app).map(([n, t, im, p, href, link, alt]) => (
-            <li key={n}><span className="im"><img src={U(im, 500)} alt={alt} width="500" height="375" loading="lazy" /></span><h3>{n}<small>{p.join(", ")}</small></h3><a className="go2" href={href} style={{ order: 1 }}><span>{link}</span><i><Arrow /></i></a><p>{t}</p></li>
+          <ul className="gl rise">{DIVS.filter((d) => d !== app).map(([n, t, im, p, href, link, alt]) => (
+            <li key={n}><span className="im"><img src={U(im, 900)} alt={alt} width="900" height="600" loading="lazy" /></span><h3>{n}<small>{p.join(", ")}</small></h3><a className="go2" href={href} style={{ order: 1 }}><span>{link}</span><i><Arrow /></i></a><p>{t}</p></li>
           ))}</ul>
-          <div className="gl app"><div><h3>{app[0]}</h3><p>{app[1]}</p></div><a className="btn o" href={app[4]} target="_blank" rel="noopener noreferrer">{app[5]}</a></div>
+          <div className="gl app rise"><div><h3>{app[0]}</h3><p>{app[1]}</p></div><a className="btn o" href={app[4]} target="_blank" rel="noopener noreferrer">{app[5]}</a></div>
         </section>
 
         {/* ONE ROOF: the words light up as you scroll */}
@@ -648,13 +704,18 @@ export default function InfluservHome() {
         <section className="sec brd" id="brands" data-k="0" data-g=".9">
           <h2 className="fo">{BRANDS.length} brands we've worked with</h2>
           <p className="sub">Influencer, celebrity and event campaigns for leading Indian brands. Drag a logo around: they're not glued down.</p>
-          <div className="gl belt">{[BRANDS.slice(0, half), BRANDS.slice(half)].map((row, r) => <ul key={r}>{[0, 1, 2].map((c) => row.map(([n, src]) => <li className="lg" key={n + c} aria-hidden={c > 0}><img src={src} alt={c ? "" : n + " logo"} width="160" height="80" draggable="false" onError={noLogo} /><span>{n}</span></li>))}</ul>)}</div>
+          <ul className="flow rise">
+            {BRANDS.map(([n, src]) => <li className="lg far" key={"b" + n} aria-hidden="true"><img src={src} alt="" width="160" height="80" loading="lazy" onError={noLogo} /><span>{n}</span></li>)}
+            {BRANDS.map(([n, src]) => <li className="lg" key={n}><img src={src} alt={n + " logo"} width="160" height="80" draggable="false" loading="lazy" onError={noLogo} /><span>{n}</span></li>)}
+            <li className="eye" aria-hidden="true" />
+          </ul>
+          <p className="now" aria-hidden="true">{BRANDS[0][0]}</p>
         </section>
 
         {/* FAQ */}
         <section className="sec faq" id="faq" data-k="2" data-g=".85" data-x=".36">
           <h2 className="fo">Frequently asked questions</h2>
-          <div className="gl">{FAQ.map(([q, a], k) => (
+          <div className="gl rise">{FAQ.map(([q, a], k) => (
             <div className={"q" + (fq === k ? " o" : "")} key={q}>
               <h3><button type="button" aria-expanded={fq === k} onClick={() => setFq(fq === k ? -1 : k)}>{q}<i aria-hidden="true" /></button></h3>
               <div className="qa"><div><p>{a}</p></div></div>
@@ -664,7 +725,7 @@ export default function InfluservHome() {
 
         {/* LAST CALL */}
         <section className="sec last" data-k="5" data-g=".9">
-          <div className="gl"><h2>Have something in mind?</h2><p>Brands looking to hire models or influencers, agencies needing casting, creators seeking talent management and aspiring models: tell us what you're planning and the right team will reply.</p><a className="btn" href="/contact">Contact our talent agency</a></div>
+          <div className="gl rise"><h2>Have something in mind?</h2><p>Brands looking to hire models or influencers, agencies needing casting, creators seeking talent management and aspiring models: tell us what you're planning and the right team will reply.</p><a className="btn" href="/contact">Contact our talent agency</a></div>
         </section>
       </main>
     </div>
