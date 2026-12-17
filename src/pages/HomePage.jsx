@@ -1,16 +1,20 @@
 import { useEffect, useRef, useState } from "react";
 
-/* Influserv HOME PAGE, new glass design. Content only: your header and footer stay separate.
-   One glass card travels down the page and changes at every stop. Title, description, schema and links are the same as before.
-   Plain React, no extra libraries. All styles start with .ifh, so they cannot change your header or footer.
-   CHANGE COLOURS: the two lines in BRAND below. The glass, the buttons and the moving ribbon all follow them. */
-const BRAND = { pink: "#F2579A", purple: "#8A3FFC" }; // [CONFIRM] put the exact logo colours here
+/* Influserv HOME PAGE: one glass card travels down the page. Content only, your header and footer stay separate.
+   All text, headings, links, title, description and schema follow the SEO & Content document of 11 Dec 2026, section 1 (Homepage).
+   Plain React, no extra libraries. All styles start with .ifh, so they cannot change your header or footer. */
+const BRAND = { pink: "#F2579A", purple: "#8A3FFC", btn1: "#A83A92", btn2: "#6A35CC", text: "#DDB0F2" }; // glass colours; btn1 and btn2 are the buttons
+// SPEED. Smaller numbers = slower and softer.
+const SCROLL = { wheel: 0.75, glide: 5.5, follow: 5.5, logos: 34 }; // mouse wheel, how softly it stops, how softly the card follows, logo speed
 
+// [CONFIRM] Sample photos. Replace with your own WebP files (Step 8 of the document).
 const U = (id, w = 900) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${w}&q=80`;
 const IM = { hero: "1524504388940-b1c1722653e1", a: "1522202176988-66273c2fd55f", b: "1534528741775-53994a69daeb", c: "1516321497487-e288fb19713f", d: "1542038784456-1ea8e935640e", e: "1540575467063-178a50c2df87", f: "1507003211169-0a1dd7228f2d", g: "1500648767791-00dcc994a43e", h: "1519085360753-af0119f7cbe7", i: "1517841905240-472988babdf9", j: "1506794778202-cad84cf45f1d", k: "1529626455594-4ff0802cfb7e" };
 
 const CSS = `
-@import url('https://fonts.googleapis.com/css2?family=Unbounded:wght@300;400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+/* Fonts: your own copy in public/fonts/ is used first. If it is not there yet, the same font comes from a CDN. */
+@font-face{font-family:Unbounded;src:url(/fonts/unbounded.woff2) format('woff2'),url(https://cdn.jsdelivr.net/fontsource/fonts/unbounded:vf@latest/latin-wght-normal.woff2) format('woff2');font-weight:200 900;font-display:swap}
+@font-face{font-family:'Plus Jakarta Sans';src:url(/fonts/jakarta.woff2) format('woff2'),url(https://cdn.jsdelivr.net/fontsource/fonts/plus-jakarta-sans:vf@latest/latin-wght-normal.woff2) format('woff2');font-weight:200 800;font-display:swap}
 .ifh{--ink:#fff;--soft:rgba(255,255,255,.78);--line:rgba(255,255,255,.18);--disp:'Unbounded',sans-serif;--pad:clamp(20px,5vw,80px);
  position:relative;isolation:isolate;overflow-x:clip;background:#000;color:var(--ink);font:400 1rem/1.65 'Plus Jakarta Sans',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 :where(.ifh) *{box-sizing:border-box;margin:0;padding:0}
@@ -39,17 +43,18 @@ const CSS = `
 .ifh .gl:after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .5s;background:radial-gradient(340px circle at var(--gx,50%) var(--gy,0%),rgba(255,255,255,.16),transparent 70%)}
 @media(hover:hover){.ifh .gl:hover:after{opacity:1}}
 
-.ifh .btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:12px 28px;border-radius:99px;background:var(--pk);color:#000;font-weight:700;font-size:.95rem;line-height:1.25;text-align:center;box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 12px 40px -10px var(--pk);transition:background .25s,box-shadow .25s}
-.ifh .btn:hover{background:#fff;box-shadow:0 12px 50px -8px var(--pk)}
-.ifh .btn.o{background:rgba(255,255,255,.1);color:#fff;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 0 0 1px rgba(255,255,255,.2)}
-.ifh .btn.o:hover{background:#fff;color:#000}
+.ifh .btn{position:relative;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;min-height:54px;padding:12px 30px;border-radius:99px;color:#fff;font-weight:700;font-size:.95rem;line-height:1.25;text-align:center;
+ background:linear-gradient(115deg,var(--b1),var(--b2));box-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 0 0 0 1px rgba(255,255,255,.18),inset 0 -12px 22px -10px rgba(255,255,255,.28),0 16px 40px -14px var(--b2);transition:filter .3s,box-shadow .3s}
+.ifh .btn:before{content:"";position:absolute;top:0;bottom:0;left:-60%;width:45%;transform:skewX(-20deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.38),transparent);transition:left .7s;pointer-events:none}
+@media(hover:hover){.ifh .btn:hover{filter:brightness(1.18)}.ifh .btn:hover:before{left:120%}}
+.ifh .btn.o{background:linear-gradient(115deg,rgba(255,255,255,.2),rgba(255,255,255,.05));-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 0 0 1px rgba(255,255,255,.2)}
 
 /* section headings come into focus once */
 .ifh .fo{opacity:0;filter:blur(18px);transform:scale(1.05);transform-origin:0 50%;transition:opacity .9s,filter 1.1s,transform 1.2s cubic-bezier(.2,.7,.2,1)}
 .ifh .fo.in{opacity:1;filter:none;transform:none}
 
 /* ---- the journey: one pinned scene, one glass card ---- */
-.ifh .jr{height:calc(100vh + 6.6*105vh)}
+.ifh .jr{height:calc(100vh + 6.6*140vh)}
 .ifh .jr .st{perspective:1600px}
 
 /* opening: the sentence reads across, through the card */
@@ -60,6 +65,8 @@ const CSS = `
 .ifh .op .slot{align-self:center;width:100%;aspect-ratio:.74;max-height:100%}
 .ifh .op .ft{grid-column:1/-1;display:flex;justify-content:space-between;align-items:flex-end;gap:40px}
 .ifh .op .ft p{max-width:56ch;color:var(--soft);font-size:.96rem}.ifh .op .row{display:flex;gap:12px;flex:none}
+
+.ifh .bad{grid-column:1/-1;display:flex;justify-content:flex-end;gap:6px 26px;flex-wrap:wrap;font-weight:600;font-size:.88rem;margin-top:14px}.ifh p{text-wrap:pretty}
 
 /* the card */
 .ifh .card{position:absolute;left:50%;top:50%;z-index:4;will-change:transform,width,height;background:linear-gradient(140deg,rgba(255,255,255,.34),rgba(255,255,255,.06) 40%,color-mix(in srgb,var(--pu) 34%,transparent)),rgba(8,2,16,.3)}
@@ -87,11 +94,12 @@ const CSS = `
 .ifh .rb:after{content:"";position:absolute;inset:0;opacity:var(--f,0);background:linear-gradient(90deg,rgba(255,255,255,.5),transparent 22%,rgba(0,0,0,.1) 60%,color-mix(in srgb,var(--pu) 60%,rgba(0,0,0,.5)))}
 
 /* words beside the card */
-.ifh .pt{position:absolute;z-index:5;top:84px;bottom:100px;width:min(42vw,640px);display:flex;flex-direction:column;justify-content:center;align-items:flex-start;will-change:opacity}
+.ifh .pt{position:absolute;z-index:5;top:84px;bottom:100px;width:min(37vw,620px);display:flex;flex-direction:column;justify-content:center;align-items:flex-start;will-change:opacity}
 .ifh .pt.l{left:var(--pad)}.ifh .pt.r{right:var(--pad)}
-.ifh .pt .n{color:var(--pk);font-weight:700;margin-bottom:12px}
-.ifh .pt h2{font-size:clamp(1.7rem,3.1vw,3.1rem)}
-.ifh .pt h2 em{font-style:normal;display:block;font-size:1.5em;line-height:1.2;font-weight:500;letter-spacing:-.055em}
+.ifh .pt .n{color:var(--tx);font-weight:700;margin-bottom:12px}
+.ifh .pt h2,.ifh .pt .tl{font:300 clamp(1.7rem,3.1vw,3.1rem)/1.14 var(--disp);letter-spacing:-.035em}
+.ifh .pt h2 em{font-style:normal;display:grid;font-size:1.5em;line-height:1.2;font-weight:500;letter-spacing:-.055em}
+.ifh .pt h2 em span{grid-area:1/1;opacity:0;transform:translateY(.25em);transition:opacity .5s,transform .6s}.ifh .pt h2 em span.on{opacity:1;transform:none}.ifh .pt h2 em .sr{transition:none}
 .ifh .pt .p{color:var(--soft);margin:18px 0;max-width:54ch}
 .ifh .pt ul{display:flex;flex-wrap:wrap;gap:6px 26px;font-weight:600;font-size:.95rem;margin-bottom:26px}
 .ifh .pt ul.two{display:grid;grid-template-columns:auto auto;gap:6px 34px}
@@ -99,11 +107,11 @@ const CSS = `
 .ifh .ev{position:absolute;z-index:5;left:var(--pad);bottom:clamp(20px,5vh,52px);width:min(580px,calc(100vw - 2*var(--pad)));padding:clamp(22px,2.6vw,40px);display:grid;background-color:rgba(8,2,16,.5)}
 .ifh .ev .n{color:#fff;font-weight:700;margin-bottom:10px}
 .ifh .ev .tt{grid-area:2/1;opacity:0;filter:blur(12px);visibility:hidden;transition:opacity .5s,filter .5s,visibility .5s}.ifh .ev .tt.on{opacity:1;filter:none;visibility:visible}
-.ifh .ev h3{font-size:clamp(1.65rem,3.4vw,3.1rem)}.ifh .ev .tt p{margin:12px 0 0;color:rgba(255,255,255,.88)}.ifh .ev .btn{grid-area:3/1;justify-self:start;margin-top:22px}
+.ifh .ev h3{font-size:clamp(1.65rem,3.4vw,3.1rem)}.ifh .ev .tt p{margin:12px 0 0;color:rgba(255,255,255,.88)}.ifh .ev .tg{display:flex;flex-wrap:wrap;gap:2px 20px;margin-top:10px;font-weight:600;font-size:.92rem}.ifh .ev .btn{grid-area:3/1;justify-self:start;margin-top:22px}
 
 /* the path under the scene */
 .ifh .path{position:absolute;z-index:6;left:50%;bottom:22px;transform:translateX(-50%);width:min(820px,calc(100vw - 2*var(--pad)));text-align:center}
-.ifh .path .ln{height:2px;border-radius:2px;background:rgba(255,255,255,.22);margin-bottom:4px}.ifh .path .ln i{display:block;height:100%;background:var(--pk);box-shadow:0 0 14px var(--pk);transform-origin:0 50%;transform:scaleX(var(--go,0))}
+.ifh .path .ln{height:2px;border-radius:2px;background:rgba(255,255,255,.22);margin-bottom:4px}.ifh .path .ln i{display:block;height:100%;background:linear-gradient(90deg,var(--b1),var(--tx));box-shadow:0 0 14px var(--b1);transform-origin:0 50%;transform:scaleX(var(--go,0))}
 .ifh .path div+div{display:grid;grid-template-columns:repeat(5,1fr)}
 .ifh .path button{padding:10px 2px;font-size:.84rem;font-weight:600;text-align:center;color:rgba(255,255,255,.62);transition:color .3s}.ifh .path button:hover,.ifh .path button.on{color:#fff}
 
@@ -115,20 +123,40 @@ const CSS = `
 .ifh .car a{position:absolute;left:50%;top:0;height:100%;aspect-ratio:.72;margin-left:calc(min(62vh,540px)*-.36);padding:10px;border-radius:30px;will-change:transform}
 .ifh .car img{width:100%;height:100%;object-fit:cover;border-radius:21px;pointer-events:none}
 .ifh .who{display:flex;justify-content:center;align-items:center;gap:clamp(14px,3vw,40px);margin:26px 0 30px}
-.ifh .who p{width:min(440px,56vw)}.ifh .who b{display:block;font:300 clamp(1.25rem,2.6vw,2.3rem)/1.25 var(--disp);letter-spacing:-.04em}.ifh .who span{color:var(--soft)}
+.ifh .who .wn{width:min(440px,56vw)}.ifh .who b{display:block;font:300 clamp(1.25rem,2.6vw,2.3rem)/1.25 var(--disp);letter-spacing:-.04em}.ifh .who span{color:var(--soft)}
 .ifh .who button{flex:none;width:54px;height:54px;border-radius:50%;display:grid;place-items:center}.ifh .who button svg{width:20px}
+
+.ifh .who a{display:inline-block;margin-top:6px;font-weight:600;color:var(--tx);text-decoration:underline;text-underline-offset:5px}
 
 /* ---- logos move by themselves ---- */
 .ifh .brd{padding-inline:0;overflow:clip}.ifh .brd>h2,.ifh .brd>.sub{margin-inline:var(--pad)}
-.ifh .belt{margin:46px 0 0;padding:26px 0;border-radius:0;display:grid;gap:18px}
-.ifh .mq{display:flex;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent)}
-.ifh .mq ul{display:flex;flex:none;gap:18px;padding-right:18px;animation:ifh-mq var(--sp) linear infinite}.ifh .mq.b ul{animation-direction:reverse}
-.ifh .belt:hover ul{animation-play-state:paused}
-@keyframes ifh-mq{to{transform:translateX(-100%)}}
-.ifh .lg{flex:none;width:clamp(136px,13.5vw,196px);height:clamp(80px,7.6vw,108px);padding:16px;display:grid;place-items:center;border-radius:22px;background:#fff;color:#000}
-.ifh .lg img{max-width:100%;max-height:100%;min-height:0;object-fit:contain}.ifh .lg span{display:none;font-weight:700;text-align:center;line-height:1.2}
-.ifh .app{margin:clamp(60px,10vh,110px) var(--pad) 0;padding:clamp(24px,3vw,44px);display:flex;align-items:center;justify-content:space-between;gap:30px}
-.ifh .app p{color:var(--soft);max-width:58ch;margin-top:8px}.ifh .app .btn{flex:none}
+.ifh .belt{margin:46px 0 0;padding:26px 0;border-radius:0;display:grid;gap:18px;overflow:hidden;cursor:grab;touch-action:pan-y;user-select:none}.ifh .belt:active{cursor:grabbing}
+.ifh .belt ul{display:flex;width:max-content;will-change:transform}
+.ifh .lg{flex:none;margin-right:18px;width:clamp(136px,13.5vw,196px);height:clamp(80px,7.6vw,108px);padding:16px;display:grid;place-items:center;border-radius:22px;background:#fff;color:#000}
+.ifh .lg img{width:auto;height:auto;pointer-events:none;max-width:100%;max-height:100%;min-height:0;object-fit:contain}.ifh .lg span{display:none;font-weight:700;text-align:center;line-height:1.2}
+/* ---- one roof: the words light up as you scroll ---- */
+.ifh .say{min-height:100vh;display:grid;place-content:center;text-align:center}
+.ifh .say h2{font-size:clamp(1.75rem,3.1vw,3.3rem);max-width:10.5em;margin-inline:auto}.ifh .say h2 span{opacity:.14}
+.ifh .say .sub{margin:24px auto 0;max-width:40ch}
+
+/* ---- all divisions in one sheet of glass ---- */
+.ifh .idx .gl{margin-top:44px}
+.ifh .idx li{display:grid;grid-template-columns:132px 1fr 1.25fr 262px;gap:clamp(18px,2.6vw,44px);align-items:center;padding:18px clamp(16px,2vw,30px) 18px 18px;position:relative}
+.ifh .idx li+li{border-top:1px solid var(--line)}
+.ifh .idx .im{display:block;aspect-ratio:4/3;overflow:hidden;border-radius:16px}.ifh .idx img{width:100%;height:100%;object-fit:cover;transition:scale .8s}
+.ifh .idx h3{font-size:clamp(1.15rem,1.75vw,1.7rem)}.ifh .idx p{color:var(--soft);font-size:.96rem}.ifh .idx small{display:block;margin-top:6px;font:500 .88rem/1.5 'Plus Jakarta Sans',sans-serif;letter-spacing:0;color:var(--tx)}
+.ifh .idx .go2{justify-content:flex-end;display:flex;align-items:center;gap:12px;font-weight:700;font-size:.92rem}.ifh .idx .go2:after{content:"";position:absolute;inset:0}
+.ifh .idx .go2 i{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:linear-gradient(115deg,var(--b1),var(--b2));box-shadow:inset 0 1px 0 rgba(255,255,255,.55)}.ifh .idx .go2 svg{width:18px}
+@media(hover:hover){.ifh .idx li:hover img{scale:1.08}.ifh .idx li:hover{background:rgba(255,255,255,.05)}}
+.ifh .idx ul.gl>li:first-child{border-radius:28px 28px 0 0}.ifh .idx ul.gl>li:last-child{border-radius:0 0 28px 28px}
+.ifh .app{padding:clamp(22px,2.4vw,34px);display:flex;align-items:center;justify-content:space-between;gap:30px}.ifh .idx .app{margin-top:16px}
+.ifh .app p{max-width:58ch;margin-top:8px}.ifh .app .btn{flex:none}
+
+/* ---- academy: each class steps into the light ---- */
+.ifh .aca{display:grid;grid-template-columns:.86fr 1.14fr;gap:clamp(30px,6vw,100px);align-items:start}
+.ifh .aca h2{font-size:clamp(1.6rem,2.7vw,2.6rem)}.ifh .aca .gl{position:sticky;top:110px;padding:clamp(24px,3vw,46px)}
+.ifh .aca .gl p{color:var(--soft);margin:18px 0 26px}.ifh .aca .gl .fine{margin:18px 0 0}
+.ifh .aca li{font:300 clamp(1.5rem,2.6vw,2.7rem)/1.18 var(--disp);letter-spacing:-.04em;padding:clamp(18px,3.4vh,34px) 0;opacity:.2}
 
 /* faq */
 .ifh .faq{display:grid;grid-template-columns:.8fr 1.2fr;gap:clamp(30px,6vw,100px);align-items:start;padding-bottom:clamp(120px,22vh,220px)}
@@ -136,41 +164,65 @@ const CSS = `
 .ifh .q+.q{border-top:1px solid var(--line)}
 .ifh .q h3{font:600 1.08rem/1.4 'Plus Jakarta Sans',sans-serif;letter-spacing:-.01em}
 .ifh .q button{position:relative;z-index:1;display:flex;justify-content:space-between;align-items:center;gap:20px;width:100%;padding:24px 0}
-.ifh .q i{flex:none;width:16px;height:16px;background:linear-gradient(var(--pk) 0 0) 50%/100% 2px no-repeat,linear-gradient(var(--pk) 0 0) 50%/2px 100% no-repeat;transition:transform .4s}.ifh .q.o i{transform:rotate(45deg)}
+.ifh .q i{flex:none;width:16px;height:16px;background:linear-gradient(var(--tx) 0 0) 50%/100% 2px no-repeat,linear-gradient(var(--tx) 0 0) 50%/2px 100% no-repeat;transition:transform .4s}.ifh .q.o i{transform:rotate(45deg)}
 .ifh .qa{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .45s,visibility .45s}.ifh .q.o .qa{grid-template-rows:1fr;visibility:visible}
 .ifh .qa>div{overflow:hidden}.ifh .qa p{color:var(--soft);padding-bottom:26px;max-width:66ch}
 
 
-/* ---- last step: choose who you are ---- */
-.ifh .go{padding-bottom:clamp(90px,16vh,170px)}
-.ifh .tabs{display:inline-flex;max-width:100%;padding:6px;border-radius:99px;margin:36px 0 18px}
-.ifh .tabs i{position:absolute;top:6px;bottom:6px;left:6px;width:calc((100% - 12px)/3);border-radius:99px;background:#fff;transform:translateX(calc(var(--i)*100%));transition:transform .5s cubic-bezier(.3,1.3,.5,1)}
-.ifh .tabs button{position:relative;z-index:1;width:250px;padding:13px 10px;text-align:center;font-weight:700;font-size:.95rem;line-height:1.25;transition:color .3s}.ifh .tabs button[aria-selected=true]{color:#000}
-.ifh .sheet{display:grid;grid-template-columns:1.1fr .9fr;padding:14px;border-radius:40px;min-height:min(58vh,500px)}
-.ifh .sheet .tx{display:grid;align-items:center;padding:clamp(20px,4vw,64px)}
-.ifh .sheet .tx>div{grid-area:1/1;opacity:0;visibility:hidden;filter:blur(14px);transition:opacity .45s,filter .45s,visibility .45s}.ifh .sheet .tx>div.on{opacity:1;visibility:visible;filter:none}
-.ifh .sheet h3{font-size:clamp(1.4rem,2.6vw,2.5rem)}.ifh .sheet p{color:var(--soft);margin:18px 0 28px;max-width:52ch}
-.ifh .sheet .im{position:relative;overflow:hidden;border-radius:28px;min-height:240px}.ifh .sheet .im img{opacity:0;filter:blur(20px);transform:scale(1.08);transition:opacity .6s,filter .8s,transform 1s}.ifh .sheet .im img.on{opacity:1;filter:none;transform:none}
+/* ---- a line of words that drifts ---- */
+.ifh .tick{position:relative;z-index:1;overflow:hidden;padding:20px 0;border-radius:0}.ifh .tick div{display:flex;width:max-content;animation:ifh-t 80s linear infinite}
+.ifh .tick span{font:400 clamp(1rem,1.5vw,1.4rem)/1.2 var(--disp);letter-spacing:-.02em;white-space:nowrap}.ifh .tick i{font-style:normal;color:var(--tx);padding:0 1.2em}
+@keyframes ifh-t{to{transform:translateX(-50%)}}
 
-@media(max-width:900px){
- .ifh .op{grid-template:auto auto minmax(0,1fr) auto auto/1fr;padding:84px 20px 18px;gap:10px;text-align:center;justify-items:center}
- .ifh .op .a{text-align:center}.ifh .op .disp span{font-size:clamp(1.45rem,7vw,2.3rem);max-width:13em}
- .ifh .op h1{font-size:.84rem;max-width:34ch}.ifh .op .slot{width:auto;height:100%;max-height:300px}
- .ifh .op .ft{flex-direction:column;align-items:center;gap:12px}.ifh .op .ft p{font-size:.84rem;line-height:1.5}.ifh .op .row{flex-wrap:wrap;justify-content:center;gap:8px;width:100%}.ifh .op .btn{min-height:44px;padding:9px 18px;font-size:.86rem;width:100%}
- .ifh .pt,.ifh .pt.l,.ifh .pt.r{left:20px;right:20px;width:auto;top:calc(var(--zone,320px) + 18px);bottom:44px;justify-content:flex-start}
- .ifh .pt .n{margin-bottom:4px;font-size:.92rem}.ifh .pt h2{font-size:clamp(1.25rem,6vw,1.8rem)}.ifh .pt .p{margin:8px 0;font-size:.9rem;line-height:1.5}.ifh .pt ul,.ifh .pt ul.two{display:flex;gap:2px 14px;font-size:.82rem;margin-bottom:12px}.ifh .pt .btn{min-height:46px}.ifh .fine{font-size:.74rem;margin-top:8px;line-height:1.45}
+/* ---- brand, creator or model ---- */
+.ifh .three{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:46px}
+.ifh .three article{display:flex;flex-direction:column;align-items:flex-start;padding:12px;border-radius:32px}
+.ifh .three .im{position:relative;width:100%;aspect-ratio:16/11;border-radius:22px;overflow:hidden}
+.ifh .three .tx{display:flex;flex:1;flex-direction:column;align-items:flex-start;gap:12px;padding:24px 16px 14px;width:100%}
+.ifh .three h3{font-size:clamp(1.3rem,1.9vw,1.85rem)}.ifh .three p{color:var(--soft);font-size:.96rem;margin-bottom:10px}.ifh .three .btn{margin-top:auto}
+
+/* ---- last call ---- */
+.ifh .last{padding-top:10px}.ifh .last .gl{border-radius:40px;padding:clamp(36px,6.5vw,104px) clamp(22px,6vw,100px);text-align:center;display:grid;justify-items:center;gap:24px}
+.ifh .last h2{font-size:clamp(1.9rem,4.6vw,4.4rem)}.ifh .last p{color:var(--soft);max-width:62ch}
+
+/* phones and tablets held upright: the card on top, the words in glass under it */
+@media(max-width:900px) and (max-aspect-ratio:13/10){
+ .ifh .jr{height:calc(100vh + 6.6*120vh)}
+ .ifh .op{grid-template:auto auto minmax(0,1fr) auto auto auto/1fr;padding:84px 20px 14px;gap:10px;text-align:center;justify-items:center}
+ .ifh .op .a{text-align:center}.ifh .op .disp span{font-size:clamp(1.45rem,7vw,3rem);max-width:13em}
+ .ifh .op h1{font-size:clamp(.84rem,2.1vw,1.05rem);max-width:34ch}.ifh .op .slot{width:auto;height:100%}
+ .ifh .op .ft{flex-direction:column;align-items:center;gap:14px;width:100%}.ifh .op .ft p{font-size:clamp(.84rem,2vw,1rem);line-height:1.5}
+ .ifh .op .row{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;max-width:520px}.ifh .op .btn{min-height:52px;padding:8px 12px;font-size:.84rem}
+ .ifh .pt,.ifh .pt.l,.ifh .pt.r{left:14px;right:14px;width:auto;max-width:620px;margin-inline:auto;top:calc(var(--zone,320px) + 14px);bottom:auto;padding:20px 18px;border-radius:26px;background:linear-gradient(140deg,rgba(255,255,255,.14),rgba(255,255,255,.02) 45%),rgba(8,2,16,.5);-webkit-backdrop-filter:blur(20px) saturate(1.6);backdrop-filter:blur(20px) saturate(1.6);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 0 0 1px rgba(255,255,255,.1),inset 0 -30px 50px -30px var(--b1)}
+ .ifh .pt .n{margin-bottom:4px;font-size:.9rem}.ifh .pt h2,.ifh .pt .tl{font-size:clamp(1.22rem,5.6vw,2.1rem)}.ifh .pt .p{margin:10px 0;font-size:clamp(.9rem,2.1vw,1.05rem);line-height:1.5}.ifh .pt ul{gap:2px 16px;font-size:.84rem;margin-bottom:14px}.ifh .pt .btn{min-height:50px;width:100%}
+ .ifh .bad{justify-content:center;font-size:.76rem;gap:2px 16px;margin:0}
  .ifh .path{bottom:6px}.ifh .path button{font-size:0;height:24px;padding:0}
- .ifh .tag{padding:8px 12px;font-size:.78rem;left:8px;right:8px;bottom:8px}.ifh .tag b{font-size:.92rem}
- .ifh .ev .tt p{font-size:.94rem}
- .ifh .car{height:min(52vh,400px)}.ifh .car a{margin-left:calc(min(52vh,400px)*-.36)}
- .ifh .app{flex-direction:column;align-items:flex-start}
- .ifh .faq{grid-template-columns:1fr}
- .ifh .tabs{display:flex;border-radius:26px}.ifh .tabs i{border-radius:20px}.ifh .tabs button{width:33.33%;font-size:.8rem;padding:12px 6px}
- .ifh .sheet{grid-template-columns:1fr;padding:10px;border-radius:30px}.ifh .sheet .im{order:-1;min-height:62vw;border-radius:22px}.ifh .sheet .tx{padding:24px 14px;align-items:start}
+ .ifh .card .tag{padding:8px 12px;font-size:.78rem;left:8px;right:8px;bottom:8px}.ifh .card .tag b{font-size:.92rem}
+ .ifh .ev{left:14px;right:14px;width:auto;bottom:18px}.ifh .ev .tt p{font-size:.94rem}.ifh .ev .btn{width:100%}
 }
-@media(max-height:700px) and (max-width:900px){.ifh .pt ul.two~.fine{font-size:.7rem}.ifh .pt:has(ul.two) .p{display:none}.ifh .pt ul.two{margin-top:8px}.ifh .card .tag{font-size:.68rem;padding:6px 9px}.ifh .card .tag b{font-size:.74rem}.ifh .op .ft p{font-size:.78rem;line-height:1.42}}
-@media(max-height:720px) and (min-width:901px){.ifh .pt .p{margin:12px 0}.ifh .pt ul{margin-bottom:16px}.ifh .pt h2{font-size:clamp(1.5rem,2.5vw,2.4rem)}.ifh .op .ft p{font-size:.88rem;line-height:1.5}}
-@media(prefers-reduced-motion:reduce){.ifh *{transition-duration:.01s!important;animation:none!important}.ifh .fo{opacity:1;filter:none;transform:none}.ifh .mq{overflow-x:auto}}
+@media(max-height:700px) and (max-width:900px) and (max-aspect-ratio:13/10){.ifh .op{padding-top:74px;gap:7px}.ifh .op .ft p{font-size:.78rem;line-height:1.42}.ifh .bad{font-size:.66rem;gap:2px 12px}.ifh .pt{padding:14px 16px!important}.ifh .pt .p{font-size:.84rem;line-height:1.42;margin:7px 0}.ifh .pt ul{margin-bottom:9px;font-size:.78rem}.ifh .pt .btn{min-height:46px}.ifh .top{font-size:.6rem}.ifh .card .tag{font-size:.68rem;padding:6px 9px}.ifh .card .tag b{font-size:.74rem}}
+/* phones held sideways */
+@media(max-height:520px) and (min-aspect-ratio:13/10){
+ .ifh .op{padding:60px var(--pad) 14px}.ifh .op h1{display:block;font-size:.8rem}.ifh .op .ft p{font-size:.72rem;line-height:1.4}.ifh .op .disp span{font-size:3.3vw}.ifh .op .btn{min-height:42px;padding:6px 16px;font-size:.78rem}
+ .ifh .pt{top:56px;bottom:26px;width:50vw}.ifh .pt .n{margin-bottom:2px;font-size:.82rem}.ifh .pt h2,.ifh .pt .tl{font-size:1.2rem}.ifh .pt .p{font-size:.8rem;line-height:1.4;margin:7px 0}.ifh .pt ul{font-size:.76rem;margin-bottom:9px}.ifh .pt .btn,.ifh .ev .btn{min-height:40px;font-size:.82rem}
+ .ifh .path{bottom:2px}.ifh .path button{font-size:0;height:20px;padding:0}
+ .ifh .ev{padding:16px 20px;bottom:12px;width:min(480px,60vw)}.ifh .ev h3{font-size:1.3rem}.ifh .ev .tt p{font-size:.82rem;margin-top:5px}.ifh .ev .btn{margin-top:10px}
+}
+@media(max-width:900px){
+ .ifh .sec{padding-inline:20px}.ifh .brd{padding-inline:0}.ifh .brd>h2,.ifh .brd>.sub{margin-inline:20px}
+ .ifh .say{min-height:92vh}
+ .ifh .idx li{grid-template-columns:84px 1fr auto;gap:6px 16px;padding:18px 14px;align-items:start}.ifh .idx .go2{grid-area:1/3}.ifh .idx h3{grid-area:1/2}.ifh .idx .im{grid-area:1/1/3/2;aspect-ratio:3/4;border-radius:14px}.ifh .idx p{grid-area:2/2/3/4;font-size:.9rem;line-height:1.5}.ifh .idx .go2 span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.ifh .idx .go2 i{width:40px;height:40px}
+ .ifh .app{flex-direction:column;align-items:stretch;gap:18px}
+ .ifh .aca{grid-template-columns:1fr}.ifh .aca .gl{position:relative;top:0}.ifh .aca li{font-size:clamp(1.45rem,6.6vw,2.6rem);padding:15px 0}
+ .ifh .car{height:min(52vh,400px);margin-top:34px}.ifh .car a{margin-left:calc(min(52vh,400px)*-.36)}
+ .ifh .belt{gap:12px}.ifh .lg{margin-right:12px}
+ .ifh .faq{grid-template-columns:1fr}
+ .ifh .three{grid-template-columns:1fr;gap:14px;margin-top:34px}.ifh .three article{border-radius:28px}.ifh .three .tx{padding:20px 10px 8px}.ifh .three .im{aspect-ratio:16/10}
+ .ifh .last{padding-bottom:70px}
+}
+@media(max-width:560px){.ifh .sec .btn{width:100%}}
+@media(max-height:720px) and (min-width:901px){.ifh .pt .p{margin:12px 0}.ifh .pt ul{margin-bottom:16px}.ifh .pt h2,.ifh .pt .tl{font-size:clamp(1.5rem,2.5vw,2.4rem)}.ifh .op .ft p{font-size:.88rem;line-height:1.5}}
+@media(prefers-reduced-motion:reduce){.ifh *{transition-duration:.01s!important;animation:none!important}.ifh .fo{opacity:1;filter:none;transform:none}.ifh .say h2 span,.ifh .aca li{opacity:1!important}}
 `;
 
 const DIVS = [
@@ -181,26 +233,12 @@ const DIVS = [
   ["Influserv Experiences", "Fashion show production, ad films, brand launch events and photoshoots, from first idea to final delivery.", IM.e, ["Fashion shows", "Ad films", "Brand activations"], "/experiences", "Explore events", "Influserv Experiences: fashion shows, ad films and brand events"],
   ["Influserv App", "Software web application for platform workflows, creator/brand operations, and digital tools.", IM.a, ["Web application", "Platform access", "Workflow tools"], "https://app.influserv.com/", "Launch software app", "Influserv App: software web application platform"],
 ];
-// The journey: the glass card stops here in this order. Text comes from the SEO & Content document.
-const STAGES = [
-  { n: "Talent Academy", h: "Modelling academy & grooming classes", p: "Build skills, confidence and a professional portfolio. Learn how to become a model, actor or pageant contestant.", pts: "CURR", cta: "Enrol in a modelling course", href: "/academy", fine: "A course does not create an exclusive agreement or guarantee bookings. Selected participants may be introduced to opportunities through our talent divisions." },
-  { n: "Influserv Talents", h: "Exclusive, long-term artist management", p: "For models, actors, influencers and creators, from personal branding to brand endorsements.", pts: ["Personal branding", "Brand endorsements", "Career growth"], cta: "Join our talent agency", href: "/talent" },
-  { n: "Talent Management", h: "", p: "Our casting agency sources and books models, actors, influencers, artists and celebrities across India, from Kerala models to national names. Freelance and non-exclusive talent included.", pts: ["Casting", "Model bookings", "Brand pitching"], cta: "Hire models & influencers", href: "/talent-management" },
-  { n: "Influserv Social", h: "Breaking news, fashion and influencer stories", p: "Real-time news from India and the world, plus fashion week coverage and campaigns with influencers in Kerala and across India.", pts: ["Instagram", "Facebook", "YouTube"], cta: "Follow Influserv Social", href: "/social" },
-  { n: "Influserv Experiences" },
-];
-const LEN = 6.6; // length of the journey in screens: 5 stops, then 1.6 for the event photos
-// the ribbon at each stop: shape, brightness, sideways position
-const RIB = [[4, 0.8, 0], [6, 1, 0.46], [4, 1.1, -0.46], [1, 1.5, 0.44], [6, 1, -0.44], [6, 0, 0]];
-
 const DOORS = [
   ["I'm a brand.", "Influencer campaigns, casting, events, ad films.", IM.e, "Share a brief and we run your influencer or celebrity campaign end to end: concept, casting, production and delivery.", "Start a campaign", "/contact"],
   ["I'm a creator or model.", "Talent management or bookings.", IM.b, "Sign with Influserv Talents for long-term talent management, or get booked for single assignments through our casting team.", "Join our talent agency", "/talent"],
   ["I want to become a model.", "Modelling and grooming classes.", IM.i, "Learn runway, pageant, acting, makeup and portfolio skills on a fashion modelling course at the Talent Academy. Bookings are not guaranteed.", "Join the modelling academy", "/academy"],
 ];
 const POSTS = [["Breaking", "Live updates from across India.", IM.c], ["Fashion week", "Fashion week backstage and runway, as it happens.", IM.e], ["Creator collab", "A new influencer campaign with our creators.", IM.b], ["Brand film", "Behind the scenes of an ad film shoot.", IM.h], ["Launch day", "A brand launch event, live.", IM.d]];
-// [CONFIRM] Replace these 8 with the real roster (name, category, photo, profile slug) and only people who agreed to be listed.
-const CRE = [["Alex Carter", "Fashion Icon", IM.hero, "alex-carter"], ["Zoya Siddiqui", "Modest Fashion", IM.k, "zoya-siddiqui"], ["Meera Krishnan", "Beauty & Skincare", IM.b, "meera-krishnan"], ["Rohan Nair", "Tech & Gadgets", IM.f, "rohan-nair"], ["Vikram Rao", "Finance & Career", IM.j, "vikram-rao"], ["Ananya Sharma", "Dance & Reels", IM.i, "ananya-sharma"], ["Kabir Verma", "Lifestyle & Comedy", IM.g, "kabir-verma"], ["Arjun Menon", "Automobile & Bikes", IM.h, "arjun-menon"]];
 const CURR = ["Runway & ramp walk classes", "Pageant training", "Acting & camera classes", "Hair & makeup", "Photography", "Grooming, personality & etiquette", "Model portfolio & test shoots", "Audition prep"];
 const ROLES_R = [["model", IM.hero], ["actor", IM.g], ["influencer", IM.b], ["artist", IM.i], ["host", IM.f], ["celebrity", IM.d]];
 const XP = [
@@ -210,6 +248,27 @@ const XP = [
   ["Celebrity campaigns", "Celebrity endorsements and model- and influencer-led campaigns matched to your audience.", IM.b, ["Celebrities", "Models", "Influencers"], "Celebrity campaign shoot, Influserv Experiences"],
   ["Photoshoots", "Fashion photoshoots, lifestyle and commercial shoots, with creative direction and production planning.", IM.k, ["Fashion", "Lifestyle", "Commercial"], "Fashion photoshoot, Influserv Experiences"],
 ];
+// The journey: the glass card stops here in this order. Text comes from the SEO & Content document.
+const STAGES = [
+  { n: "Talent Academy", p: "A modelling academy with runway, pageant, acting, makeup and grooming classes. Build skills, confidence and a professional portfolio.", pts: ["Fashion modelling course", "Pageant training", "Acting"], cta: "Explore the academy", href: "/academy" },
+  { n: "Influserv Talents", p: "Exclusive, long-term artist management for models, actors, influencers and creators, from personal branding to brand endorsements.", pts: ["Personal branding", "Brand endorsements", "Career growth"], cta: "Explore artist management", href: "/talent" },
+  { n: "Talent Management", roles: true, p: "Our casting agency sources and books models, actors, influencers, artists and celebrities across India, from Kerala models to national names. Freelance and non-exclusive talent included.", cta: "Hire models & influencers", href: "/talent-management" },
+  { n: "Influserv Social", h: "Breaking news, fashion and influencer stories", p: "Real-time news from India and the world, plus fashion week coverage and campaigns with influencers in Kerala and across India.", cta: "Follow Influserv Social", href: "/social" },
+  { n: "Influserv Experiences" },
+];
+const LEN = 6.6; // length of the journey in screens: 5 stops, then 1.6 for the event photos
+// the ribbon at each stop: shape, brightness, sideways position
+const RIB = [[4, 0.8, 0], [6, 1, 0.46], [4, 1.1, -0.46], [1, 1.5, 0.44], [6, 1, -0.44], [6, 0, 0]];
+
+const TICK = ["Influencers", "Models", "Actors", "Creators", "Artists", "Brands", "Fashion shows", "Ad films"];
+// [CONFIRM] The real roster. While this list is empty the page shows the four groups below, so no sample names go live.
+// Add people like this: { name: "Full Name", category: "Beauty influencer", photo: "/img/full-name.webp", slug: "full-name" }
+const ROSTER = [];
+const GROUPS = [["Fashion", IM.hero], ["Beauty", IM.b], ["Lifestyle", IM.g], ["Tech", IM.f], ["Fashion", IM.k], ["Beauty", IM.i], ["Lifestyle", IM.j], ["Tech", IM.h]];
+const PEOPLE = ROSTER.length
+  ? [0, 1, 2, 3, 4, 5].flatMap((r) => (r && ROSTER.length * r >= 6 ? [] : ROSTER.map((p) => ({ n: p.name, c: p.category, src: p.photo, href: "/creators/" + p.slug, link: `View ${p.name.split(" ")[0]}'s profile`, alt: `${p.name}, ${p.category}, Influserv Collective`, copy: r > 0 }))))
+  : GROUPS.map(([g, im], i) => ({ n: g, c: `${g} influencers`, src: U(im, 800), href: "/creators", link: `See ${g.toLowerCase()} influencers`, alt: `${g} influencer, Influserv Collective`, copy: i > 3 }));
+
 // Logos from your site. If an image fails to load, the brand name shows instead.
 // NOTE: two file names were cut off in what you sent (Peter England, Viviana Mall). Put the full file names.
 const L = "/videos/logos/";
@@ -235,7 +294,15 @@ const FAQ = [
   ["How can brands hire models or influencers through Influserv?", "Send a brief through the contact page or WhatsApp with your dates, budget and the talent you need. Our casting team sends a shortlist, arranges auditions or look-tests if needed, and handles the booking."],
   ["Does Influserv offer modelling classes in Kochi?", "Yes. The Influserv Talent Academy runs fashion modelling and grooming classes covering runway, pageant, acting, makeup and portfolio shoots. Courses build skills and a portfolio but do not guarantee bookings."],
 ];
-// sets the page title, description, canonical, share tags and schema. If you later use the <Seo> component from the document, delete this.
+// Organization, WebSite, LocalBusiness and FAQPage schema (Step 6). It is printed inside the page, so it is in the HTML when you pre-render.
+const ctx = "https://schema.org", id = DOMAIN + "/#org";
+const SCHEMA = [
+  { "@context": ctx, "@type": "Organization", "@id": id, name: "Influserv Collective", legalName: "Influserv Social Ventures Private Limited", url: DOMAIN + "/", logo: DOMAIN + "/logo.png", description: "Talent management, modelling and influencer marketing agency in Kerala, India, with five divisions: Influserv Social, Influserv Talents, Talent Management, Talent Academy and Influserv Experiences.", areaServed: ["Kerala", "India"], ...(SOCIAL_URLS.length ? { sameAs: SOCIAL_URLS } : {}) },
+  { "@context": ctx, "@type": "WebSite", name: "Influserv Collective", url: DOMAIN + "/", publisher: { "@id": id } },
+  { "@context": ctx, "@type": "EntertainmentBusiness", name: "Influserv Collective", parentOrganization: { "@id": id }, url: DOMAIN + "/", image: DOMAIN + "/og/default.jpg", areaServed: ["Kerala", "India"], address: { "@type": "PostalAddress", addressLocality: "Kochi", addressRegion: "Kerala", addressCountry: "IN", ...(BUSINESS.street ? { streetAddress: BUSINESS.street } : {}), ...(BUSINESS.pin ? { postalCode: BUSINESS.pin } : {}) }, ...(BUSINESS.phone ? { telephone: BUSINESS.phone } : {}), ...(BUSINESS.hours ? { openingHours: BUSINESS.hours } : {}) },
+  { "@context": ctx, "@type": "FAQPage", mainEntity: FAQ.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) },
+];
+// Page title, description, canonical and share tags. When src/seo.ts and <Seo path="/" /> (Step 3) are in place, delete this function and its call.
 function useSeo() {
   useEffect(() => {
     document.documentElement.lang = "en-IN";
@@ -245,15 +312,6 @@ function useSeo() {
     put('link[rel="canonical"]', "link", { rel: "canonical", href: DOMAIN + "/" });
     [["og:type", "website"], ["og:site_name", "Influserv Collective"], ["og:title", SEO.title], ["og:description", SEO.description], ["og:url", DOMAIN + "/"], ["og:image", DOMAIN + "/og/home.jpg"], ["og:locale", "en_IN"]].forEach(([p, c]) => put(`meta[property="${p}"]`, "meta", { property: p, content: c }));
     put('meta[name="twitter:card"]', "meta", { name: "twitter:card", content: "summary_large_image" });
-    const ctx = "https://schema.org", id = DOMAIN + "/#org";
-    const data = [
-      { "@context": ctx, "@type": "Organization", "@id": id, name: "Influserv Collective", legalName: "Influserv Social Ventures Private Limited", url: DOMAIN + "/", logo: DOMAIN + "/logo.png", description: "Talent management, modelling and influencer marketing agency in Kerala, India, with five divisions: Influserv Social, Influserv Talents, Talent Management, Talent Academy and Influserv Experiences.", areaServed: ["Kerala", "India"], ...(SOCIAL_URLS.length ? { sameAs: SOCIAL_URLS } : {}) },
-      { "@context": ctx, "@type": "WebSite", name: "Influserv Collective", url: DOMAIN + "/", publisher: { "@id": id } },
-      { "@context": ctx, "@type": "EntertainmentBusiness", name: "Influserv Collective", parentOrganization: { "@id": id }, url: DOMAIN + "/", image: DOMAIN + "/og/default.jpg", areaServed: ["Kerala", "India"], address: { "@type": "PostalAddress", addressLocality: "Kochi", addressRegion: "Kerala", addressCountry: "IN", ...(BUSINESS.street ? { streetAddress: BUSINESS.street } : {}), ...(BUSINESS.pin ? { postalCode: BUSINESS.pin } : {}) }, ...(BUSINESS.phone ? { telephone: BUSINESS.phone } : {}), ...(BUSINESS.hours ? { openingHours: BUSINESS.hours } : {}) },
-      { "@context": ctx, "@type": "FAQPage", mainEntity: FAQ.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) },
-    ];
-    const nodes = data.map((o, i) => { const n = put(`script[data-ld="home-${i}"]`, "script", { type: "application/ld+json", "data-ld": "home-" + i }); n.textContent = JSON.stringify(o); return n; });
-    return () => nodes.forEach((n) => n.remove());
   }, []);
 }
 
@@ -321,9 +379,16 @@ const Arrow = ({ back }) => <svg viewBox="0 0 20 20" fill="none" stroke="current
 
 export default function InfluservHome() {
   const root = useRef(null), cv = useRef(null), ring = useRef({ i: 0, stop: false });
-  const [sg, setSg] = useState(0), [ro, setRo] = useState(0), [xi, setXi] = useState(0), [who, setWho] = useState(0), [tab, setTab] = useState(0), [fq, setFq] = useState(0);
+  const [sg, setSg] = useState(0), [ro, setRo] = useState(0), [xi, setXi] = useState(0), [who, setWho] = useState(0), [more, setMore] = useState(false), [fq, setFq] = useState(0);
   useSeo();
-  const turn = (d) => { ring.current.i += d; setWho((((ring.current.i % CRE.length) + CRE.length) % CRE.length)); };
+  const turn = (d) => { ring.current.i += d; setWho((((ring.current.i % PEOPLE.length) + PEOPLE.length) % PEOPLE.length)); };
+
+  // the big photos further down the journey load after the opening is on screen
+  useEffect(() => {
+    const go = () => setMore(true), t = setTimeout(go, 1800);
+    addEventListener("scroll", go, { once: true, passive: true });
+    return () => { clearTimeout(t); removeEventListener("scroll", go); };
+  }, []);
 
   useEffect(() => {
     const el = root.current, q = (s) => el.querySelector(s), qa = (s) => [...el.querySelectorAll(s)];
@@ -334,16 +399,16 @@ export default function InfluservHome() {
     qa(".fo").forEach((n) => io.observe(n));
 
     const draw = makeRibbon(cv.current), jr = q(".jr"), st = q(".jr .st"), op = q(".op"), slot = q(".slot"), card = q(".card"), path = q(".path"), ev = q(".ev"), feed = q(".fd");
-    const layers = qa(".card .ly"), pts = qa(".pt"), gh = qa(".gh"), posts = qa(".po").map((n) => [...n.children].map((r) => [r, r.firstChild])), people = qa(".car a");
+    const layers = qa(".card .ly"), pts = qa(".pt"), gh = qa(".gh"), posts = qa(".po").map((n) => [...n.children].map((r) => [r, r.firstChild])), people = qa(".car a"), words = qa(".say h2 span"), lines = qa(".aca li"), say = q(".say h2");
     const later = qa("[data-k]").map((n) => ({ n, v: [+n.dataset.k, +n.dataset.g, +(n.dataset.x || 0)] }));
     const ptr = { x: 0, y: 0, sx: 0, sy: 0 }, lens = { on: false, x: 0.5, y: 0.4, sx: 0.5, sy: 0.4 };
-    let keys = [], W = 0, H = 0, spin = 0;
+    let keys = [], W = 0, H = 0, spin = 0, wide = true;
 
     // where the card is at each stop: x, y (from the centre), width, height, corner, frame, tilt
     const measure = () => {
-      W = st.clientWidth; H = st.clientHeight;
-      const a = slot.getBoundingClientRect(), b = st.getBoundingClientRect(), wide = W > 900;
-      const z = H * (H < 700 ? 0.37 : 0.41), fit = wide ? 1 : 0.88; el.style.setProperty("--zone", z + "px");
+      W = st.clientWidth; H = st.clientHeight; wide = W > 900 || W > H * 1.3;
+      const a = slot.getBoundingClientRect(), b = st.getBoundingClientRect();
+      const z = H * (H < 700 ? 0.37 : 0.41), fit = wide ? 1 : H < 700 ? 0.74 : 0.84; el.style.setProperty("--zone", z + "px");
       const first = [a.left - b.left + a.width / 2 - W / 2, a.top - b.top + a.height / 2 - H / 2, a.width * fit, a.height * fit, wide ? 30 : 22, wide ? 10 : 7, wide ? -3 : -2];
       const at = (x, h, r, c, tilt) => wide ? [x * W, -0.015 * H, Math.min(h * r, 0.4) * H, h * H, c, 11, tilt] : [0, -0.5 * H + 74 + (z - 74) / 2, (z - 74) * Math.min(r + 0.06, 0.78), z - 74, c * 0.66, 7, tilt * 0.6];
       keys = [first, at(0.235, 0.7, 0.8, 34, 3), at(-0.235, 0.7, 0.74, 34, -3), at(0.22, 0.56, 0.74, 32, 0), at(-0.235, 0.77, 0.49, 50, -4), [0, 0, W + 2, H + 2, 0, 0, 0]];
@@ -363,7 +428,7 @@ export default function InfluservHome() {
       card.querySelector(".nm").style.opacity = u > 1.5 ? 1 : 0;
       feed.style.transform = `translateY(${-cl((t - 3.7) / 1) * Math.max(0, feed.scrollHeight - k[3])}px)`;
       // cards that fan out behind it at casting
-      const fan = sm(cl(1 - Math.abs(u - 3) * 2.2)), wide = W > 900;
+      const fan = sm(cl(1 - Math.abs(u - 3) * 2.2));
       gh.forEach((g, i) => {
         const s = [-2, -1, 1, 2][i];
         g.style.width = k[2] * 0.9 + "px"; g.style.height = k[3] * 0.9 + "px"; g.style.opacity = cl(fan * 3); g.style.visibility = fan ? "visible" : "hidden"; g.style.zIndex = 3 - Math.abs(s);
@@ -398,8 +463,8 @@ export default function InfluservHome() {
     const frame = (now) => {
       raf = 0;
       const dt = Math.min(0.05, (now - last) / 1000); last = now;
-      const k = calm ? 1 : 1 - Math.exp(-dt * 9), vh = innerHeight, box = el.getBoundingClientRect(), s = calm ? 0 : (now - t0) / 1000;
-      if (box.bottom > 0 && box.top < vh) {
+      const k = calm ? 1 : 1 - Math.exp(-dt * SCROLL.follow), vh = innerHeight, box = el.getBoundingClientRect(), s = calm ? 0 : (now - t0) / 1000;
+      if (box.bottom > 0 && box.top < vh && !document.hidden) {
         if (dirty) measure();
         if (!calm) { ptr.sx += (ptr.x - ptr.sx) * k * 0.5; ptr.sy += (ptr.y - ptr.sy) * k * 0.5; }
         const r = jr.getBoundingClientRect(), to = cl(-r.top / Math.max(1, r.height - H)), seen = r.bottom > 0;
@@ -410,12 +475,16 @@ export default function InfluservHome() {
           c.style.setProperty("--sx", lens.sx * c.clientWidth + "px"); c.style.setProperty("--sy", lens.sy * c.clientHeight + "px");
         }
         const i = ring.current.i; if (dirty || Math.abs(spin - i) > 0.0005) { spin = Math.abs(spin - i) < 0.001 || calm ? i : mix(spin, i, k * 0.6); spinRing(); }
+        if (!calm) {
+          const top = say.getBoundingClientRect().top; if (top < vh && top > -vh) { const n = cl((vh * 0.82 - top) / (vh * 0.5)) * (words.length + 2); words.forEach((w, i) => { w.style.opacity = 0.14 + 0.86 * cl((n - i) / 2); }); }
+          if (lines[0].getBoundingClientRect().top < vh) lines.forEach((l) => { const b = l.getBoundingClientRect(); l.style.opacity = 0.2 + 0.8 * sm(cl(1.35 - Math.abs(b.top + b.height / 2 - vh * 0.5) / (vh * 0.2))); });
+        }
         dirty = false;
         if (draw) {
           let a = RIB[leg[0]], b = RIB[leg[0] + 1], m = leg[1];
           later.forEach((l, n) => { const top = l.n.getBoundingClientRect().top; if (top < vh) { a = n ? later[n - 1].v : RIB[5]; b = l.v; m = cl(1 - top / vh); } });
           flow = mix(flow, scrollY, k); const big = W > 900;
-          draw({ T: s + flow * 0.0022 + 4, K0: a[0], K1: b[0], M: m, G: mix(a[1], b[1], m) * (big ? 1 : 0.65), X: big ? mix(a[2], b[2], m) : 0, x: ptr.sx, y: -ptr.sy });
+          draw({ T: s + flow * 0.0022 + 4, K0: a[0], K1: b[0], M: m, G: mix(a[1], b[1], m) * (big ? 1 : 0.6), X: wide ? mix(a[2], b[2], m) : 0, x: ptr.sx, y: -ptr.sy });
         }
       }
       if (!calm) raf = requestAnimationFrame(frame);
@@ -429,7 +498,32 @@ export default function InfluservHome() {
       if (g) { const r = g.getBoundingClientRect(); g.style.setProperty("--gx", e.clientX - r.left + "px"); g.style.setProperty("--gy", e.clientY - r.top + "px"); }
       lens.on = g === card; if (lens.on) { const r = card.getBoundingClientRect(); lens.x = cl((e.clientX - r.left) / r.width); lens.y = cl((e.clientY - r.top) / r.height); }
     };
-    const click = (e) => { const b = e.target.closest("[data-go]"); if (b) scrollTo({ top: jr.getBoundingClientRect().top + scrollY + (b.dataset.go / LEN) * (jr.offsetHeight - H), behavior: calm ? "auto" : "smooth" }); };
+    const click = (e) => { const b = e.target.closest("[data-go]"); if (b) { halt(); scrollTo({ top: jr.getBoundingClientRect().top + scrollY + (b.dataset.go / LEN) * (jr.offsetHeight - H), behavior: calm ? "auto" : "smooth" }); } };
+
+    /* ---- softer mouse wheel (computers only): the page glides instead of jumping ---- */
+    let wr = 0, wt = 0, wp = 0, wl = 0;
+    const halt = () => { cancelAnimationFrame(wr); wr = 0; };
+    const glide = (now) => { const dt = Math.min(0.05, (now - wl) / 1000); wl = now; wp = mix(wp, wt, 1 - Math.exp(-dt * SCROLL.glide)); if (Math.abs(wt - wp) < 0.5) { wp = wt; } scrollTo({ top: wp, behavior: "instant" }); wr = wp === wt ? 0 : requestAnimationFrame(glide); };
+    const wheel = (e) => {
+      if (e.defaultPrevented || e.ctrlKey || e.shiftKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+      const doc = document.documentElement; if ([doc, document.body].some((n) => getComputedStyle(n).overflowY === "hidden")) return; // a menu or popup is open
+      for (let n = e.target; n && n !== document.body && n !== doc; n = n.parentElement) if (n.scrollHeight > n.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(n).overflowY)) return;
+      e.preventDefault(); if (!wr) { wt = wp = scrollY; wl = performance.now(); }
+      wt = cl(wt + e.deltaY * (e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? innerHeight : 1) * SCROLL.wheel, 0, doc.scrollHeight - innerHeight);
+      if (!wr) wr = requestAnimationFrame(glide);
+    };
+    const soft = !calm && matchMedia("(hover:hover) and (pointer:fine)").matches;
+    if (soft) { addEventListener("wheel", wheel, { passive: false }); addEventListener("pointerdown", halt); addEventListener("keydown", halt); }
+
+    /* ---- logos: move by themselves, and follow your hand ---- */
+    const belt = q(".belt"), rows = qa(".belt ul").map((n, i) => ({ n, dir: i ? 1 : -1, x: 0 })); let bf = 0, bl = 0, bv = false, grab = null;
+    const run = (now) => {
+      const dt = Math.min(0.05, (now - bl) / 1000); bl = now;
+      rows.forEach((r) => { const w = r.n.scrollWidth / 3; if (!grab && !calm) r.x += r.dir * SCROLL.logos * dt; r.x = ((r.x % w) - w) % w; r.n.style.transform = `translate3d(${r.x}px,0,0)`; });
+      bf = bv ? requestAnimationFrame(run) : 0;
+    };
+    const bo = new IntersectionObserver(([e]) => { bv = e.isIntersecting; if (bv && !bf) { bl = performance.now(); bf = requestAnimationFrame(run); } }); bo.observe(belt);
+    const bd = (e) => { const u = e.target.closest("ul"); grab = { x: e.clientX, r: rows.filter((r) => !u || r.n === u) }; }, bm = (e) => { if (grab) { grab.r.forEach((r) => { r.x += e.clientX - grab.x; }); grab.x = e.clientX; } }, bu = () => { grab = null; };
 
     // the ring of people: drag, or leave it and it moves on by itself
     const car = q(".car"); let sx = null, dragged = false;
@@ -441,22 +535,23 @@ export default function InfluservHome() {
     };
     const foc = (e) => { const n = people.length, i = people.indexOf(e.target); if (i >= 0 && e.target.matches(":focus-visible")) { turn(((((i - ring.current.i) % n) + n + n / 2) % n) - n / 2); wake(); } };
     const ppl = q(".ppl"), hold = () => { ring.current.stop = true; }, free = () => { ring.current.stop = !!ppl.querySelector(":focus-visible"); }, tabbed = (e) => { if (e.target.matches(":focus-visible")) hold(); };
-    const auto = calm ? 0 : setInterval(() => { const r = car.getBoundingClientRect(); if (!ring.current.stop && !document.hidden && r.top < innerHeight && r.bottom > 0) turn(1); }, 3200);
-    const roll = calm ? 0 : setInterval(() => setRo((v) => (v + 1) % ROLES_R.length), 1900);
+    const auto = calm ? 0 : setInterval(() => { const r = car.getBoundingClientRect(); if (!ring.current.stop && !document.hidden && r.top < innerHeight && r.bottom > 0) turn(1); }, 4200);
+    const roll = calm ? 0 : setInterval(() => setRo((v) => (v + 1) % ROLES_R.length), 2400);
 
     measure(); wake();
-    const on = [[window, "scroll", wake], [window, "resize", resize], [window, "pointerup", up], [el, "pointermove", move], [el, "click", click], [car, "pointerdown", dn], [window, "pointermove", mv], [car, "click", pick], [car, "focusin", foc], [car, "dragstart", (e) => e.preventDefault()], [ppl, "pointerenter", hold], [ppl, "pointerleave", free], [ppl, "focusin", tabbed], [ppl, "focusout", free]];
+    const on = [[belt, "pointerdown", bd], [window, "pointermove", bm], [window, "pointerup", bu], [window, "pointercancel", bu], [window, "scroll", wake], [window, "resize", resize], [window, "pointerup", up], [el, "pointermove", move], [el, "click", click], [car, "pointerdown", dn], [window, "pointermove", mv], [car, "click", pick], [car, "focusin", foc], [car, "dragstart", (e) => e.preventDefault()], [ppl, "pointerenter", hold], [ppl, "pointerleave", free], [ppl, "focusin", tabbed], [ppl, "focusout", free]];
     on.forEach(([n, t, fn]) => n.addEventListener(t, fn, { passive: t === "scroll" }));
     if (document.fonts) document.fonts.ready.then(resize);
-    return () => { io.disconnect(); cancelAnimationFrame(raf); clearInterval(auto); clearInterval(roll); on.forEach(([n, t, fn]) => n.removeEventListener(t, fn)); };
+    return () => { io.disconnect(); bo.disconnect(); cancelAnimationFrame(bf); halt(); if (soft) { removeEventListener("wheel", wheel); removeEventListener("pointerdown", halt); removeEventListener("keydown", halt); } cancelAnimationFrame(raf); clearInterval(auto); clearInterval(roll); on.forEach(([n, t, fn]) => n.removeEventListener(t, fn)); };
   }, []);
 
   const role = ROLES_R[ro][0], app = DIVS.find((d) => d[0] === "Influserv App"), half = Math.ceil(BRANDS.length / 2);
   const noLogo = (e) => { e.currentTarget.style.display = "none"; e.currentTarget.nextElementSibling.style.display = "block"; };
 
   return (
-    <div className="ifh" ref={root} style={{ "--pk": BRAND.pink, "--pu": BRAND.purple }}>
+    <div className="ifh" ref={root} style={{ "--pk": BRAND.pink, "--pu": BRAND.purple, "--b1": BRAND.btn1, "--b2": BRAND.btn2, "--tx": BRAND.text }}>
       <style>{CSS}</style>
+      {SCHEMA.map((s, i) => <script key={i} type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(s) }} />)}
       <div className="bg" aria-hidden="true"><canvas ref={cv} /></div>
       <main>
         {/* THE JOURNEY: opening and five divisions, with one glass card all the way */}
@@ -469,58 +564,91 @@ export default function InfluservHome() {
                 <p>Influserv Collective is a talent management and influencer marketing agency connecting brands with models, actors, creators and artists across India and Kerala. We train talent at our modelling academy, manage and book it, and run the campaigns, fashion shows and ad films that get it seen.</p>
                 <div className="row"><a href="/contact" className="btn">Hire talent for your brand</a><a href="/creators" className="btn o">Meet our models &amp; creators</a></div>
               </div>
+              <p className="bad"><span>✓ Verified talent</span><span>★ Now booking models &amp; influencers</span></p>
             </div>
 
-            {ROLES_R.slice(1, 5).map(([r, im]) => <div className="gl gh" key={r} aria-hidden="true"><img src={U(im, 500)} alt="" /></div>)}
+            {ROLES_R.slice(1, 5).map(([r, im]) => <div className="gl gh" key={r} aria-hidden="true"><img src={more ? U(im, 500) : undefined} alt="" /></div>)}
             <div className="gl card" aria-hidden="true"><div className="in2">
-              <div className="ly"><img className="fill fz" src={U(IM.hero, 900)} alt="" /><div className="tint" /><img className="fill clr" src={U(IM.hero, 900)} alt="" /><div className="rg" /><div className="tag nm"><b>{CRE[0][0]}</b>{CRE[0][1]}</div></div>
-              <div className="ly">{ROLES_R.map(([r, im], i) => <img key={r} className={"fill fd0" + (ro === i ? " on" : "")} src={U(im, 900)} alt="" />)}<div className="tag"><b>{role}</b></div></div>
-              <div className="ly"><div className="top">influserv.social</div><div className="fd">{[["Creator collab", "A new influencer campaign with our creators.", IM.hero], ...POSTS.filter((p) => p[0] !== "Creator collab")].map(([t, c, im]) => <div className="pst" key={t}><img src={U(im, 600)} alt="" /><b>{t}</b><p>{c}</p></div>)}</div></div>
-              <div className="ly">{XP.map(([t, , im], i) => <div className="po" key={t}>{Array.from({ length: 8 }, (_, k) => <div className="rb" key={k} style={{ left: k * 12.5 + "%", transform: i ? "translateY(100%)" : undefined }}><i><img src={U(im, 1600)} alt="" style={{ left: -k * 100 + "%" }} /></i></div>)}</div>)}</div>
+              <div className="ly"><img className="fill fz" src={U(IM.hero, 900)} alt="" /><div className="tint" /><img className="fill clr" src={U(IM.hero, 900)} alt="" /><div className="rg" /><div className="tag nm"><b>{ROSTER.length ? PEOPLE[0].n : "Model"}</b>{ROSTER.length ? PEOPLE[0].c : "Influserv Talents"}</div></div>
+              <div className="ly">{ROLES_R.map(([r, im], i) => <img key={r} className={"fill fd0" + (ro === i ? " on" : "")} src={more ? U(im, 900) : undefined} alt="" />)}<div className="tag"><b>{role}</b></div></div>
+              <div className="ly"><div className="top">influserv.social</div><div className="fd">{[["Creator collab", "A new influencer campaign with our creators.", IM.hero], ...POSTS.filter((p) => p[0] !== "Creator collab")].map(([t, c, im]) => <div className="pst" key={t}><img src={more ? U(im, 600) : undefined} alt="" /><b>{t}</b><p>{c}</p></div>)}</div></div>
+              <div className="ly">{XP.map(([t, , im, , alt], i) => <div className="po" key={t}>{Array.from({ length: 8 }, (_, k) => <div className="rb" key={k} style={{ left: k * 12.5 + "%", transform: i ? "translateY(100%)" : undefined }}><i><img src={more ? U(im, 1400) : undefined} alt={k ? "" : alt} style={{ left: -k * 100 + "%" }} /></i></div>)}</div>)}</div>
             </div></div>
 
             {STAGES.slice(0, 4).map((s, i) => (
               <div className={"pt " + (i % 2 ? "r" : "l")} key={s.n}>
-                <p className="n">{s.n}</p>
-                {s.h ? <h2>{s.h}</h2> : <h2><span className="sr">Need a model, actor, influencer, artist, host or celebrity for your next project?</span><span aria-hidden="true">Need {/^[aeiou]/.test(role) ? "an" : "a"} <em>{role}</em> for your next project?</span></h2>}
+                {s.h || s.roles ? <p className="n">{s.n}</p> : <p className="tl">{s.n}</p>}
+                {s.h && <h2>{s.h}</h2>}
+                {s.roles && <h2>Need a{/^[aeiou]/.test(role) && <span aria-hidden="true">n</span>} <em>{ROLES_R.map(([r], k) => <span key={r} className={ro === k ? "on" : ""}>{k > 0 && <span className="sr"> / </span>}{r}</span>)}</em> for your next project?</h2>}
                 <p className="p">{s.p}</p>
-                <ul className={s.pts === "CURR" ? "two" : ""}>{(s.pts === "CURR" ? CURR : s.pts).map((x) => <li key={x}>{x}</li>)}</ul>
+                {s.pts && <ul>{s.pts.map((x) => <li key={x}>{x}</li>)}</ul>}
                 <a className="btn" href={s.href}>{s.cta}</a>
-                {s.fine && <p className="fine">{s.fine}</p>}
               </div>
             ))}
             <div className="gl ev">
-              <h2 className="n" style={{ font: "700 1rem/1.4 'Plus Jakarta Sans',sans-serif", letterSpacing: 0 }}>Influserv Experiences: fashion shows, ad films &amp; events</h2>
-              {XP.map(([t, d], i) => <div className={"tt" + (xi === i ? " on" : "")} key={t}><h3>{t}</h3><p>{d}</p></div>)}
+              <h2 className="n" style={{ font: "700 1rem/1.4 'Plus Jakarta Sans',sans-serif", letterSpacing: 0 }}>Fashion shows, ad films &amp; events</h2>
+              {XP.map(([t, d, , tg], i) => <div className={"tt" + (xi === i ? " on" : "")} key={t}><h3>{t}</h3><p>{d}</p><div className="tg">{tg.map((x) => <span key={x}>{x}</span>)}</div></div>)}
               <a className="btn" href="/experiences">Explore Influserv Experiences</a>
             </div>
             <nav className="path" aria-label="Five divisions of one talent management agency"><div className="ln"><i /></div><div>{STAGES.map((s, i) => <button type="button" key={s.n} data-go={i + 1} className={sg === i + 1 ? "on" : ""} aria-current={sg === i + 1}>{s.n}</button>)}</div></nav>
           </div>
         </section>
 
+        <div className="gl tick"><div>{[0, 1, 2, 3].map((k) => TICK.map((t) => <span key={t + k} aria-hidden={k > 0}>{t}<i aria-hidden="true">✦</i></span>))}</div></div>
+
+        {/* ALL DIVISIONS */}
+        <section className="sec idx" data-k="3" data-g=".5">
+          <h2 className="fo" style={{ maxWidth: "19em" }}>Five divisions of one talent management agency</h2>
+          <p className="sub">Influserv Collective has five divisions that cover the full journey of a creator, from first training to brand campaigns.</p>
+          <ul className="gl">{DIVS.filter((d) => d !== app).map(([n, t, im, p, href, link, alt]) => (
+            <li key={n}><span className="im"><img src={U(im, 500)} alt={alt} width="500" height="375" loading="lazy" /></span><h3>{n}<small>{p.join(", ")}</small></h3><a className="go2" href={href} style={{ order: 1 }}><span>{link}</span><i><Arrow /></i></a><p>{t}</p></li>
+          ))}</ul>
+          <div className="gl app"><div><h3>{app[0]}</h3><p>{app[1]}</p></div><a className="btn o" href={app[4]} target="_blank" rel="noopener noreferrer">{app[5]}</a></div>
+        </section>
+
+        {/* ONE ROOF: the words light up as you scroll */}
+        <section className="sec say" data-k="6" data-g=".9">
+          <h2>{"Media, talent, training and events under one roof".split(" ").map((w, i) => <span key={i}>{w} </span>)}</h2>
+          <p className="sub">Scroll on and watch it come together: influencer marketing, talent management, a modelling academy and event production, working as one team.</p>
+        </section>
+
+        {/* WHO ARE YOU */}
+        <section className="sec" id="start" data-k="0" data-g=".8">
+          <h2 className="fo">Brand, creator or aspiring model?</h2>
+          <div className="three">{DOORS.map(([t, s, im, d, cta, href]) => (
+            <article className="gl" key={t}><div className="im"><img className="fill" src={U(im, 800)} alt="" width="800" height="550" loading="lazy" /></div><div className="tx"><h3>{t}</h3><strong>{s}</strong><p>{d}</p><a className="btn" href={href}>{cta}</a></div></article>
+          ))}</div>
+        </section>
+
         {/* PEOPLE */}
         <section className="sec ppl" id="creators" data-k="5" data-g="1">
           <h2 className="fo" style={{ transformOrigin: "50%" }}>Our models &amp; influencers</h2>
-          <p className="sub">Meet the fashion, beauty, lifestyle and tech influencers we represent.</p>
-          <div className="car">{CRE.map(([n, t, im, slug]) => <a className="gl" key={slug} href={`/creators/${slug}`} aria-label={`${n}, ${t}. View profile`}><img src={U(im, 800)} alt="" loading="lazy" /></a>)}</div>
+          <p className="sub">Scroll, or hover a name to meet the fashion, beauty, lifestyle and tech influencers we represent.</p>
+          <div className="car">{PEOPLE.map((p, i) => <a className="gl" key={i} href={p.href} aria-hidden={p.copy || undefined} tabIndex={p.copy ? -1 : undefined}><img src={p.src} alt={p.alt} width="800" height="1110" loading="lazy" /></a>)}</div>
           <div className="who">
             <button type="button" className="gl" onClick={() => turn(-1)} aria-label="Previous person"><Arrow back /></button>
-            <p><b>{CRE[who][0]}</b><span>{CRE[who][1]}</span></p>
+            <div className="wn"><b>{PEOPLE[who].n}</b><span>{PEOPLE[who].c}</span><br /><a href={PEOPLE[who].href}>{PEOPLE[who].link}</a></div>
             <button type="button" className="gl" onClick={() => turn(1)} aria-label="Next person"><Arrow /></button>
           </div>
           <a className="btn" href="/creators">See all our models &amp; influencers</a>
         </section>
 
-        {/* BRANDS: the logos move by themselves. Change the seconds in --sp to make them faster or slower */}
+        {/* ACADEMY: each class steps into the light */}
+        <section className="sec aca" id="academy" data-k="4" data-g=".5" data-x=".55">
+          <div className="gl">
+            <h2>Modelling academy &amp; grooming classes</h2>
+            <p><strong style={{ color: "#fff" }}>Step into the light.</strong> Learn how to become a model, actor or pageant contestant. Our fashion modelling course gives practical training in presentation, performance and professional readiness for fashion, pageants, entertainment and media.</p>
+            <a href="/academy" className="btn">Enrol in a modelling course</a>
+            <p className="fine">A course does not create an exclusive agreement or guarantee bookings. Selected participants may be introduced to opportunities through our talent divisions.</p>
+          </div>
+          <ol>{CURR.map((x) => <li key={x}>{x}</li>)}</ol>
+        </section>
+
+        {/* BRANDS: the logos move by themselves, and you can drag them */}
         <section className="sec brd" id="brands" data-k="0" data-g=".9">
           <h2 className="fo">{BRANDS.length} brands we've worked with</h2>
-          <p className="sub">Influencer, celebrity and event campaigns for leading Indian brands.</p>
-          <div className="gl belt">{[BRANDS.slice(0, half), BRANDS.slice(half)].map((row, r) => (
-            <div className={"mq" + (r ? " b" : "")} key={r} style={{ "--sp": r ? "44s" : "38s" }}>{[0, 1, 2].map((c) => (
-              <ul key={c} aria-hidden={c > 0}>{row.map(([n, src]) => <li className="lg" key={n}><img src={src} alt={c ? "" : n + " logo"} onError={noLogo} /><span>{n}</span></li>)}</ul>
-            ))}</div>
-          ))}</div>
-          <div className="gl app"><div><h3>{app[0]}</h3><p>{app[1]}</p></div><a className="btn o" href={app[4]} target="_blank" rel="noopener noreferrer">{app[5]}</a></div>
+          <p className="sub">Influencer, celebrity and event campaigns for leading Indian brands. Drag a logo around: they're not glued down.</p>
+          <div className="gl belt">{[BRANDS.slice(0, half), BRANDS.slice(half)].map((row, r) => <ul key={r}>{[0, 1, 2].map((c) => row.map(([n, src]) => <li className="lg" key={n + c} aria-hidden={c > 0}><img src={src} alt={c ? "" : n + " logo"} width="160" height="80" draggable="false" onError={noLogo} /><span>{n}</span></li>))}</ul>)}</div>
         </section>
 
         {/* FAQ */}
@@ -534,14 +662,9 @@ export default function InfluservHome() {
           ))}</div>
         </section>
 
-        {/* LAST STEP */}
-        <section className="sec go" id="start" data-k="0" data-g="1">
-          <h2 className="fo">Brand, creator or aspiring model?</h2>
-          <div className="gl tabs" role="tablist" aria-label="Who are you?" style={{ "--i": tab }}><i aria-hidden="true" />{DOORS.map(([t], i) => <button type="button" role="tab" id={"who-" + i} aria-controls={"for-" + i} aria-selected={tab === i} key={t} onClick={() => setTab(i)}>{t.replace(/\.$/, "")}</button>)}</div>
-          <div className="gl sheet">
-            <div className="tx">{DOORS.map(([t, s, , d, cta, href], i) => <div className={tab === i ? "on" : ""} role="tabpanel" id={"for-" + i} aria-labelledby={"who-" + i} key={t}><h3>{s}</h3><p>{d}</p><a className="btn" href={href}>{cta}</a></div>)}</div>
-            <div className="im">{DOORS.map(([t, , im], i) => <img key={t} className={"fill" + (tab === i ? " on" : "")} src={U(im, 1000)} alt="" loading="lazy" />)}</div>
-          </div>
+        {/* LAST CALL */}
+        <section className="sec last" data-k="5" data-g=".9">
+          <div className="gl"><h2>Have something in mind?</h2><p>Brands looking to hire models or influencers, agencies needing casting, creators seeking talent management and aspiring models: tell us what you're planning and the right team will reply.</p><a className="btn" href="/contact">Contact our talent agency</a></div>
         </section>
       </main>
     </div>
