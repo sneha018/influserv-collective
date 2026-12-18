@@ -1,499 +1,528 @@
 import { useEffect, useRef, useState } from "react";
 
-/* INFLUSERV TALENT MANAGEMENT page content only (no header / footer).
-   Content comes from https://influservcollective.com/profile/ (verified talent, categories,
-   creative minds, director, strengths, why choose us, featured profiles, testimonials, contact).
-   Same family as Home / Social / Talents: black / pink / white, Anton + Plus Jakarta.
-   Plain React, no extra libraries. Pass onOpenInquiry to open your inquiry modal. */
-/* ── SEO for /talent-management ──
-   Primary keyword: casting agency · Secondary: talent management agency, talent agency, celebrity management company.
-   If the shared <Seo path="/talent-management" /> component exists, use it instead of the head tags rendered below,
-   so nothing is duplicated. React 19 moves these tags into <head> automatically; on React 18, wrap them in <Helmet>. */
-const DOMAIN = "https://influservcollective.com";
-const PAGE = {
-  path: "/talent-management",
-  title: "Casting & Talent Management Agency in India | Influserv",
-  description: "Casting agency for brands, ad agencies and productions. We source and book models, actors, influencers and celebrities across Kerala and India.",
-  image: "/og/default.jpg", // 1200 × 630 JPG under 200 KB in public/og/
-};
-const PAGE_URL = DOMAIN + PAGE.path;
-const BOOK_URL = "/contact?type=booking";
-
-/* "Talent we book" */
-const BOOK = [
-  ["Models", "Fashion, commercial, print, runway and promotional models, including Kerala models for regional campaigns."],
-  ["Actors", "Actors for ad films, web series, corporate films and short films."],
-  ["Influencers", "Nano to celebrity creators on Instagram and YouTube across different niches and languages."],
-  ["Artists and performers", "Dancers, musicians, stand-up comedians and live performers."],
-  ["Anchors and hosts", "Hosts for product launches, award nights, corporate events and live shows."],
-  ["Celebrities", "Film and television personalities for endorsements, appearances and brand campaigns."],
-];
-
-/* "Who we work with" */
-const CLIENTS = [
-  "Brands running their own marketing campaigns.",
-  "Advertising agencies casting talent for their clients.",
-  "Film and advertising production houses.",
-  "Event companies looking for models, hosts and performers.",
-];
-
-/* "How talent booking works" (no turnaround times promised) */
-const STEPS = [
-  ["Share your brief", "Tell us about your project, dates, location, budget and desired talent profile."],
-  ["Get a shortlist", "We curate suitable talent profiles with photos and relevant details."],
-  ["Audition or look test", "We arrange auditions, look tests or video calls when required."],
-  ["Confirm the booking", "We coordinate talent confirmation, contracts and payment arrangements."],
-  ["On-set coordination", "We help coordinate call times, travel and on-set requirements."],
-];
-
-/* "Celebrity management and endorsements" */
-const CELEB = ["Brand endorsements", "Campaign shoots", "Store openings", "Event appearances", "Promotional activities"];
-
-/* FAQs: same array drives the visible FAQ and the FAQPage schema (text matches exactly) */
-const FAQS = [
-  { q: "What types of talent can I book through Influserv?", a: "You can book models, actors, influencers, artists and performers, anchors and hosts, and celebrities. That includes fashion, commercial, print, runway and promotional models; actors for ad films, web series, corporate films and short films; nano to celebrity creators on Instagram and YouTube; dancers, musicians, stand-up comedians and live performers; hosts for launches, award nights, corporate events and live shows; and film and television personalities." },
-  { q: "Does Influserv work with freelance and non-exclusive talent?", a: "Yes. Talent Management works with freelance and non-exclusive talent, which gives brands and production teams a wider choice for every project." },
-  { q: "Can I book talent for projects outside Kerala?", a: "Yes. We source and book talent for shoots, ad films, events and campaigns across Kerala and India. Share your project location and dates in your brief and we will shortlist suitable talent." },
-  { q: "Can Influserv arrange auditions and look tests?", a: "Yes. When a project needs it, we arrange auditions, look tests or video calls with shortlisted talent before the booking is confirmed." },
-];
-
-/* Schema: Service, BreadcrumbList, FAQPage.
-   No Organization schema @id exists in this codebase yet, so the provider is named inline instead of referenced. */
-const SCHEMA = [
-  {
-    "@context": "https://schema.org",
-    "@type": "Service",
-    name: "Casting and talent booking",
-    description: "Casting and booking of models, actors, influencers and celebrities for brands and productions.",
-    url: PAGE_URL,
-    provider: { "@type": "Organization", name: "Influserv Collective", url: DOMAIN + "/" },
-    areaServed: ["Kerala", "India"],
-  },
-  {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    itemListElement: [
-      { "@type": "ListItem", position: 1, name: "Home", item: DOMAIN + "/" },
-      { "@type": "ListItem", position: 2, name: "Talent Management", item: PAGE_URL },
-    ],
-  },
-  {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    mainEntity: FAQS.map(({ q, a }) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })),
-  },
-];
+/* Influserv TALENTS page (/talent): content only, no header or footer.
+   Copy, headings, links, title/description and schema follow the SEO & Content document, section 2.
+   Glass look, same family as the Home page: black, a pink and purple ribbon behind frosted glass, Unbounded + Plus Jakarta Sans.
+   Plain React, no extra libraries. Swap <a href> for <Link to> if you use react-router.
+   Facts the Influserv team still has to confirm are marked [CONFIRM] in comments (not shown on the page). */
 
 const U = (id, w = 900) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${w}&q=80`;
-const IM = { hero: "1524504388940-b1c1722653e1", a: "1522202176988-66273c2fd55f", b: "1534528741775-53994a69daeb", c: "1516321497487-e288fb19713f", d: "1542038784456-1ea8e935640e", e: "1540575467063-178a50c2df87", f: "1507003211169-0a1dd7228f2d", g: "1500648767791-00dcc994a43e", h: "1519085360753-af0119f7cbe7", i: "1517841905240-472988babdf9", j: "1506794778202-cad84cf45f1d", k: "1529626455594-4ff0802cfb7e" };
-const SITE = "https://influservcollective.com/profile/";
-const A = (f) => encodeURI(SITE + "assets/images/" + f); // your own images on the live site
+const IM = { hero: "1524504388940-b1c1722653e1", a: "1522202176988-66273c2fd55f", b: "1534528741775-53994a69daeb", d: "1542038784456-1ea8e935640e", f: "1507003211169-0a1dd7228f2d", i: "1517841905240-472988babdf9", k: "1529626455594-4ff0802cfb7e", g: "1500648767791-00dcc994a43e" };
 
-// uses the real image; if it fails to load, falls back to a placeholder photo
-function Im({ src, fb, alt = "", ...p }) {
-  return <img src={src} alt={alt} loading="lazy" onError={(e) => { if (!e.currentTarget.dataset.f) { e.currentTarget.dataset.f = 1; e.currentTarget.src = U(fb, 900); } }} {...p} />;
+// ---------- SEO (document section 2) ----------
+const DOMAIN = "https://www.yourdomain.in"; // [CONFIRM] final domain, no trailing slash
+const PATH = "/talent";
+const SEO = {
+  title: "Modelling Agency & Artist Management in Kerala | Influserv",
+  description: "Influserv Talents gives models, actors, influencers and artists exclusive long-term management: branding, brand endorsements and career growth.",
+};
+// [CONFIRM] Set to true only after Influserv confirms it does not charge a joining fee. Until then this question is hidden.
+const SHOW_FEE_FAQ = false;
+const FAQ = [
+  ["How do I join a modelling agency in Kerala?", "Apply through Influserv Talents' contact form with recent photos, your height and measurements for modelling, and your social media links. If your profile fits, we invite you to a meeting before offering a management agreement."],
+  ...(SHOW_FEE_FAQ ? [["Do you charge models a fee to sign?", "No. Influserv Talents does not charge a joining fee. We earn a commission on the work we secure for you, agreed in writing before you sign."]] : []),
+  ["What is the difference between a modelling agency and artist management?", "A modelling agency mainly finds bookings for models. Artist management goes further: it builds a person's brand, plans their career and handles endorsements across modelling, acting and social media. Influserv Talents does both."],
+  ["Do I need a portfolio before applying?", "No. Clear, recent photos taken on a phone in natural light are enough to apply. If we sign you, we help you build a professional portfolio."],
+];
+const WHO = [
+  ["Models", "Fashion, commercial, print and runway models, including new faces developed through our Talent Academy.", IM.k, "Fashion model represented by Influserv Talents"],
+  ["Actors", "Film, web series and ad film actors looking for roles and brand work.", IM.f, "Actor represented by Influserv Talents"],
+  ["Influencers and creators", "Instagram and YouTube creators in fashion, beauty, lifestyle, food, travel, tech and comedy, including Malayalam creators.", IM.b, "Influencer represented by Influserv Talents"],
+  ["Artists", "Anchors, hosts, dancers, musicians and performers for events and campaigns.", IM.i, "Performing artist managed by Influserv Talents"],
+];
+const INCLUDES = [
+  ["Personal branding", "Positioning, bio, social media direction and a consistent look."],
+  ["Portfolio", "Professional shoots and a model or actor portfolio that casting teams want to see."],
+  ["Brand endorsements", "We pitch our talent to brands and agencies, and negotiate fees and contracts."],
+  ["Career planning", "A 6–12 month plan for the work, platforms and partnerships that move each career forward."],
+  ["Visibility", "Features on Influserv Social's news and reels channels, and places in our fashion shows and events."],
+];
+const STEPS = [
+  ["Apply.", "Send your photos, social links and a short note through the contact form."],
+  ["Meet.", "If there's a fit, we invite you to meet our team in Kochi or online."], // [CONFIRM] Kochi / online
+  ["Agree.", "We agree the terms of an exclusive management agreement, including duration and commission."], // [CONFIRM] terms
+  ["Grow.", "Your manager builds your plan, portfolio and brand pitches, and reviews progress with you regularly."],
+];
+
+function useSeo() {
+  useEffect(() => {
+    document.documentElement.lang = "en-IN";
+    document.title = SEO.title;
+    const put = (sel, tag, attrs) => { let n = document.head.querySelector(sel); if (!n) { n = document.createElement(tag); document.head.appendChild(n); } Object.entries(attrs).forEach(([k, v]) => n.setAttribute(k, v)); return n; };
+    const url = DOMAIN + PATH;
+    put('meta[name="description"]', "meta", { name: "description", content: SEO.description });
+    put('link[rel="canonical"]', "link", { rel: "canonical", href: url });
+    [["og:type", "website"], ["og:site_name", "Influserv Collective"], ["og:title", SEO.title], ["og:description", SEO.description], ["og:url", url], ["og:image", DOMAIN + "/og/default.jpg"], ["og:locale", "en_IN"]].forEach(([p, c]) => put(`meta[property="${p}"]`, "meta", { property: p, content: c }));
+    put('meta[name="twitter:card"]', "meta", { name: "twitter:card", content: "summary_large_image" });
+    const ctx = "https://schema.org";
+    const data = [
+      { "@context": ctx, "@type": "Service", name: "Model and artist management", description: "Exclusive long-term management for models, actors, influencers and artists.", url, provider: { "@id": DOMAIN + "/#org" }, areaServed: ["Kerala", "India"] },
+      { "@context": ctx, "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, name: "Home", item: DOMAIN + "/" }, { "@type": "ListItem", position: 2, name: "Influserv Talents", item: url }] },
+      { "@context": ctx, "@type": "FAQPage", mainEntity: FAQ.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) },
+    ];
+    const nodes = data.map((o, i) => { const n = put(`script[data-ld="talent-${i}"]`, "script", { type: "application/ld+json", "data-ld": "talent-" + i }); n.textContent = JSON.stringify(o); return n; });
+    return () => nodes.forEach((n) => n.remove());
+  }, []);
+}
+
+// ---------- more of Influserv (text from the Home section of the document) ----------
+const DIVS = [
+  ["Influserv Social", "Influencer marketing and digital media: news, reels and a showcase of every brand campaign across Instagram, Facebook and YouTube.", ["Influencer marketing", "Reels", "Campaign portfolio"], "/social", "Explore influencer marketing"],
+  ["Influserv Talents", "Exclusive, long-term artist management for models, actors, influencers and creators, from personal branding to brand endorsements.", ["Personal branding", "Brand endorsements", "Career growth"], "/talent", "Explore artist management"],
+  ["Talent Management", "A casting agency for brands, ad agencies and production houses: we source and book models, actors and influencers across India.", ["Casting", "Model bookings", "Brand pitching"], "/talent-management", "Explore casting"],
+  ["Talent Academy", "A modelling academy with runway, pageant, acting, makeup and grooming classes. Build skills, confidence and a professional portfolio.", ["Fashion modelling course", "Pageant training", "Acting"], "/academy", "Explore the academy"],
+  ["Influserv Experiences", "Fashion show production, ad films, brand launch events and photoshoots, from first idea to final delivery.", ["Fashion shows", "Ad films", "Brand activations"], "/experiences", "Explore events"],
+];
+// Logos from your site. If an image fails to load, the brand name shows instead.
+// NOTE: two file names were cut off in the Home code (Peter England, Viviana Mall). Put the full file names.
+const LOGO_DIR = "/videos/logos/";
+const BRANDS = [
+  ["Amukti", "828c35e3-7d5d-46f0-b81f-ca6e1a071600_AMUKTI.jpg"], ["Brio", "14012020053719409_brio.png"], ["Caprese", "Caprese-Logo-Horizontal_1509x.webp"],
+  ["De Moza", "De-Moza-Logo.png"], ["DHM", "DHM_Composite_Color.png"], ["GICW", "GICW (1) (1).jpg"], ["HiLite Mall", "HiLiteMall-Calicut-Logo (1).jpg"],
+  ["Joyalukkas", "JOY_ALUKKAS (1).png"], ["LuLu Celebrate", "Lulu-celebrate (1).jpg"], ["LuLu Fashion Week", "lulu-fashion-week (1) (1).png"],
+  ["Malabar Gold", "malabarloogooo.jpg"], ["American Tourister", "New-AT-Logo-with-red-patch-scaled.jpg"], ["NSE", "NSE_EQ_INE611L01021.png"],
+  ["Peter England", "peter-england-logo-png_seeklogo-...png"], ["Viviana Mall", "Ruff-Viviana-Mall-Thane-Mumbai.w...png"], ["Safari", "Safari-1920-x1080-px.jpg"], ["Times of India", "TIMES OF INDIA (1).png"],
+].map(([n, f]) => [n, encodeURI(LOGO_DIR + f)]);
+const noLogo = (e) => { e.currentTarget.style.display = "none"; e.currentTarget.nextElementSibling.style.display = "block"; };
+const Logo = ({ n, src }) => <li className="lg"><img src={src} alt={n + " logo"} height="60" loading="lazy" onError={noLogo} /><span>{n}</span></li>;
+
+const BRAND = { pink: "#F2579A", purple: "#8A3FFC", btn1: "#A83A92", btn2: "#6A35CC", text: "#DDB0F2" }; // same glass colours as the Home page
+
+// ---------- The ribbon: fine pink and purple threads that change shape from section to section ----------
+// Shapes: 0 silk wave, 1 tunnel, 2 ring, 3 curtain, 4 twist, 5 low wave, 6 halo.
+// A section picks one with data-k, its brightness with data-g and its sideways position with data-x. The journey uses RIB below.
+const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
+const VERT = `
+attribute vec3 a; uniform float T,A,M,K0,K1,G,X; uniform vec2 P; uniform vec3 C0,C1; varying vec4 v;
+vec2 shape(float k,float s,float t){
+  float c=s-.5;
+  if(k<.5){float w=t*4.2+T*.18;return vec2(mix(-1.3,1.3,t)*A+c*.5*sin(w),.42*sin(t*3.6-T*.13+.5)-.12+c*(.22+.72*cos(w+s*1.5))+.05*sin(s*9.+t*7.+T*.4));}
+  if(k<1.5){float g=s*6.2832+t*1.7+T*.06,r=exp(mix(-2.4,1.1,t));return vec2(cos(g)*r*A*.75,sin(g)*r);}
+  if(k<2.5){float g=t*6.2832+T*.07,r=.74+c*.46*sin(g*2.+T*.25+s*1.4)+c*.08;return vec2(cos(g)*r*max(A*.78,.72),sin(g)*r);}
+  if(k<3.5){return vec2(c*2.3*A+.07*sin(t*5.+s*16.+T*.3),mix(-1.1,1.1,t));}
+  if(k<4.5){float g=t*5.+T*.22;return vec2(c*1.15*cos(g+s*1.4)+.3*sin(t*2.6+T*.12),mix(1.15,-1.15,t)+c*.25*sin(g));}
+  if(k>5.5){float g=t*6.2832+T*.07,r=.8+c*.34*sin(g*2.+T*.25+s*1.4)+c*.06;return vec2(cos(g)*r,sin(g)*r);}
+  return vec2(mix(-1.2,1.2,t)*A,-.72+c*.55*cos(t*3.+T*.12+s*1.4)+.14*sin(t*5.+T*.18));
+}
+void main(){
+  float s=a.x,t=a.y,r=a.z,m=smoothstep(r*.45,r*.45+.55,M);
+  vec2 p=mix(shape(K0,s,t),shape(K1,s,t),m)+P*(.03+.07*s);
+  p.x+=X*A;
+  gl_Position=vec4(p.x/A,p.y,0.,1.);
+  float e=smoothstep(0.,.16,t)*smoothstep(1.,.84,t);
+  float ring=mix((K0>1.5&&K0<2.5)||K0>5.5?1.:0.,(K1>1.5&&K1<2.5)||K1>5.5?1.:0.,m);
+  float spark=pow(max(0.,sin(t*5.-T*.5+r*6.2832)),24.);
+  vec3 c=mix(C0,C1,clamp(s*.75+.35*sin(t*6.2832+T*.2)+.12,0.,1.));
+  float l=mix(e,1.,ring)*G*mix(1.,mix(.2,1.,smoothstep(-.35*A,.3*A,p.x)),mix(K0<.5?1.:0.,K1<.5?1.:0.,m))*(.15+.22*r+.55*spark);
+  v=vec4(mix(c,vec3(1.),spark*.35)*l,l);
+}`;
+const FRAG = "precision mediump float; varying vec4 v; void main(){ gl_FragColor=v; }";
+function makeRibbon(canvas) {
+  const gl = canvas.getContext("webgl", { antialias: true, alpha: true, powerPreference: "low-power" });
+  if (!gl) return null; // very old device: the page simply stays black behind the glass
+  const small = innerWidth < 900, S = small ? 64 : 170, N = 150;
+  const pts = new Float32Array(S * N * 3), ix = new Uint16Array(S * (N - 1) * 2);
+  let p = 0, q = 0;
+  for (let s = 0; s < S; s++) {
+    const r = (Math.sin(s * 127.1) * 43758.5453) % 1;
+    for (let t = 0; t < N; t++) { pts[p++] = s / (S - 1); pts[p++] = t / (N - 1); pts[p++] = Math.abs(r); if (t) { ix[q++] = s * N + t - 1; ix[q++] = s * N + t; } }
+  }
+  const pr = gl.createProgram();
+  [[gl.VERTEX_SHADER, VERT], [gl.FRAGMENT_SHADER, FRAG]].forEach(([type, src]) => { const sh = gl.createShader(type); gl.shaderSource(sh, src); gl.compileShader(sh); gl.attachShader(pr, sh); });
+  gl.linkProgram(pr);
+  if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return null;
+  gl.useProgram(pr);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, pts, gl.STATIC_DRAW);
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, ix, gl.STATIC_DRAW);
+  const at = gl.getAttribLocation(pr, "a"); gl.enableVertexAttribArray(at); gl.vertexAttribPointer(at, 3, gl.FLOAT, false, 0, 0);
+  const u = {}; ["T", "A", "M", "K0", "K1", "G", "X", "P", "C0", "C1"].forEach((n) => { u[n] = gl.getUniformLocation(pr, n); });
+  gl.uniform3fv(u.C0, rgb(BRAND.pink)); gl.uniform3fv(u.C1, rgb(BRAND.purple));
+  gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.clearColor(0, 0, 0, 0);
+  return (o) => {
+    const d = Math.min(devicePixelRatio || 1, innerWidth < 900 ? 1.25 : 1.5), w = Math.round(canvas.clientWidth * d), h = Math.round(canvas.clientHeight * d);
+    if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; gl.viewport(0, 0, w, h); }
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    if (o.G < 0.01) return;
+    gl.uniform1f(u.T, o.T); gl.uniform1f(u.A, w / h); gl.uniform1f(u.M, o.M); gl.uniform1f(u.K0, o.K0); gl.uniform1f(u.K1, o.K1); gl.uniform1f(u.G, o.G); gl.uniform1f(u.X, o.X); gl.uniform2f(u.P, o.x, o.y);
+    gl.drawElements(gl.LINES, ix.length, gl.UNSIGNED_SHORT, 0);
+  };
 }
 
 const CSS = `
-@import url('https://fonts.googleapis.com/css2?family=Anton&family=Plus+Jakarta+Sans:wght@400;500;700;800&family=Instrument+Serif:ital@0;1&display=swap');
-:root{--pk:#F2579A;--bl:#FFDCEA;--an:Anton,'Plus Jakarta Sans',sans-serif;--sf:'Instrument Serif',serif}
-*{box-sizing:border-box;margin:0;padding:0}html{scroll-behavior:smooth}
-body{background:#050505;color:#fff;font-family:'Plus Jakarta Sans',sans-serif;line-height:1.6;overflow-x:hidden}
-a{color:inherit;text-decoration:none}img{display:block;max-width:100%}button{font:inherit}
-:focus-visible{outline:3px solid var(--pk);outline-offset:3px}
-.pad{padding-inline:clamp(18px,4.5vw,64px)}.sx{padding-block:110px}
-h1.an,h2.an{font:400 clamp(2.6rem,6.4vw,5.4rem)/.95 var(--an);text-transform:uppercase;letter-spacing:-.005em}
-.btn{display:inline-flex;align-items:center;gap:10px;padding:14px 28px;border-radius:99px;background:var(--pk);color:#fff;font-weight:700;font-size:.9rem;border:2px solid var(--pk);transition:.3s;cursor:pointer}
-.btn:hover{background:#fff;color:#000;border-color:#fff;transform:translateY(-3px)}.btn.o{background:transparent;border-color:rgba(255,255,255,.5)}.btn.o:hover{background:#fff}.btn.k{background:#0f0b12;border-color:#0f0b12}.btn.k:hover{background:var(--pk);border-color:var(--pk);color:#fff}
-.lab{display:inline-block;font-size:.7rem;letter-spacing:.26em;text-transform:uppercase;font-weight:700;color:var(--pk);margin-bottom:14px}
-.rv{opacity:0;transform:translateY(50px);transition:1s cubic-bezier(.2,.7,.2,1);transition-delay:var(--d,0s)}.rv.in{opacity:1;transform:none}
-@keyframes mq{to{transform:translateX(-50%)}}@keyframes fy{50%{translate:0 -12px}}@keyframes pu{50%{transform:scale(1.6);opacity:.4}}
+@font-face{font-family:Unbounded;src:url(/fonts/unbounded.woff2) format('woff2'),url(https://cdn.jsdelivr.net/fontsource/fonts/unbounded:vf@latest/latin-wght-normal.woff2) format('woff2');font-weight:200 900;font-display:swap}
+@font-face{font-family:'Plus Jakarta Sans';src:url(/fonts/jakarta.woff2) format('woff2'),url(https://cdn.jsdelivr.net/fontsource/fonts/plus-jakarta-sans:vf@latest/latin-wght-normal.woff2) format('woff2');font-weight:200 800;font-display:swap}
+.tp{--ink:#fff;--soft:rgba(255,255,255,.78);--line:rgba(255,255,255,.18);--disp:'Unbounded',sans-serif;--pad:clamp(20px,5vw,80px);
+ position:relative;isolation:isolate;overflow-x:clip;background:#000;color:var(--ink);font:400 1rem/1.65 'Plus Jakarta Sans',system-ui,sans-serif;-webkit-font-smoothing:antialiased;text-align:left}
+:where(.tp) *{box-sizing:border-box;margin:0;padding:0}
+:where(.tp) a{color:inherit;text-decoration:none}
+:where(.tp) ul,:where(.tp) ol{list-style:none}
+:where(.tp) button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-align:left}
+:where(.tp) img{display:block;max-width:none}
+.tp :focus-visible{outline:3px solid #fff;outline-offset:4px}
+.tp h1,.tp h2,.tp h3,.tp .disp{font-family:var(--disp);font-weight:300;letter-spacing:-.035em;line-height:1.14;text-wrap:balance}
+.tp h2{font-size:clamp(1.6rem,3.4vw,3.2rem)}
+.tp h3{font-size:clamp(1.2rem,2.1vw,2rem)}
+.tp p{text-wrap:pretty}
+.tp .sub{max-width:56ch;color:var(--soft);margin-top:20px}
+.tp .sec{position:relative;z-index:1;padding:clamp(80px,13vh,150px) var(--pad)}
+.tp .bg{position:absolute;inset:0;z-index:0;pointer-events:none}
+.tp .bg canvas{position:sticky;top:0;display:block;width:100%;height:100vh}
+.tp .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 
-/* hero */
-.hm{position:relative;min-height:100vh;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;padding-block:130px 50px;background:#050505}
-.hm .hv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.55}
-.hm:before{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#050505 4%,rgba(5,5,5,.2) 55%,rgba(5,5,5,.7)),radial-gradient(50% 50% at 75% 40%,rgba(242,87,154,.3),transparent 70%);z-index:1}
-.hm>*:not(video){position:relative;z-index:2}
-.hm h1{max-width:9.5em;margin:6px 0 20px}.hm p{max-width:50ch;opacity:.82;margin-bottom:28px}.hm .row{display:flex;gap:12px;flex-wrap:wrap}
-.hm .cats{display:flex;gap:8px;flex-wrap:wrap;margin-top:50px}.hm .cats a{border:1px solid rgba(255,255,255,.4);border-radius:99px;padding:9px 18px;font-size:.8rem;font-weight:700;backdrop-filter:blur(8px);background:rgba(0,0,0,.35);transition:.3s}.hm .cats a:hover{background:var(--pk);border-color:var(--pk)}
-.tick{background:var(--pk);color:#000;overflow:hidden;padding:15px 0;position:relative;z-index:4}
-.tick div{display:flex;gap:40px;width:max-content;animation:mq 34s linear infinite;font:400 1.5rem var(--an);text-transform:uppercase}
+/* glass */
+.tp .gl{position:relative;border-radius:28px;background:linear-gradient(140deg,rgba(255,255,255,.17),rgba(255,255,255,.03) 38%,color-mix(in srgb,var(--pu) 16%,transparent)),rgba(8,2,16,.42);
+ -webkit-backdrop-filter:blur(22px) saturate(1.7);backdrop-filter:blur(22px) saturate(1.7);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 1px 0 0 rgba(255,255,255,.16),inset 0 0 0 1px rgba(255,255,255,.1),inset 0 -30px 60px -30px color-mix(in srgb,var(--pk) 40%,transparent),0 40px 80px -30px rgba(0,0,0,.8)}
+.tp .gl:after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .5s;background:radial-gradient(340px circle at var(--gx,50%) var(--gy,0%),rgba(255,255,255,.16),transparent 70%)}
+@media(hover:hover){.tp .gl:hover:after{opacity:1}}
+.tp .btn{position:relative;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;min-height:54px;padding:12px 30px;border-radius:99px;color:#fff;font-weight:700;font-size:.95rem;line-height:1.25;text-align:center;
+ background:linear-gradient(115deg,var(--b1),var(--b2));box-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 0 0 0 1px rgba(255,255,255,.18),inset 0 -12px 22px -10px rgba(255,255,255,.28),0 16px 40px -14px var(--b2);transition:filter .3s,box-shadow .3s}
+.tp .btn:before{content:"";position:absolute;top:0;bottom:0;left:-60%;width:45%;transform:skewX(-20deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.38),transparent);transition:left .7s;pointer-events:none}
+@media(hover:hover){.tp .btn:hover{filter:brightness(1.18)}.tp .btn:hover:before{left:120%}}
+.tp .btn.o{background:linear-gradient(115deg,rgba(255,255,255,.2),rgba(255,255,255,.05));-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 0 0 1px rgba(255,255,255,.2)}
+.tp .row{display:flex;gap:12px;flex-wrap:wrap}
+.tp .fo{opacity:0;filter:blur(18px);transform:scale(1.05);transform-origin:0 50%;transition:opacity 1.2s,filter 1.4s,transform 1.5s cubic-bezier(.16,.8,.2,1)}
+.tp .fo.in{opacity:1;filter:none;transform:none}
+.tp .rise{will-change:transform,opacity}
 
-/* verified scan */
-.vrf{background:#f4efea;color:#0f0b12}
-.vrf .g{display:grid;grid-template-columns:1fr 1fr;gap:70px;align-items:center}
-.vrf p{max-width:50ch;opacity:.75;margin-top:16px}
-.vrf .lst{list-style:none;margin-top:28px}.vrf .lst li{padding:13px 0;border-top:1px solid rgba(15,11,18,.2);font-weight:700;display:flex;gap:14px}.vrf .lst li:last-child{border-bottom:1px solid rgba(15,11,18,.2)}.vrf .lst li:before{content:"✓";color:var(--pk);font-weight:800}
-.scan{position:relative;aspect-ratio:3/4;max-height:74vh;margin-inline:auto;width:min(100%,440px);overflow:hidden;border-radius:8px;background:#000}
-.scan img{width:100%;height:100%;object-fit:cover}
-.scan:before,.scan:after{content:"";position:absolute;width:46px;height:46px;border:3px solid #fff;z-index:3;mix-blend-mode:difference}.scan:before{left:14px;top:14px;border-right:0;border-bottom:0}.scan:after{right:14px;bottom:14px;border-left:0;border-top:0}
-.scan .ln{position:absolute;left:0;right:0;height:3px;background:var(--pk);box-shadow:0 0 26px 10px rgba(242,87,154,.65);z-index:2;animation:sc 3.6s ease-in-out infinite}@keyframes sc{0%,100%{top:3%}50%{top:95%}}
-.scan .ck{position:absolute;z-index:3;left:16px;background:rgba(5,5,5,.78);color:#fff;font-size:.72rem;font-weight:800;letter-spacing:.1em;padding:8px 14px;border-radius:99px;opacity:0;animation:ck 7.2s infinite;animation-delay:calc(var(--i) * 1s)}
-@keyframes ck{0%{opacity:0;transform:translateX(-14px)}8%,70%{opacity:1;transform:none}80%,100%{opacity:0}}
-.scan .ck i{color:var(--pk);font-style:normal;margin-right:8px}
-.scan .vs{position:absolute;z-index:3;right:18px;top:18px;font:400 1.8rem var(--an);letter-spacing:.06em;color:var(--pk);border:3px solid var(--pk);padding:2px 12px;border-radius:6px;background:rgba(5,5,5,.55);rotate:8deg;opacity:0;animation:vs 7.2s infinite 3s}@keyframes vs{0%{opacity:0;transform:scale(2.4)}8%,60%{opacity:1;transform:none}72%,100%{opacity:0}}
 
-/* category panels */
-.cat{background:#050505}
-.pnl{display:flex;gap:14px;height:min(76vh,640px);margin-top:44px}
-.pn{flex:1;position:relative;border-radius:26px;overflow:hidden;transition:flex .9s cubic-bezier(.2,.7,.2,1);cursor:pointer;display:flex;flex-direction:column;justify-content:flex-end;padding:26px;color:#fff}
-.pn.on{flex:3}
-.pn img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:grayscale(.85) brightness(.55);transition:filter .8s,transform 1.4s}.pn.on img{filter:none;transform:scale(1.05)}
-.pn:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.9),transparent 65%)}
-.pn>*{position:relative;z-index:2}.pn small{font:700 .7rem 'Courier New',monospace;letter-spacing:.2em;color:var(--pk)}.pn h3{font:400 clamp(1.8rem,3vw,2.8rem)/1 var(--an);text-transform:uppercase;margin:6px 0}
-.pn .mo{max-height:0;opacity:0;overflow:hidden;transition:.7s}.pn.on .mo{max-height:80px;opacity:1}
+.tp .last{padding-top:10px;padding-bottom:clamp(90px,16vh,170px)}
+.tp .last .gl{border-radius:40px;padding:clamp(36px,6.5vw,100px) clamp(22px,6vw,100px);text-align:center;display:grid;justify-items:center;gap:24px}
+.tp .last h2{font-size:clamp(1.7rem,4.2vw,4rem)}.tp .last p{color:var(--soft);max-width:62ch}.tp .last .row{justify-content:center}
+.tp .crumb ol{display:flex;flex-wrap:wrap;gap:6px 10px;font-size:.78rem;font-weight:600;color:var(--soft);margin-bottom:22px}
+.tp .crumb li+li:before{content:"›";margin-right:10px;color:var(--tx)}.tp .crumb a:hover{color:#fff;text-decoration:underline;text-underline-offset:4px}
+.tp h1 em{font-style:normal;font-weight:500;background:linear-gradient(100deg,#fff,var(--tx) 40%,var(--pk));-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+.tp .intro{max-width:56ch;margin:clamp(18px,2.4vw,26px) 0 clamp(22px,3vw,32px);color:var(--soft);font-size:clamp(.94rem,1.2vw,1.02rem)}
+.tp .bad{display:flex;flex-wrap:wrap;gap:6px 26px;font-weight:600;font-size:.86rem;margin-top:24px}
+.tp .tag{position:absolute;left:12px;right:12px;bottom:12px;padding:12px 18px;border-radius:16px;font-size:.88rem;line-height:1.4;background:rgba(10,2,18,.5);-webkit-backdrop-filter:blur(14px) saturate(1.6);backdrop-filter:blur(14px) saturate(1.6);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 0 0 1px rgba(255,255,255,.12)}
+.tp .tag b{display:block;font:400 1.05rem/1.35 var(--disp);letter-spacing:-.03em}
+.tp .fill{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.tp .q+.q{border-top:1px solid var(--line)}
 
-/* creative minds: credit roll */
-.crm{background:var(--bl);color:#0f0b12;overflow:hidden}
-.crm .g{display:grid;grid-template-columns:.9fr 1.1fr;gap:60px;align-items:center}
-.crm .ph{position:relative;aspect-ratio:4/5;overflow:hidden;border-radius:6px;max-height:70vh}.crm .ph img{width:100%;height:100%;object-fit:cover}
-.crm .ph span{position:absolute;left:16px;bottom:14px;background:#fff;font-size:.66rem;font-weight:800;letter-spacing:.16em;padding:6px 12px;border-radius:99px}
-.crm .sub{max-width:40ch;opacity:.7;margin:16px 0 0}
-.rollw{height:min(62vh,520px);overflow:hidden;-webkit-mask-image:linear-gradient(transparent,#000 14%,#000 86%,transparent);mask-image:linear-gradient(transparent,#000 14%,#000 86%,transparent)}
-.roll{animation:rl 28s linear infinite}.rollw:hover .roll{animation-play-state:paused}@keyframes rl{to{transform:translateY(-50%)}}
-.roll a{display:flex;align-items:baseline;gap:16px;padding:12px 0;border-bottom:1px solid rgba(15,11,18,.18);font:400 clamp(2rem,4.2vw,3.4rem)/1.05 var(--an);text-transform:uppercase;transition:color .3s,padding .3s}
-.roll a small{font:800 .7rem 'Plus Jakarta Sans';letter-spacing:.14em;color:#c2185b;width:2em}.roll a:hover{color:var(--pk);padding-left:12px}
+/* hero: centred, a fan of comp cards rises from the bottom */
+.tp .hero{position:relative;z-index:1;min-height:100svh;display:flex;flex-direction:column;align-items:center;text-align:center;padding:clamp(96px,13vh,124px) var(--pad) 0;overflow:hidden}
+.tp .hero .crumb ol{justify-content:center}
+.tp h1{font-size:clamp(1.75rem,4vw,3.6rem);line-height:1.13;max-width:17em}
+.tp .hero .intro{margin-inline:auto;max-width:62ch}
+.tp .hero .row{justify-content:center}
+.tp .fan{position:relative;display:flex;justify-content:center;align-items:flex-end;width:100%;margin-top:auto;padding-top:clamp(30px,5vh,56px);margin-bottom:-70px;pointer-events:none;-webkit-mask-image:linear-gradient(180deg,#000 62%,transparent);mask-image:linear-gradient(180deg,#000 62%,transparent)}
+.tp .fc{--d:0;--r:0deg;--y:0px;flex:none;position:relative;width:clamp(108px,19vw,270px);margin-inline:clamp(-30px,-1.5vw,-8px);padding:8px 8px 30px;border-radius:26px;transform:translate(calc(var(--px,0)*var(--d)*14px),calc(var(--y) + var(--py,0)*var(--d)*-6px)) rotate(var(--r))}
+.tp .fc img{width:100%;height:auto;aspect-ratio:3/4;object-fit:cover;border-radius:18px}
+.tp .fc b{position:absolute;left:18px;right:18px;bottom:9px;display:flex;justify-content:space-between;font:500 .56rem var(--disp);letter-spacing:.06em;color:var(--soft)}
+.tp .fc.c1{--r:-9deg;--y:52px;--d:-1.5}.tp .fc.c2{--r:-3deg;--y:10px;--d:-.6;z-index:2}.tp .fc.c3{--r:3deg;--y:10px;--d:.6;z-index:2}.tp .fc.c4{--r:9deg;--y:52px;--d:1.5}
+.tp .seal{position:absolute;z-index:5;left:50%;top:6px;transform:translateX(-50%);width:clamp(84px,9vw,112px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;text-align:center;font:500 .64rem/1.25 var(--disp);text-transform:uppercase;padding:10px}
 
-/* director */
-.dir{background:#050505}
-.dir .g{display:grid;grid-template-columns:1fr 1fr;gap:70px;align-items:center}
-.dir h2{margin:8px 0 18px}.dir p{max-width:50ch;opacity:.78}.dir .row{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
-.col3{position:relative;height:min(600px,74vh)}
-.col3 img{position:absolute;object-fit:cover;border-radius:6px;border:3px solid #fff;box-shadow:0 30px 60px -20px rgba(0,0,0,.7);transition:transform .6s cubic-bezier(.2,.8,.2,1)}
-.col3 img:nth-child(1){left:0;top:0;width:58%;height:68%;rotate:-3deg}.col3 img:nth-child(2){right:0;top:12%;width:46%;height:56%;rotate:4deg;z-index:2}.col3 img:nth-child(3){left:14%;bottom:0;width:44%;height:42%;rotate:-2deg;z-index:3}
-.col3 img:hover{transform:scale(1.05) translateY(-8px);z-index:9}
+/* who we represent: panels that open */
+.tp .acc{display:flex;gap:14px;height:clamp(440px,64vh,600px);margin-top:46px}
+.tp .ap{position:relative;flex:1 1 0;min-width:0;overflow:hidden;border-radius:30px;cursor:pointer;transition:flex .7s cubic-bezier(.2,.7,.2,1),height .6s cubic-bezier(.2,.7,.2,1)}
+.tp .ap.on{flex:3.4}
+.tp .ap img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(1.1);transition:transform 1.1s}.tp .ap.on img{transform:scale(1)}
+.tp .ap:before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(8,2,16,.05) 30%,rgba(8,2,16,.78));transition:background .6s}
+.tp .ap:not(.on):before{background:linear-gradient(150deg,rgba(255,255,255,.12),transparent 45%,color-mix(in srgb,var(--pu) 45%,rgba(8,2,16,.6)))}
+.tp .ap .in3{position:absolute;z-index:2;left:12px;right:12px;bottom:12px;padding:18px 20px;border-radius:22px;background:rgba(10,2,18,.5);-webkit-backdrop-filter:blur(14px) saturate(1.6);backdrop-filter:blur(14px) saturate(1.6);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 0 0 1px rgba(255,255,255,.12)}
+.tp .ap small{display:block;font-weight:700;font-size:.78rem;color:var(--tx);margin-bottom:4px}
+.tp .ap h3{font-size:clamp(1rem,1.5vw,1.5rem);overflow-wrap:anywhere}
+.tp .ap p{color:var(--soft);font-size:.94rem;max-height:0;opacity:0;overflow:hidden;transition:max-height .6s,opacity .5s .1s,margin .6s}.tp .ap.on p{max-height:9em;opacity:1;margin-top:10px}
+.tp .ap:focus-visible{outline-offset:-4px}
 
-/* strength: deck */
-.str{background:#fff;color:#0f0b12}
-.str .hd{display:flex;justify-content:space-between;align-items:flex-end;gap:30px;flex-wrap:wrap;margin-bottom:46px}
-.str .gm{display:flex;gap:10px}.str .gm a{border:2px solid #0f0b12;border-radius:99px;padding:9px 22px;font-weight:800;font-size:.84rem;transition:.3s}.str .gm a:hover{background:#0f0b12;color:#fff}
-.dk{position:sticky;top:calc(84px + var(--n) * 16px);min-height:60vh;margin-bottom:5vh;border-radius:30px;display:grid;grid-template-columns:1fr .9fr;overflow:hidden;transform-origin:top center;will-change:transform,filter;box-shadow:0 -20px 60px rgba(0,0,0,.25)}
-.dk .tx{padding:clamp(24px,4vw,52px);display:flex;flex-direction:column;justify-content:space-between;gap:20px}
-.dk .n{font:400 clamp(4rem,9vw,8rem)/.8 var(--an)}.dk h3{font:400 clamp(2rem,4vw,3.4rem)/1 var(--an);text-transform:uppercase;margin:12px 0 10px}.dk p{max-width:42ch;opacity:.85}.dk a.go{font-weight:800;border-bottom:2px solid currentColor;width:fit-content}
-.dk .im{position:relative;min-height:260px}.dk .im img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.t0{background:var(--pk);color:#fff}.t1{background:#0f0b12;color:#fff}.t2{background:var(--bl)}
+/* what it includes: bento */
+.tp .bento{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px;margin-top:46px}
+.tp .bt{position:relative;overflow:hidden;grid-column:span 2;min-height:240px;padding:clamp(22px,2.6vw,38px);display:flex;flex-direction:column;justify-content:flex-end;border-radius:30px}
+.tp .bt.w{grid-column:span 4}
+.tp .bt:before{content:"";position:absolute;width:260px;height:260px;border-radius:50%;left:-70px;top:-100px;background:radial-gradient(circle,color-mix(in srgb,var(--pk) 38%,transparent),transparent 70%);pointer-events:none}
+.tp .bt .n{position:absolute;top:12px;right:22px;font:300 clamp(3rem,6vw,5.4rem)/1 var(--disp);letter-spacing:-.05em;color:transparent;-webkit-text-stroke:1.2px rgba(255,255,255,.4)}
+.tp .bt h3{position:relative;font-size:clamp(1.15rem,1.9vw,1.9rem);margin-bottom:10px}.tp .bt.w h3{font-size:clamp(1.4rem,2.6vw,2.6rem)}
+.tp .bt p{position:relative;color:var(--soft);max-width:44ch}
 
-/* why choose us */
-.why{background:#050505}
-.why .top{display:flex;justify-content:space-between;align-items:flex-end;gap:30px;flex-wrap:wrap;margin-bottom:44px}.why .top p{max-width:46ch;opacity:.75}
-.wg{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-.wt{position:relative;border:1px solid rgba(255,255,255,.18);border-radius:26px;padding:34px;min-height:290px;overflow:hidden;transition:border-color .3s,background .3s}.wt:hover{border-color:var(--pk);background:rgba(242,87,154,.08)}
-.wt .n{font:400 5rem/.8 var(--an);color:var(--pk);opacity:.9}.wt h3{font:400 1.9rem var(--an);text-transform:uppercase;margin:14px 0 8px}.wt p{max-width:36ch;opacity:.75;font-size:.95rem;position:relative;z-index:2}
-.vz{position:absolute;right:26px;top:26px;width:100px;height:100px}
-.v1{border-radius:50%;border:3px solid var(--pk);display:grid;place-items:center;font-size:2.2rem;color:var(--pk)}.v1:after{content:"";position:absolute;inset:-3px;border-radius:50%;border:3px solid var(--pk);animation:rp 2.4s infinite}@keyframes rp{to{transform:scale(1.5);opacity:0}}
-.v2{display:flex;align-items:center;justify-content:space-between}.v2 i{width:20px;height:20px;border-radius:50%;background:#333;animation:st 3s infinite;animation-delay:calc(var(--i) * 1s)}.v2:before{content:"";position:absolute;left:10px;right:10px;top:50%;height:2px;background:#333;z-index:-1}@keyframes st{0%,100%{background:#333}30%{background:var(--pk);transform:scale(1.3)}}
-.v3{background:var(--pk);clip-path:polygon(50% 0,100% 18%,100% 58%,50% 100%,0 58%,0 18%);display:grid;place-items:center;font-size:2rem}
-.v4{border-radius:50%;border:2px solid rgba(255,255,255,.3)}.v4:before,.v4:after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid var(--pk);animation:rp 3s infinite}.v4:after{animation-delay:1.5s}.v4 i{position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px;border-radius:50%;background:var(--pk)}
+/* signing: four glass steps on a glowing line */
+.tp .hs{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin-top:76px}
+.tp .hs:before,.tp .hs:after{content:"";position:absolute;left:0;right:0;top:-36px;height:2px;background:rgba(255,255,255,.18)}
+.tp .hs:after{background:linear-gradient(90deg,var(--b1),var(--tx));box-shadow:0 0 14px var(--b1);transform-origin:0 50%;transform:scaleX(var(--p,0))}
+.tp .hs li{position:relative;padding:clamp(22px,2.4vw,34px);border-radius:30px}
+.tp .hs li>i{position:absolute;top:-43px;left:32px;width:14px;height:14px;border-radius:50%;background:#000;border:3px solid var(--tx)}
+.tp .hs .n{display:block;font:300 clamp(2.6rem,4.4vw,4.2rem)/1 var(--disp);letter-spacing:-.05em;color:transparent;-webkit-text-stroke:1.2px var(--tx);margin-bottom:18px}
+.tp .hs h3{font-size:clamp(1.3rem,1.9vw,1.8rem);margin-bottom:10px}.tp .hs p{color:var(--soft);font-size:.95rem}
+.tp .stepcta{margin-top:40px}
 
-/* lifecycle gantt */
-.lc{background:#f4efea;color:#0f0b12}
-.gt{margin-top:46px;border:2px solid #0f0b12;border-radius:20px;overflow:hidden;background:#fff}
-.gr{display:grid;grid-template-columns:clamp(120px,18vw,220px) 1fr;border-top:1px solid rgba(15,11,18,.15)}.gr:first-child{border-top:0}
-.gr b{padding:22px 18px;font:400 1.15rem var(--an);text-transform:uppercase;border-right:1px solid rgba(15,11,18,.15);display:flex;align-items:center}
-.gr .tk{position:relative;padding:16px 0;background:repeating-linear-gradient(90deg,transparent 0 calc(20% - 1px),rgba(15,11,18,.1) calc(20% - 1px) 20%)}
-.gr .bar{position:absolute;top:50%;height:38px;margin-top:-19px;border-radius:99px;background:var(--pk);transform:scaleX(0);transform-origin:left;transition:transform 1.3s cubic-bezier(.2,.7,.2,1);transition-delay:var(--d);color:#fff;font-size:.72rem;font-weight:800;display:flex;align-items:center;padding:0 16px;white-space:nowrap}
-.gr:nth-child(even) .bar{background:#0f0b12}.gt.in .bar{transform:none}
-.lc .p2{max-width:56ch;opacity:.75;margin-top:16px}
+/* talents or talent management: a switch */
+.tp .seg{display:inline-flex;padding:5px;gap:4px;border-radius:99px;margin-top:30px}
+.tp .seg button{padding:12px 24px;border-radius:99px;font-weight:700;font-size:.92rem;text-align:center;color:var(--soft);transition:color .3s,background .3s}
+.tp .seg button[aria-selected=true]{color:#fff;background:linear-gradient(115deg,var(--b1),var(--b2));box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 10px 26px -12px var(--b2)}
+.tp .slab{display:grid;margin-top:22px;border-radius:36px;padding:clamp(26px,4vw,56px)}
+.tp .pane{grid-area:1/1;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(20px,4vw,60px);align-items:center;opacity:0;visibility:hidden;transform:translateY(14px);transition:opacity .45s,transform .45s,visibility .45s}
+.tp .pane.on{opacity:1;visibility:visible;transform:none}
+.tp .pane small{font-size:.8rem;font-weight:700;color:var(--tx)}.tp .pane h3{margin:8px 0 18px;font-size:clamp(1.5rem,3vw,2.8rem)}
+.tp .pane li{display:flex;gap:10px;color:var(--soft);padding:10px 0;border-top:1px solid var(--line)}.tp .pane li:before{content:"✦";color:var(--tx);flex:none}
+.tp .pane .btn{margin-top:22px}
 
-/* featured profiles */
-.fp{background:#050505}
-.fpg{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:44px}
-.pc4{position:relative;aspect-ratio:3/4;border-radius:22px;overflow:hidden;display:block;background:#111;border:1px solid rgba(255,255,255,.15)}
-.pc4 img{width:100%;height:100%;object-fit:cover;transition:transform 1.1s cubic-bezier(.2,.7,.2,1)}.pc4:hover img{transform:scale(1.07)}
-.pc4:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.85),transparent 55%)}
-.pc4 .cp{position:absolute;z-index:2;left:18px;right:18px;bottom:16px}.pc4 small{font-size:.62rem;font-weight:800;letter-spacing:.18em;color:var(--pk);text-transform:uppercase}.pc4 b{display:block;font:400 1.7rem var(--an);text-transform:uppercase}
-.pc4.cs{display:grid;place-items:center;background:linear-gradient(110deg,#111 30%,#1d1d1d 45%,#111 60%);background-size:250% 100%;animation:sh 2.6s linear infinite}@keyframes sh{to{background-position:-150% 0}}
-.pc4.cs:after{display:none}.pc4.cs .sil{width:46%;aspect-ratio:3/4;background:radial-gradient(circle at 50% 28%,#2a2a2a 0 24%,transparent 25%),radial-gradient(ellipse at 50% 100%,#2a2a2a 0 52%,transparent 53%);opacity:.9}
-.pc4.cs .cp{text-align:center}.fp .more{margin-top:34px}
+/* faq: full width, numbered */
+.tp .faq .gl{margin-top:36px;padding:6px clamp(18px,2.6vw,38px)}
+.tp .q h3{font:600 1.08rem/1.4 'Plus Jakarta Sans',sans-serif;letter-spacing:-.01em}
+.tp .q button{position:relative;z-index:1;display:flex;align-items:center;gap:18px;width:100%;padding:24px 0}
+.tp .q .no{flex:none;font:500 .8rem var(--disp);color:var(--tx);width:2.2em}.tp .q .tt{flex:1}
+.tp .q i{flex:none;width:16px;height:16px;background:linear-gradient(var(--tx) 0 0) 50%/100% 2px no-repeat,linear-gradient(var(--tx) 0 0) 50%/2px 100% no-repeat;transition:transform .4s}.tp .q.o i{transform:rotate(45deg)}
+.tp .qa{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .45s,visibility .45s}.tp .q.o .qa{grid-template-rows:1fr;visibility:visible}
+.tp .qa>div{overflow:hidden}.tp .qa p{color:var(--soft);padding:0 0 26px calc(2.2em + 18px);max-width:70ch}
 
-/* testimonials */
-.tm{background:var(--pk);color:#000;position:relative;overflow:hidden}
-.tm .qm{position:absolute;right:4%;top:-4%;font:400 clamp(16rem,38vw,34rem)/1 var(--an);color:rgba(0,0,0,.08);pointer-events:none}
-.tm blockquote{position:relative;max-width:20em;font:700 clamp(1.7rem,3.8vw,3.2rem)/1.15 'Plus Jakarta Sans';letter-spacing:-.03em;animation:qi .8s cubic-bezier(.2,.7,.2,1)}@keyframes qi{from{opacity:0;transform:translateY(24px)}}
-.tm .who{margin-top:26px;display:flex;align-items:center;gap:14px}.tm .who i{width:46px;height:46px;border-radius:50%;background:#000;color:#fff;display:grid;place-items:center;font:400 1.2rem var(--an);font-style:normal}.tm .who b{display:block}.tm .who span{font-size:.84rem;opacity:.7}
-.tm .dots{display:flex;gap:8px;margin-top:34px}.tm .dots button{all:unset;cursor:pointer;width:34px;height:6px;border-radius:6px;background:rgba(0,0,0,.25);transition:.3s}.tm .dots button.on{background:#000;width:56px}.tm .dots button:focus-visible{outline:3px solid #fff}
+@media(max-width:1100px){.tp .bento{grid-template-columns:repeat(2,minmax(0,1fr))}.tp .bt,.tp .bt.w{grid-column:span 1}.tp .bt.w{grid-column:span 2}}
+@media(max-width:900px){
+ .tp h1{font-size:clamp(1.65rem,6.6vw,2.7rem)}
+ .tp .hs{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:46px}.tp .hs:before,.tp .hs:after,.tp .hs li>i{display:none}
+ .tp .hero{padding-inline:20px}
+ .tp .pane{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:760px){
+ .tp .acc{flex-direction:column;height:auto;gap:10px}.tp .ap,.tp .ap.on{flex:none;height:96px}.tp .ap.on{height:min(430px,100vw)}
+ .tp .ap .in3{padding:12px 16px}
+ .tp .fan{margin-bottom:-40px}.tp .fc{padding:5px 5px 22px;border-radius:18px}.tp .fc img{border-radius:13px}.tp .fc b{display:none}
+}
+@media(max-width:560px){
+ .tp .bento{grid-template-columns:minmax(0,1fr)}.tp .bt,.tp .bt.w{grid-column:span 1;min-height:190px}
+ .tp .hs{grid-template-columns:minmax(0,1fr)}
+ .tp .fc{width:30vw;margin-inline:-4vw}
+ .tp .qa p{padding-left:0}.tp .q .no{width:1.8em}
+ .tp .seg{display:flex}.tp .seg button{flex:1;padding:12px 10px;font-size:.84rem}
+}
 
-/* contact */
-.ctc{background:#050505}
-.ctc .rows{margin-top:40px}
-.fr{display:flex;justify-content:space-between;align-items:center;gap:20px;border-top:1px solid rgba(255,255,255,.22);padding:6px clamp(0px,1vw,10px);position:relative;overflow:hidden;transition:padding .4s}.fr:last-child{border-bottom:1px solid rgba(255,255,255,.22)}
-.fr:before{content:"";position:absolute;inset:0;background:var(--pk);transform:translateY(101%);transition:transform .55s cubic-bezier(.7,0,.2,1)}.fr:hover:before,.fr:focus-visible:before{transform:none}.fr:hover{padding-inline:26px}
-.fr>*{position:relative}.fr .nm{font:400 clamp(3rem,11vw,9.5rem)/1.05 var(--an);text-transform:uppercase}.fr .mt{text-align:right;font-size:.9rem;max-width:28ch}.fr .mt b{display:block;font:italic 400 1.3rem var(--sf)}
-.ctc .soc{display:flex;gap:24px;flex-wrap:wrap;margin-top:40px;font-weight:700;font-size:.9rem}.ctc .soc a{border-bottom:2px solid var(--pk);padding-bottom:3px}.ctc .soc a:hover{color:var(--pk)}
-.ctc .cta{margin-top:36px}
+/* brand logos */
+.tp .lg{flex:none;display:grid;place-items:center;width:clamp(120px,13vw,170px);height:clamp(66px,7vw,92px);padding:12px 16px;border-radius:18px;background:#fff;color:#000;box-shadow:0 14px 30px -16px rgba(0,0,0,.8)}
+.tp .lg img{width:auto;height:auto;max-width:100%;max-height:100%;object-fit:contain}.tp .lg span{display:none;font-weight:700;text-align:center;line-height:1.2;font-size:.8rem}
+.tp .mq{overflow:hidden;margin:34px calc(var(--pad)*-1) 0;-webkit-mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent);mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent)}
+.tp .mq ul{display:flex;gap:16px;width:max-content;animation:tp-m 70s linear infinite}.tp .mq ul+ul{margin-top:16px;animation-direction:reverse;animation-duration:80s}
+@keyframes tp-m{to{transform:translateX(-50%)}}
+.tp .lgrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin-top:34px}.tp .lgrid .lg{width:auto;height:clamp(64px,7vw,96px)}
+@media(max-width:900px){.tp .mq{margin-inline:-20px}.tp .lgrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:560px){.tp .lgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* what to send */
+.tp .snd{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(24px,5vw,80px);align-items:center;padding:clamp(26px,4vw,60px);border-radius:36px}
+.tp .snd ul{display:grid;gap:12px}
+.tp .snd li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:4px 16px;align-items:start;padding:20px 22px;border-radius:24px;background:rgba(255,255,255,.06);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 0 0 1px rgba(255,255,255,.1)}
+.tp .snd li:before{content:"✓";grid-row:1/3;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:linear-gradient(115deg,var(--b1),var(--b2));box-shadow:inset 0 1px 0 rgba(255,255,255,.55)}
+.tp .snd b{font:500 1.05rem/1.3 var(--disp);letter-spacing:-.03em}.tp .snd li span{color:var(--soft);font-size:.94rem}
+.tp .snd .sub{margin-bottom:26px}
+/* start at the academy */
+.tp .aca2{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(24px,5vw,80px);align-items:center;padding:clamp(26px,4vw,60px);border-radius:40px}
+.tp .arch{position:relative;aspect-ratio:3/4;max-height:520px;width:100%;justify-self:center;border-radius:999px 999px 30px 30px;overflow:hidden;padding:0}
+.tp .fine{font-size:.82rem;line-height:1.55;color:rgba(255,255,255,.66);max-width:58ch;margin:18px 0 24px}
+/* other divisions: rows */
+.tp .dv{margin-top:40px}
+.tp .dv li{position:relative;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.3fr) 290px;gap:clamp(16px,3vw,50px);align-items:center;padding:26px clamp(20px,3vw,44px);transition:background .4s}
+.tp .dv li+li{border-top:1px solid var(--line)}
+@media(hover:hover){.tp .dv li:hover{background:rgba(255,255,255,.06)}}
+.tp .dv h3{font-size:clamp(1.2rem,2vw,1.9rem)}.tp .dv p{color:var(--soft)}
+.tp .dv a{display:flex;align-items:center;justify-content:flex-end;gap:12px;font-weight:700;font-size:.92rem}.tp .dv a:after{content:"";position:absolute;inset:0}
+.tp .dv a i{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;font-style:normal;background:linear-gradient(115deg,var(--b1),var(--b2));box-shadow:inset 0 1px 0 rgba(255,255,255,.55)}
+@media(max-width:900px){.tp .snd,.tp .aca2{grid-template-columns:minmax(0,1fr);border-radius:28px}.tp .arch{max-width:340px}.tp .dv li{grid-template-columns:minmax(0,1fr);gap:10px;padding:22px 18px}}
 
 @media(max-width:900px){
- .vrf .g,.crm .g,.dir .g,.wg{grid-template-columns:1fr}.pnl{flex-direction:column;height:auto}.pn{flex:none;min-height:110px}.pn.on{min-height:380px}
- .dk{grid-template-columns:1fr;top:calc(76px + var(--n) * 10px)}.dk .im{min-height:200px;order:-1}.fpg{grid-template-columns:1fr 1fr}.col3{height:420px}
- .fr .mt{display:none}.gr b{padding:14px 10px;font-size:.95rem}.vz{width:70px;height:70px}.gr .bar{font-size:.6rem;padding:0 10px}
+ .tp .gl:not(.card,.gh){-webkit-backdrop-filter:blur(11px) saturate(1.5);backdrop-filter:blur(11px) saturate(1.5)}
+ .tp .fo{filter:none;transform:translateY(26px)}
+ .tp .sec{padding-inline:20px;padding-block:clamp(70px,11vh,110px)}
+ .tp h2{font-size:clamp(1.55rem,6.8vw,2.6rem)}
+ .tp .tag{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(10,2,18,.72)}
 }
-@media(max-width:520px){.fpg{grid-template-columns:1fr}}
-@media(prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}.tick div,.roll,.scan .ln,.pc4.cs{animation:none}.gt .bar{transform:none}}
-
-/* ── added for SEO content: new elements only, existing rules above are unchanged ── */
-.hm .bcr{position:absolute;top:clamp(88px,12vh,110px);left:clamp(18px,4.5vw,64px);font-size:.72rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
-.bcr ol{list-style:none;display:flex;gap:10px;align-items:center}.bcr li+li:before{content:"›";margin-right:10px;color:var(--pk)}.bcr a{opacity:.7;transition:opacity .3s}.bcr a:hover{opacity:1}
-.hm .slg{font:400 clamp(2.6rem,6.4vw,5.4rem)/.95 var(--an);text-transform:uppercase;letter-spacing:-.005em;max-width:9.5em;margin:6px 0 20px}
-.hm p.p1{margin-bottom:12px}
-.tw{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:0 40px;margin-top:44px}
-.tw li{padding:18px 0;border-top:1px solid rgba(255,255,255,.2);font-size:.92rem}
-.tw li h3{font:400 1.35rem/1.1 var(--an);text-transform:uppercase;color:var(--pk);margin-bottom:4px}.tw li p{opacity:.75}
-.wwk{background:#fff;color:#0f0b12}
-.wwk .top{display:grid;grid-template-columns:1fr 1fr;gap:50px;align-items:end}.wwk .top p{max-width:46ch;opacity:.75}
-.cl4{list-style:none;display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:44px}
-.cl4 li{border:2px solid #0f0b12;border-radius:24px;padding:26px 22px;min-height:190px;display:flex;flex-direction:column;justify-content:space-between;gap:20px;font-weight:700;transition:background .3s,color .3s,transform .3s}
-.cl4 li:hover{background:#0f0b12;color:#fff;transform:translateY(-6px)}.cl4 li small{font:400 2.6rem/.8 var(--an);color:var(--pk)}
-.lc .steps{list-style:none;display:grid;grid-template-columns:repeat(5,1fr);gap:16px;margin-top:30px}
-.lc .steps li{font-size:.88rem;opacity:.85}.lc .steps small{display:block;font:700 .7rem 'Courier New',monospace;letter-spacing:.2em;color:#c2185b}.lc .steps h3{font:400 1.2rem var(--an);text-transform:uppercase;margin:2px 0 4px}
-.cel{background:#fff;color:#0f0b12}
-.cel .g{display:grid;grid-template-columns:1fr 1fr;gap:70px;align-items:center}
-.cel p{max-width:50ch;opacity:.78;margin-top:16px}
-.chp{list-style:none;display:flex;flex-wrap:wrap;gap:10px}
-.chp li{border:2px solid #0f0b12;border-radius:99px;padding:12px 22px;font:400 1.3rem var(--an);text-transform:uppercase;transition:background .3s,color .3s,border-color .3s}
-.chp li:nth-child(odd){background:var(--pk);border-color:var(--pk);color:#fff}.chp li:hover{background:#0f0b12;border-color:#0f0b12;color:#fff}
-.fqs{background:#f4efea;color:#0f0b12}
-.fq{margin-top:40px;border-top:1px solid rgba(15,11,18,.2)}
-.fq details{border-bottom:1px solid rgba(15,11,18,.2)}
-.fq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:20px;padding:20px 0}
-.fq summary::-webkit-details-marker{display:none}
-.fq summary h3{font:400 clamp(1.3rem,2.4vw,1.9rem)/1.1 var(--an);text-transform:uppercase}
-.fq summary:after{content:"+";flex:none;font:800 1.5rem/1 'Plus Jakarta Sans',sans-serif;color:var(--pk);transition:transform .3s}
-.fq details[open] summary:after{transform:rotate(45deg)}
-.fq details p{max-width:62ch;padding-bottom:22px;opacity:.75}
-.ctc .lead{max-width:52ch;opacity:.78;margin-top:16px}
-@media(max-width:1100px){.cl4{grid-template-columns:1fr 1fr}}
-@media(max-width:900px){.tw{grid-template-columns:1fr 1fr}.wwk .top,.cel .g{grid-template-columns:1fr;gap:24px}.lc .steps{grid-template-columns:1fr 1fr}}
-@media(max-width:520px){.tw,.cl4,.lc .steps{grid-template-columns:1fr}}
+@media(max-width:560px){.tp .row .btn{width:100%}.tp .last .gl{border-radius:30px}}
+@media(prefers-reduced-motion:reduce){.tp *{transition-duration:.01s!important;animation:none!important}.tp .fo{opacity:1;filter:none;transform:none}}
 `;
 
-const CATS = [
-  ["Female models", "category/1/female-models-", IM.hero, "Curated for high-impact visuals."],
-  ["Male models", "category/2/male-models-", IM.g, "Faces for fashion, brands and campaigns."],
-  ["Actors", "category/4/actors", IM.f, "Shaping powerful brand narratives."],
-  ["Creators", "category/5/creators-", IM.b, "Digital talent with real audiences."],
-  ["Creative Artist", "category/8/creative-artist", IM.e, "Stylists, MUAs, photographers and more."],
-];
-const MINDS = [["Show Directors", "show-directors.php"], ["Creative Directors", "creative-directors.html"], ["Photographers", "photographers.html"], ["Stylists", "stylists.html"], ["Hair & Makeup Artists", "hair-makeup-artists.html"], ["Fashion & Music Producers", "fashion-music-producers.html"], ["Visual Artists", "visual-artists.html"]];
-const STR = [
-  ["Models & Faces", "Female and male models curated for high-impact visuals.", ["Female models", "Male models"], "category/1/female-models-", IM.hero],
-  ["Actors & Digital Talent", "Actors and creators shaping powerful brand narratives.", ["Actors", "Creators"], "category/4/actors", IM.f],
-  ["Creative Professionals", "Stylists, MUAs, photographers and creative specialists.", ["Stylists", "MUAs", "Photographers"], "category/8/creative-artist", IM.d],
-];
-const WHY = [["Verified Profiles", "Our network consists only of verified talent, organically ensuring authentic reach and engagement.", <div className="vz v1">✓</div>], ["All-Round Execution", "From ideation to pre-production and execution, our team manages every step seamlessly.", <div className="vz v2"><i style={{ "--i": 0 }} /><i style={{ "--i": 1 }} /><i style={{ "--i": 2 }} /></div>], ["Brand Safety First", "Clear, transparent contracts that protect brands and ensure smooth collaborations.", <div className="vz v3">🔒</div>], ["Pan-India Reach", "Connect with talent across major cities and creative hubs throughout India.", <div className="vz v4"><i /></div>]];
-const LIFE = [["Share your brief", 0, 32], ["Get a shortlist", 16, 36], ["Audition or look test", 36, 36], ["Confirm the booking", 54, 36], ["On-set coordination", 76, 24]]; // booking steps; bar positions unchanged
-const QUOTES = [["Influserv helped us find the perfect talent for our campaign. The process was smooth, professional, and highly effective.", "Anjali Menon", "Brand Manager"], ["As a creator, the exposure and opportunities I received through Influserv were genuinely game-changing.", "Rahul S", "Fashion Photographer"], ["From models to creative artists, Influserv connects you with talent that truly elevates your brand.", "Neha Kapoor", "Creative Director"]];
-
-export default function InfluservTalentManagement({ onOpenInquiry }) {
-  const root = useRef(null);
-  const [pn, setPn] = useState(0), [qi, setQi] = useState(0);
-
-  useEffect(() => { const t = setInterval(() => setQi((v) => (v + 1) % QUOTES.length), 6500); return () => clearInterval(t); }, []);
+export default function InfluservTalent() {
+  const root = useRef(null), cv = useRef(null);
+  const [fq, setFq] = useState(0), [wi, setWi] = useState(0), [mode, setMode] = useState(0);
+  useSeo();
 
   useEffect(() => {
-    const el = root.current, qa = (s) => [...el.querySelectorAll(s)];
-    const io = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && e.target.classList.add("in")), { threshold: 0.25 });
-    qa(".rv,.gt").forEach((n) => io.observe(n));
-    const deck = qa(".dk"), cl = (v) => Math.min(1, Math.max(0, v)); let raf = 0;
-    const tick = () => { raf = 0; const vh = innerHeight; deck.forEach((c, i) => { const nx = deck[i + 1], t = nx ? cl(1 - nx.getBoundingClientRect().top / vh) : 0; c.style.transform = `scale(${1 - t * 0.07})`; c.style.filter = `brightness(${1 - t * 0.4})`; }); };
-    const on = () => !raf && (raf = requestAnimationFrame(tick));
-    tick(); addEventListener("scroll", on, { passive: true }); addEventListener("resize", on);
-    return () => { io.disconnect(); removeEventListener("scroll", on); removeEventListener("resize", on); };
+    const el = root.current, q = (s) => el.querySelector(s), qa = (s) => [...el.querySelectorAll(s)];
+    const cl = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), sm = (t) => t * t * t * (t * (6 * t - 15) + 10), mix = (a, b, t) => a + (b - a) * t;
+    const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: 0.25 });
+    qa(".fo").forEach((n) => io.observe(n));
+    const draw = makeRibbon(cv.current);
+    const rises = qa(".rise").map((n) => ({ n, y: 0, p: -1 })), later = qa("[data-k]").map((n) => ({ n, v: [+n.dataset.k, +n.dataset.g, +(n.dataset.x || 0)] }));
+    const ptr = { x: 0, y: 0, sx: 0, sy: 0 };
+    let raf = 0, last = 0, ride = scrollY;
+    const t0 = performance.now();
+    const fan = q(".fan"), hs = q(".hs");
+    const frame = (now) => {
+      raf = 0;
+      const dt = Math.min(0.05, (now - last) / 1000); last = now;
+      const lite = innerWidth <= 900 || matchMedia("(pointer: coarse)").matches, k = calm ? 1 : 1 - Math.exp(-dt * (lite ? 9 : 4.6)), vh = innerHeight, s = calm ? 0 : (now - t0) / 1000;
+      const box = el.getBoundingClientRect();
+      if (box.bottom > 0 && box.top < vh && !document.hidden) {
+        ptr.sx += (ptr.x - ptr.sx) * k * 0.5; ptr.sy += (ptr.y - ptr.sy) * k * 0.5;
+        fan.style.setProperty("--px", ptr.sx.toFixed(3)); fan.style.setProperty("--py", ptr.sy.toFixed(3));
+        const hr = hs.getBoundingClientRect(); hs.style.setProperty("--p", cl((vh * 0.8 - hr.top) / (hr.height + vh * 0.25)).toFixed(3));
+        // panes of glass float up as they enter, tied to your scroll
+        rises.forEach((r) => {
+          if (calm) { r.n.style.setProperty("--fr", 0); return; }
+          const top = r.n.getBoundingClientRect().top - r.y; if (top > vh * 1.3 && r.p === 0) return;
+          const p = sm(cl((vh * 1.04 - top) / (vh * 0.5))); if (Math.abs(p - r.p) < 0.0005) return;
+          r.p = p; r.y = (1 - p) * 70; r.n.style.transform = p === 1 ? "none" : `translateY(${r.y}px) scale(${0.95 + 0.05 * p})`; r.n.style.opacity = 0.15 + 0.85 * p; r.n.style.setProperty("--fr", (1 - p).toFixed(3));
+        });
+        if (draw) {
+          let a = [4, 0.8, 0], b = a, m = 0;
+          later.forEach((l, n) => { const top = l.n.getBoundingClientRect().top; if (top < vh) { a = n ? later[n - 1].v : [4, 0.8, 0]; b = l.v; m = cl(1 - top / vh); } });
+          ride = mix(ride, scrollY, k); const big = innerWidth > 900;
+          draw({ T: s + ride * 0.0022 + 4, K0: a[0], K1: b[0], M: m, G: mix(a[1], b[1], m) * (big ? 1 : 0.6), X: big ? mix(a[2], b[2], m) : 0, x: ptr.sx, y: -ptr.sy });
+        }
+      }
+      if (!calm) raf = requestAnimationFrame(frame);
+    };
+    const wake = () => { if (!raf) raf = requestAnimationFrame(frame); };
+    const move = (e) => {
+      if (e.pointerType === "touch") return;
+      ptr.x = (e.clientX / innerWidth) * 2 - 1; ptr.y = (e.clientY / innerHeight) * 2 - 1;
+      const g = e.target.closest(".gl"); // light on the glass follows the cursor
+      if (g) { const r = g.getBoundingClientRect(); g.style.setProperty("--gx", e.clientX - r.left + "px"); g.style.setProperty("--gy", e.clientY - r.top + "px"); }
+    };
+    wake();
+    el.addEventListener("pointermove", move); addEventListener("scroll", wake, { passive: true }); addEventListener("resize", wake);
+    return () => { io.disconnect();  cancelAnimationFrame(raf); el.removeEventListener("pointermove", move); removeEventListener("scroll", wake); removeEventListener("resize", wake); };
   }, []);
 
-  const talk = () => (onOpenInquiry ? onOpenInquiry("Influserv Talent Management") : (location.href = "mailto:talent@influservcollective.com"));
-  // "Request talent" buttons are real links to /contact?type=booking (crawlable).
-  // If the inquiry modal is passed in, it opens instead and the link is not followed.
-  const book = (e) => { if (onOpenInquiry) { e.preventDefault(); talk(); } };
-  const [qt, qn, qr] = QUOTES[qi];
-
+  const COMP = [[IM.k, "c1"], [IM.hero, "c2"], [IM.b, "c3"], [IM.i, "c4"]];
   return (
-    <div ref={root}>
-      {/* SEO head tags */}
-      <title>{PAGE.title}</title>
-      <meta name="description" content={PAGE.description} />
-      <link rel="canonical" href={PAGE_URL} />
-      <meta property="og:type" content="website" />
-      <meta property="og:site_name" content="Influserv Collective" />
-      <meta property="og:title" content={PAGE.title} />
-      <meta property="og:description" content={PAGE.description} />
-      <meta property="og:url" content={PAGE_URL} />
-      <meta property="og:image" content={DOMAIN + PAGE.image} />
-      <meta property="og:locale" content="en_IN" />
-      <meta name="twitter:card" content="summary_large_image" />
-      {SCHEMA.map((d, i) => (
-        <script key={i} type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(d) }} />
-      ))}
+    <div className="tp" ref={root} style={{ "--pk": BRAND.pink, "--pu": BRAND.purple, "--b1": BRAND.btn1, "--b2": BRAND.btn2, "--tx": BRAND.text }}>
       <style>{CSS}</style>
+      <div className="bg" aria-hidden="true"><canvas ref={cv} /></div>
       <main>
-        {/* HERO: video */}
-        <section className="hm pad">
-          <video className="hv" autoPlay muted loop playsInline poster={U(IM.hero, 1400)} src={SITE + "assets/video/fashion-model-looks-to-the-camera-2025-12-17-03-32-44-utc.mov"} aria-hidden="true" />
-          <nav className="bcr" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li aria-current="page">Talent Management</li></ol></nav>
-          <h1 className="lab" style={{ margin: "0 0 14px", maxWidth: "none" }}>Casting and Talent Booking Agency in India</h1>
-          <div className="slg">Your connection to verified talent</div>
-          <p className="p1">Talent Management is Influserv Collective's casting agency and talent management agency for brands, advertising agencies and production houses. We source and book models, actors, influencers, artists, anchors and celebrities for shoots, ad films, events and campaigns across Kerala and India.</p>
-          <p>We work with freelance and non-exclusive talent, giving brands and production teams a wider choice for every project.</p>
-          <div className="row"><a className="btn" href={BOOK_URL} onClick={book}>Request talent →</a><a className="btn o" href="/creators">Browse our roster →</a></div>
-          <div className="cats">{CATS.map(([n, u]) => <a key={n} href={SITE + u} target="_blank" rel="noreferrer">{n}</a>)}</div>
-        </section>
-        <div className="tick" aria-hidden="true"><div>{[0, 1].map((k) => ["Verified talent", "Models", "Actors", "Creators", "Creative artists", "Pan-India", "End to end"].map((t) => <span key={t + k}>{t} ✦</span>))}</div></div>
-
-        {/* VERIFIED */}
-        <section className="sx pad vrf">
-          <div className="g">
-            <div>
-              <span className="lab" style={{ color: "#c2185b" }}>Why verified matters</span>
-              <h2 className="an rv">Every profile is checked</h2>
-              <p className="rv">Over the years Influserv has become one of India's most reliable talent management agencies, with an ecosystem of verified models, actors, influencers and celebrities. Every profile is carefully shortlisted through strict quality checks, so every connection is performance-driven and purpose-led.</p>
-              <ul className="lst rv"><li>Professionalism</li><li>Authenticity</li><li>Brand compatibility</li></ul>
-            </div>
-            <div className="scan" aria-hidden="true">
-              <Im src={A("download (66).jpg")} fb={IM.hero} />
-              <i className="ln" />
-              {["Professionalism", "Authenticity", "Brand compatibility"].map((t, i) => <span className="ck" key={t} style={{ "--i": i, bottom: 20 + (2 - i) * 46 + "px" }}><i>✓</i>{t.toUpperCase()}</span>)}
-              <span className="vs">VERIFIED</span>
-            </div>
+        {/* HERO */}
+        <section className="hero">
+          <nav className="crumb" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li aria-current="page">Influserv Talents</li></ol></nav>
+          <h1>Modelling agency and artist management <em>in Kerala</em></h1>
+          <p className="intro">Influserv Talents is the modelling agency and artist management division of Influserv Collective. We give models, actors, influencers and artists exclusive, long-term management from our base in Kochi, Kerala, and represent them to brands across India. Our job is to build careers, not just fill bookings: we shape each person's brand, find the right endorsements and plan the next step.</p>
+          <div className="row">
+            <a href="/contact?type=talent" className="btn">Apply to join Influserv Talents →</a>
+            <a href="/creators" className="btn o">Hiring talent? See our roster →</a>
+          </div>
+          <div className="fan" aria-hidden="true">
+            <div className="gl seal">Signed<br />talent</div>
+            {COMP.map(([im, c], i) => <div className={"gl fc " + c} key={c}><img src={U(im, 600)} alt="" width="600" height="800" loading={i === 1 ? undefined : "lazy"} fetchpriority={i === 1 ? "high" : undefined} /><b><span>COMP CARD</span><span>0{i + 1}</span></b></div>)}
           </div>
         </section>
 
-        {/* CATEGORIES */}
-        <section className="sx pad cat" id="categories">
-          <span className="lab">Talent categories</span>
-          <h2 className="an rv">Talent we book</h2>
-          <div className="pnl">{CATS.map(([n, u, im, d], i) => (
-            <a className={"pn" + (pn === i ? " on" : "")} key={n} href={SITE + u} target="_blank" rel="noreferrer" onMouseEnter={() => setPn(i)} onFocus={() => setPn(i)}>
-              <Im src={U(im, 1000)} fb={im} /><small>0{i + 1}</small><h3>{n}</h3>
-              <div className="mo"><span style={{ opacity: .85, fontSize: ".9rem" }}>{d}</span><br /><b style={{ fontSize: ".85rem", borderBottom: "2px solid var(--pk)" }}>Browse {n.toLowerCase()} profiles →</b></div>
-            </a>))}</div>
-          <ul className="tw">{BOOK.map(([t, d]) => <li key={t}><h3>{t}</h3><p>{d}</p></li>)}</ul>
-        </section>
-
-        {/* WHO WE WORK WITH */}
-        <section className="sx pad wwk">
-          <div className="top">
-            <div><span className="lab" style={{ color: "#c2185b" }}>Our clients</span><h2 className="an rv">Who we work with</h2></div>
-            <p>As a casting and talent booking agency, we book talent for:</p>
-          </div>
-          <ul className="cl4">{CLIENTS.map((c, i) => <li key={c} className="rv" style={{ "--d": i * 0.08 + "s" }}><small>0{i + 1}</small>{c}</li>)}</ul>
-        </section>
-
-        {/* CREATIVE MINDS */}
-        <section className="sx pad crm">
-          <div className="g">
-            <div>
-              <div className="ph"><Im src={A("download (66).jpg")} fb={IM.k} /><span>CREATIVE VISIONARIES</span></div>
-            </div>
-            <div>
-              <span className="lab" style={{ color: "#c2185b" }}>Creative visionaries</span>
-              <h2 className="an rv">The creative minds we work with</h2>
-              <p className="sub">Beyond faces, we bring the people who make a production work.</p>
-              <div className="rollw" style={{ marginTop: 26 }}><div className="roll">{[0, 1].map((k) => MINDS.map(([n, u], i) => <a key={k + n} href={SITE + u} target="_blank" rel="noreferrer" aria-hidden={k === 1} tabIndex={k === 1 ? -1 : 0}><small>0{i + 1}</small>{n}</a>))}</div></div>
-            </div>
-          </div>
-        </section>
-
-        {/* DIRECTOR */}
-        <section className="sx pad dir">
-          <div className="g">
-            <div>
-              <span className="lab">Director</span>
-              <h2 className="an rv">Rayyana Masoom Reaz</h2>
-              <p className="rv">Known for directing high-fashion runways, luxury brand launches and immersive live experiences, she is the director and creative strategic force behind Influserv. Her discipline and visual storytelling bring structure and vision to every production she leads.</p>
-              <div className="row rv"><a className="btn" href={SITE + "ryyana-masoom.php"} target="_blank" rel="noreferrer">Explore Rayyana's work →</a><a className="btn o" href="tel:+919947246447">Call</a></div>
-            </div>
-            {/* Alt text assumes these are photos of productions Rayyana directed; adjust if not */}
-            <div className="col3 rv"><Im src={A("swarna.jpg")} fb={IM.hero} alt="Fashion production directed by Rayyana Masoom Reaz, Influserv" /><Im src={A("Crafted in soft pastels with flora.jpg")} fb={IM.b} alt="Pastel floral fashion look directed by Rayyana Masoom Reaz, Influserv" /><Im src={A("High.jpg")} fb={IM.i} alt="High-fashion runway look directed by Rayyana Masoom Reaz, Influserv" /></div>
-          </div>
-        </section>
-
-        {/* STRENGTH */}
-        <section className="sx pad str">
-          <div className="hd"><div><span className="lab" style={{ color: "#c2185b" }}>Our strength</span><h2 className="an rv">Talent that moves brands forward</h2></div>
-            <div className="gm"><a href={SITE + "category/1/women"} target="_blank" rel="noreferrer">Women</a><a href={SITE + "category/2/men"} target="_blank" rel="noreferrer">Men</a></div></div>
-          {STR.map(([t, d, tg, u, im], i) => (
-            <article className={"dk t" + i} style={{ "--n": i }} key={t}>
-              <div className="tx"><div><div className="n">0{i + 1}</div><h3>{t}</h3><p>{d}</p></div><a className="go" href={SITE + u} target="_blank" rel="noreferrer">{tg.join(" · ")} →</a></div>
-              <div className="im"><Im src={U(im, 900)} fb={im} /></div>
-            </article>))}
-        </section>
-
-        {/* WHY */}
-        <section className="sx pad why">
-          <div className="top"><div><span className="lab">Why choose us</span><h2 className="an rv">Trusted talent that creates real impact</h2></div><p>We bridge the gap between brands and talent, delivering measurable results across campaigns, events and digital platforms.</p></div>
-          <div className="wg">{WHY.map(([t, d, v], i) => <div className="wt rv" style={{ "--d": (i % 2) * 0.1 + "s" }} key={t}>{v}<div className="n">0{i + 1}</div><h3>{t}</h3><p>{d}</p></div>)}</div>
-        </section>
-
-        {/* LIFECYCLE */}
-        <section className="sx pad lc">
-          <span className="lab" style={{ color: "#c2185b" }}>Five steps</span>
-          <h2 className="an rv">How talent booking works</h2>
-          <p className="p2">Influserv goes beyond talent discovery. Whether it is a high-fashion production, a branded digital campaign or a large-scale event, we manage every stage so you work with confidence, clarity and consistency.</p>
-          <div className="gt">{LIFE.map(([n, l, w], i) => <div className="gr" key={n}><b>{n}</b><div className="tk"><span className="bar" style={{ left: l + "%", width: w + "%", "--d": i * 0.18 + "s" }}>0{i + 1}</span></div></div>)}</div>
-          <ol className="steps">{STEPS.map(([t, d], i) => <li key={t}><small>0{i + 1}</small><h3>{t}</h3>{d}</li>)}</ol>
-        </section>
-
-        {/* CELEBRITY MANAGEMENT AND ENDORSEMENTS */}
-        <section className="sx pad cel">
-          <div className="g">
-            <div>
-              <span className="lab" style={{ color: "#c2185b" }}>Celebrity management</span>
-              <h2 className="an rv">Celebrity management and endorsements</h2>
-              <p>We connect brands with film, television and social media celebrities for brand endorsements, campaign shoots, store openings, event appearances and promotional activities.</p>
-              <p>Our team handles the talent approach, negotiations and contracts, and matches the right personality to your brand's audience and budget.</p>
-            </div>
-            <ul className="chp rv">{CELEB.map((c) => <li key={c}>{c}</li>)}</ul>
-          </div>
-        </section>
-
-        {/* FEATURED */}
-        <section className="sx pad fp">
-          <span className="lab">Featured profiles</span>
-          <h2 className="an rv">Discover our talent</h2>
-          <div className="fpg">
-            <div className="pc4 cs"><div className="sil" /><div className="cp"><small>Coming soon</small><b>New talent</b></div></div>
-            <a className="pc4" href={SITE + "profile-detail.html"} target="_blank" rel="noreferrer"><Im src={U(IM.k, 700)} fb={IM.k} alt="Vismaya, model, Influserv Collective" /><div className="cp"><small>Model</small><b>Vismaya</b></div></a>
-            <div className="pc4 cs"><div className="sil" /><div className="cp"><small>Coming soon</small><b>New talent</b></div></div>
-            <div className="pc4 cs"><div className="sil" /><div className="cp"><small>Coming soon</small><b>New talent</b></div></div>
-          </div>
-          <a className="btn more" href={SITE + "category/1/female-models-"} target="_blank" rel="noreferrer">See all profiles →</a>
-        </section>
-
-        {/* TESTIMONIALS */}
-        <section className="sx pad tm">
-          <div className="qm" aria-hidden="true">“</div>
-          <span className="lab" style={{ color: "#000" }}>What brands &amp; creators say</span>
-          <blockquote key={qi}>“{qt}”<div className="who"><i>{qn[0]}</i><div><b>{qn}</b><span>{qr}</span></div></div></blockquote>
-          <div className="dots" role="tablist">{QUOTES.map((_, i) => <button key={i} role="tab" aria-selected={qi === i} aria-label={"Quote " + (i + 1)} className={qi === i ? "on" : ""} onClick={() => setQi(i)} />)}</div>
-        </section>
-
-        {/* FAQ: answers stay in the HTML when collapsed; same FAQS array feeds the FAQPage schema */}
-        <section className="sx pad fqs">
-          <h2 className="an rv">Frequently asked questions</h2>
-          <div className="fq">
-            {FAQS.map(({ q, a }) => (
-              <details key={q}><summary><h3>{q}</h3></summary><p>{a}</p></details>
+        {/* WHO WE REPRESENT */}
+        <section className="sec" id="who" data-k="3" data-g=".5">
+          <h2 className="fo" style={{ maxWidth: "14em" }}>Who we represent</h2>
+          <p className="sub">We manage four kinds of talent, each with a dedicated manager.</p>
+          <div className="acc">
+            {WHO.map(([t, d, im, alt], i) => (
+              <article className={"gl ap" + (wi === i ? " on" : "")} key={t} tabIndex={0} onMouseEnter={() => setWi(i)} onFocus={() => setWi(i)} onClick={() => setWi(i)}>
+                <img src={U(im, 900)} alt={alt} width="900" height="1100" loading="lazy" />
+                <div className="in3"><small>0{i + 1}</small><h3>{t}</h3><p>{d}</p></div>
+              </article>
             ))}
           </div>
         </section>
 
-        {/* FINAL CTA */}
-        <section className="sx pad ctc">
-          <h2 className="an rv">Looking for the right talent for your next project?</h2>
-          <p className="lead">Tell us about your project, and let Influserv help you find the right models, actors, influencers and performers.</p>
-          <div className="cta"><a className="btn" href={BOOK_URL} onClick={book}>Request talent →</a></div>
+        {/* WHAT IT INCLUDES */}
+        <section className="sec" id="includes" data-k="6" data-g=".9">
+          <h2 className="fo" style={{ maxWidth: "17em" }}>What artist management includes</h2>
+          <p className="sub">Artist management at Influserv covers everything around the work, so talent can focus on the work itself.</p>
+          <div className="bento">
+            {INCLUDES.map(([t, d], i) => (
+              <article className={"gl bt rise" + (i === 0 ? " w" : "")} key={t}><span className="n" aria-hidden="true">0{i + 1}</span><h3>{t}</h3><p>{d}</p></article>
+            ))}
+          </div>
         </section>
 
-        {/* CONTACT */}
-        {/* <section className="sx pad ctc" id="contact">
-          <h2 className="an rv">Write to us to book a model, talent or collaborate</h2>
-          <div className="rows">
-            <a className="fr" href="mailto:talent@influservcollective.com"><span className="nm">Email</span><span className="mt"><b>talent@influservcollective.com</b></span></a>
-            <a className="fr" href="https://wa.me/917025083904" target="_blank" rel="noreferrer"><span className="nm">WhatsApp</span><span className="mt"><b>+91 70250 83904</b></span></a>
-            <a className="fr" href="tel:+919947246447"><span className="nm">Call</span><span className="mt"><b>+91 99472 46447</b></span></a>
+
+        {/* WHAT TO SEND */}
+        <section className="sec" id="send" data-k="4" data-g=".6">
+          <div className="gl snd rise">
+            <div>
+              <h2>What to send when you apply</h2>
+              <p className="sub">No portfolio is needed before applying. If we sign you, we help you build a professional portfolio.</p>
+              <a href="/contact?type=talent" className="btn">Apply to join Influserv Talents →</a>
+            </div>
+            <ul>
+              <li><b>Recent photos</b><span>Clear, recent photos taken on a phone in natural light are enough to apply.</span></li>
+              <li><b>Height and measurements</b><span>For modelling, include your height and measurements.</span></li>
+              <li><b>Social media links</b><span>Add your Instagram, YouTube and other profiles, plus a short note about yourself.</span></li>
+            </ul>
           </div>
-          <div className="soc"><a href="https://www.instagram.com/influservtalentofficial/" target="_blank" rel="noreferrer">Instagram</a><a href="https://www.facebook.com/influservtalentofficial" target="_blank" rel="noreferrer">Facebook</a><a href="https://www.youtube.com/@influservtalentofficial" target="_blank" rel="noreferrer">YouTube</a><a href="https://www.linkedin.com/company/influserv" target="_blank" rel="noreferrer">LinkedIn</a></div>
-          <div className="cta"><button className="btn" onClick={talk}>Send a booking request →</button></div>
-        </section> */}
+        </section>
+        {/* HOW SIGNING WORKS */}
+        <section className="sec" id="signing" data-k="2" data-g=".7">
+          <h2 className="fo" style={{ maxWidth: "16em" }}>How signing with our modelling agency works</h2>
+          <ol className="hs">
+            {STEPS.map(([t, d], i) => (
+              <li className="gl rise" key={t}><i aria-hidden="true" /><span className="n" aria-hidden="true">0{i + 1}</span><h3>{t}</h3><p>{d}</p></li>
+            ))}
+          </ol>
+          <div className="stepcta"><a href="/contact?type=talent" className="btn">Apply to join Influserv Talents →</a></div>
+        </section>
+
+
+        {/* START AT THE ACADEMY */}
+        <section className="sec" id="academy" data-k="5" data-g=".7">
+          <div className="gl aca2 rise">
+            <div>
+              <h2>Start at the Talent Academy</h2>
+              <p className="sub">Not ready to apply yet? New faces are developed through our Talent Academy: a modelling academy with runway, pageant, acting, makeup and grooming classes. Build skills, confidence and a professional portfolio.</p>
+              <p className="fine">A course does not create an exclusive agreement or guarantee bookings. Selected participants may be introduced to opportunities through our talent divisions.</p>
+              <a href="/academy" className="btn o">Explore the academy →</a>
+            </div>
+            <div className="gl arch"><img className="fill" src={U(IM.i, 800)} alt="Model training at the Influserv Talent Academy" width="800" height="1066" loading="lazy" /></div>
+          </div>
+        </section>
+        {/* TALENTS OR TALENT MANAGEMENT */}
+        <section className="sec" id="compare" data-k="0" data-g=".8">
+          <h2 className="fo" style={{ maxWidth: "19em" }}>Influserv Talents or Talent Management?</h2>
+          <p className="sub">Influserv Talents is exclusive and long term: we manage your whole career. Talent Management books freelance and non-exclusive talent for single jobs. If you're not ready to sign exclusively, you can still be booked through Talent Management.</p>
+          <div className="gl seg" role="tablist" aria-label="Choose a service">
+            {["Influserv Talents", "Talent Management"].map((n, i) => <button type="button" role="tab" key={n} aria-selected={mode === i} onClick={() => setMode(i)}>{n}</button>)}
+          </div>
+          <div className="gl slab rise">
+            <div className={"pane" + (mode === 0 ? " on" : "")} aria-hidden={mode !== 0}>
+              <div><small>Influserv Talents</small><h3>Exclusive and long term</h3><a href="/contact?type=talent" className="btn" tabIndex={mode === 0 ? 0 : -1}>Apply to Influserv Talents →</a></div>
+              <ul><li>We manage your whole career</li><li>Personal branding and portfolio</li><li>Brand endorsements and contracts</li></ul>
+            </div>
+            <div className={"pane" + (mode === 1 ? " on" : "")} aria-hidden={mode !== 1}>
+              <div><small>Talent Management</small><h3>Freelance, for single jobs</h3><a href="/talent-management" className="btn o" tabIndex={mode === 1 ? 0 : -1}>Explore casting and bookings →</a></div>
+              <ul><li>Freelance and non-exclusive talent</li><li>Booked for one shoot, film or event</li><li>No exclusive agreement needed</li></ul>
+            </div>
+          </div>
+        </section>
+
+
+        {/* BRANDS */}
+        <section className="sec" id="brands" data-k="3" data-g=".7">
+          <h2 className="fo" style={{ maxWidth: "16em" }}>Brands we've worked with</h2>
+          <p className="sub">Influencer, celebrity and event campaigns for leading Indian brands.</p>
+          <div className="mq" aria-label="Brand logos">
+            <ul>{[0, 1].map((k) => BRANDS.map(([n, src]) => <Logo key={n + k} n={n} src={src} />))}</ul>
+            <ul aria-hidden="true">{[0, 1].map((k) => [...BRANDS].reverse().map(([n, src]) => <Logo key={n + k} n={n} src={src} />))}</ul>
+          </div>
+        </section>
+
+        {/* OTHER DIVISIONS */}
+        <section className="sec" id="divisions" data-k="6" data-g=".8">
+          <h2 className="fo" style={{ maxWidth: "16em" }}>Four more divisions, one connected team</h2>
+          <p className="sub">Influserv Collective has five divisions that cover the full journey of a creator, from first training to brand campaigns.</p>
+          <ul className="gl dv rise">{DIVS.filter(([n]) => n !== "Influserv Talents").map(([n, t, , href, link]) => (
+            <li key={n}><h3>{n}</h3><p>{t}</p><a href={href}><span>{link}</span><i aria-hidden="true">→</i></a></li>
+          ))}</ul>
+        </section>
+        {/* FAQ */}
+        <section className="sec faq" id="faq" data-k="5" data-g=".6">
+          <h2 className="fo">Frequently asked questions</h2>
+          <div className="gl rise">{FAQ.map(([qq, a], k) => (
+            <div className={"q" + (fq === k ? " o" : "")} key={qq}>
+              <h3><button type="button" aria-expanded={fq === k} onClick={() => setFq(fq === k ? -1 : k)}><span className="no" aria-hidden="true">0{k + 1}</span><span className="tt">{qq}</span><i aria-hidden="true" /></button></h3>
+              <div className="qa"><div><p>{a}</p></div></div>
+            </div>
+          ))}</div>
+        </section>
+
+        {/* CLOSING CALL */}
+        <section className="sec last" id="apply" data-k="1" data-g=".9">
+          <div className="gl rise">
+            <h2>Ready to build your career?</h2>
+            <p>Tell us about yourself and our talent team will get back to you.</p>
+            <div className="row"><a href="/contact?type=talent" className="btn">Apply to Influserv Talents →</a><a href="/creators" className="btn o">Meet all our models &amp; influencers →</a></div>
+          </div>
+        </section>
       </main>
     </div>
   );

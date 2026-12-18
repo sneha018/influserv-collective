@@ -1,435 +1,466 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 
-/* INFLUSERV EXPERIENCES page content only (no header / footer).
-   Same family as the other pages (black / pink / white, Anton + Plus Jakarta) with new ideas:
-   stage-light hero, an LED wall that resolves pixel by pixel as you scroll, a run-of-show clock,
-   a production call sheet and a drag-to-explore gallery.
-   Content is from the Influserv company profile. Plain React, no extra libraries.
-   Pass onOpenInquiry to open your inquiry modal. */
-/* ── SEO for /experiences ("Influserv Collective Website SEO & Content Changes", Part 2 §6 + Steps 3, 4, 6) ──
-   Primary keyword: fashion show organisers · Secondary: ad film production, event management company in Kochi, fashion photoshoot.
-   If the shared <Seo path="/experiences" /> component exists, use it instead of the head tags rendered below,
-   so nothing is duplicated. React 19 moves these tags into <head> automatically; on React 18, wrap them in <Helmet>.
-   Nothing marked [CONFIRM] may go live: replace it with the real fact, or remove that sentence. */
-const DOMAIN = "https://influservcollective.com"; // [CONFIRM] final domain (same as the other pages)
-const PAGE = {
-  path: "/experiences",
+/* Influserv EXPERIENCES page (/experiences): content only, no header or footer.
+   Copy, headings, links, title/description and schema follow the SEO & Content document, section 6.
+   Glass look, same family as the Home, Talents, Talent Management and Academy pages (own layout).
+   Plain React, no extra libraries. Swap <a href> for <Link to> if you use react-router.
+   Facts the Influserv team still has to confirm are marked [CONFIRM] in comments (not shown on the page). */
+
+const U = (id, w = 900) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${w}&q=80`; // [CONFIRM] sample photos: replace with your own event and shoot photos (WebP)
+const IM = { show: "1509631179647-0177331693ae", film: "1485846234645-a62644f84728", launch: "1492684223066-81342ee5ff30", star: "1524504388940-b1c1722653e1", shoot: "1534528741775-53994a69daeb", stage: "1540575467063-178a50c2df87", crew: "1516035069371-29a1b244cc32", look: "1529626455594-4ff0802cfb7e" };
+
+// ---------- SEO (document section 6) ----------
+const DOMAIN = "https://www.yourdomain.in"; // [CONFIRM] final domain, no trailing slash
+const PATH = "/experiences";
+const SEO = {
   title: "Fashion Shows, Ad Films & Brand Events in Kochi | Influserv",
   description: "Fashion show production, ad films, photoshoots, brand launch events and celebrity campaigns in Kochi and across India, from idea to delivery.",
-  image: "/og/default.jpg", // 1200 × 630 JPG under 200 KB in public/og/
 };
-const PAGE_URL = DOMAIN + PAGE.path;
-const BRIEF_URL = "/contact?type=brand"; // PDF destination for "Plan your event with us"
+// [CONFIRM] The document marks "an event management company in Kochi" in the intro as to be confirmed. Remove those words from the intro if it can't be confirmed.
 
-/* FAQs: same array drives the visible FAQ and the FAQPage schema */
-// [CONFIRM if a starting price can be shown] for the first answer; add it to the text if so.
-const FAQS = [
-  { q: "How much does it cost to organise a fashion show?", a: "It depends on the venue, number of designers and models, production and media. A small showcase costs far less than a multi-day fashion week. Share your date, city and budget, and we'll send a costed plan." },
-  { q: "Do you produce ad films end to end?", a: "Yes. Influserv Experiences handles the concept, script, casting, shoot and post-production, and our talent divisions supply the cast. You get the final films in every format you need." },
-  { q: "Can you manage a brand launch event in Kochi?", a: "Yes. We plan and run launch events and brand activations in Kochi and across Kerala and India, including venue, production, hosts, celebrity appearances and influencer invites." },
-  { q: "Do you provide models for events and photoshoots?", a: "Yes. Models, hosts, actors and influencers come from Influserv Talents and our Talent Management network, so casting is handled in-house." },
+// The five services: [title, text, detail groups, link (optional), photo key, tag]
+const SERVICES = [
+  ["Fashion shows and fashion week", "We organise fashion shows from concept to curtain call: show theme, designer line-up, casting and fittings, choreography, set and lighting, backstage management and media. We produce standalone shows, designer showcases, college and pageant shows, and fashion week segments.",
+    [["What we handle", ["Show theme", "Designer line-up", "Casting and fittings", "Choreography", "Set and lighting", "Backstage management", "Media"]], ["Show types", ["Standalone shows", "Designer showcases", "College and pageant shows", "Fashion week segments"]]], null, "show", "Concept to curtain call"],
+  // [CONFIRM] 1-2 named shows with city and year for the fashion show section. Not shown until confirmed.
+  ["Ad film production", "We produce ad films, brand films and social-first video content. Our team handles the script, casting, location, shoot and post-production, and our talent divisions supply models, actors and influencers for the cast.",
+    [["What we handle", ["Script", "Casting", "Location", "Shoot", "Post-production"]], ["Formats", ["TV and digital commercials", "Product films", "Reels", "YouTube pre-roll"]]], null, "film", "Script to final cut"],
+  ["Brand launch events and brand activations", "We plan product launches, store openings, press events and on-ground brand activations in Kochi and across India. That covers venue, design and production, hosts and performers, celebrity appearances, influencer invites and live coverage on Influserv Social.",
+    [["What we handle", ["Venue", "Design and production", "Hosts and performers", "Celebrity appearances", "Influencer invites", "Live coverage on Influserv Social"]], ["Event types", ["Product launches", "Store openings", "Press events", "On-ground activations"]]], ["/social", "See live coverage on Influserv Social"], "launch", "Kochi and across India"],
+  ["Celebrity campaigns", "We run celebrity-, model- and influencer-led campaigns matched to your audience, combining endorsements, shoots and appearances into one coordinated campaign.",
+    [["One campaign, three parts", ["Endorsements", "Shoots", "Appearances"]]], ["/talent-management", "See Talent Management for celebrity bookings"], "star", "Matched to your audience"],
+  ["Fashion photoshoots and commercial shoots", "We produce fashion, lifestyle, catalogue and commercial photoshoots with creative direction, styling, models, photographers and production planning, in studio or on location.",
+    [["Shoot types", ["Fashion", "Lifestyle", "Catalogue", "Commercial"]], ["What we handle", ["Creative direction", "Styling", "Models", "Photographers", "Production planning"]]], null, "shoot", "Studio or on location"],
+];
+const STEPS = [
+  ["Brief", "Your goals, audience, budget and dates."],
+  ["Concept", "A creative concept, plan and cost estimate."],
+  ["Talent and casting", "Models, actors, hosts, influencers and celebrities from our network."],
+  ["Production", "Venue, sets, crew, shoot and show-day management."],
+  ["Delivery", "Final films and photos, event coverage and a wrap report."],
+];
+const REEL = [["Fashion shows", "show"], ["Ad films", "film"], ["Brand launches", "launch"], ["Celebrity campaigns", "star"], ["Photoshoots", "shoot"]];
+const COST = ["Venue", "Number of designers and models", "Production", "Media"];
+const BRIEF = ["Your goals", "Your audience", "Your budget", "Your dates"];
+// [CONFIRM] Past work gallery: 6-12 projects. Each: { title, brand, city, when, img, alt }.
+// Caption format: Project · Brand · City · Month Year. Alt text: "[What it shows], [project], Influserv Experiences".
+// While this list is empty, the Past work section and the "See past work" button are hidden.
+const PROJECTS = [];
+// [CONFIRM] Starting price for a fashion show. Not shown until confirmed.
+const FAQ = [
+  ["How much does it cost to organise a fashion show?", "It depends on the venue, number of designers and models, production and media. A small showcase costs far less than a multi-day fashion week. Share your date, city and budget, and we'll send a costed plan."],
+  ["Do you produce ad films end to end?", "Yes. Influserv Experiences handles the concept, script, casting, shoot and post-production, and our talent divisions supply the cast. You get the final films in every format you need."],
+  ["Can you manage a brand launch event in Kochi?", "Yes. We plan and run launch events and brand activations in Kochi and across Kerala and India, including venue, production, hosts, celebrity appearances and influencer invites."],
+  ["Do you provide models for events and photoshoots?", "Yes. Models, hosts, actors and influencers come from Influserv Talents and our Talent Management network, so casting is handled in-house."],
+];
+const BRAND = { pink: "#F2579A", purple: "#8A3FFC", btn1: "#A83A92", btn2: "#6A35CC", text: "#DDB0F2" }; // same glass colours as the Home page
+
+// ---------- more of Influserv (text from the Home section of the document) ----------
+const DIVS = [
+  ["Influserv Social", "Influencer marketing and digital media: news, reels and a showcase of every brand campaign across Instagram, Facebook and YouTube.", ["Influencer marketing", "Reels", "Campaign portfolio"], "/social", "Explore influencer marketing"],
+  ["Influserv Talents", "Exclusive, long-term artist management for models, actors, influencers and creators, from personal branding to brand endorsements.", ["Personal branding", "Brand endorsements", "Career growth"], "/talent", "Explore artist management"],
+  ["Talent Management", "A casting agency for brands, ad agencies and production houses: we source and book models, actors and influencers across India.", ["Casting", "Model bookings", "Brand pitching"], "/talent-management", "Explore casting"],
+  ["Talent Academy", "A modelling academy with runway, pageant, acting, makeup and grooming classes. Build skills, confidence and a professional portfolio.", ["Fashion modelling course", "Pageant training", "Acting"], "/academy", "Explore the academy"],
+  ["Influserv Experiences", "Fashion show production, ad films, brand launch events and photoshoots, from first idea to final delivery.", ["Fashion shows", "Ad films", "Brand activations"], "/experiences", "Explore events"],
 ];
 
-/* Schema (Step 6): Service, BreadcrumbList, FAQPage.
-   No Organization schema @id exists in this codebase yet, so the provider is named inline.
-   When the shared Organization schema (Step 6a) is added, switch provider to { "@id": DOMAIN + "/#org" }. */
-const SCHEMA = [
-  {
-    "@context": "https://schema.org",
-    "@type": "Service",
-    name: "Event and ad film production",
-    description: "Fashion shows, ad films, brand launch events, celebrity campaigns and photoshoots.",
-    url: PAGE_URL,
-    provider: { "@type": "Organization", name: "Influserv Collective", url: DOMAIN + "/" },
-    areaServed: ["Kerala", "India"],
-  },
-  {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    itemListElement: [
-      { "@type": "ListItem", position: 1, name: "Home", item: DOMAIN + "/" },
-      { "@type": "ListItem", position: 2, name: "Influserv Experiences", item: PAGE_URL },
-    ],
-  },
-  {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    mainEntity: FAQS.map(({ q, a }) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })),
-  },
-];
+function useSeo() {
+  useEffect(() => {
+    document.documentElement.lang = "en-IN";
+    document.title = SEO.title;
+    const put = (sel, tag, attrs) => { let n = document.head.querySelector(sel); if (!n) { n = document.createElement(tag); document.head.appendChild(n); } Object.entries(attrs).forEach(([k, v]) => n.setAttribute(k, v)); return n; };
+    const url = DOMAIN + PATH;
+    put('meta[name="description"]', "meta", { name: "description", content: SEO.description });
+    put('link[rel="canonical"]', "link", { rel: "canonical", href: url });
+    [["og:type", "website"], ["og:site_name", "Influserv Collective"], ["og:title", SEO.title], ["og:description", SEO.description], ["og:url", url], ["og:image", DOMAIN + "/og/default.jpg"], ["og:locale", "en_IN"]].forEach(([p, c]) => put(`meta[property="${p}"]`, "meta", { property: p, content: c }));
+    put('meta[name="twitter:card"]', "meta", { name: "twitter:card", content: "summary_large_image" });
+    const ctx = "https://schema.org";
+    const data = [
+      { "@context": ctx, "@type": "Service", name: "Influserv Experiences", serviceType: ["Fashion show production", "Ad film production", "Brand launch events", "Celebrity campaigns", "Fashion photoshoots"], description: SEO.description, url, areaServed: ["Kochi", "Kerala", "India"], provider: { "@id": DOMAIN + "/#org" },
+        hasOfferCatalog: { "@type": "OfferCatalog", name: "Influserv Experiences services", itemListElement: SERVICES.map(([name, description]) => ({ "@type": "Offer", itemOffered: { "@type": "Service", name, description } })) } },
+      { "@context": ctx, "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, name: "Home", item: DOMAIN + "/" }, { "@type": "ListItem", position: 2, name: "Influserv Experiences", item: url }] },
+      { "@context": ctx, "@type": "FAQPage", mainEntity: FAQ.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) },
+    ];
+    const nodes = data.map((o, i) => { const n = put(`script[data-ld="experiences-${i}"]`, "script", { type: "application/ld+json", "data-ld": "experiences-" + i }); n.textContent = JSON.stringify(o); return n; });
+    return () => nodes.forEach((n) => n.remove());
+  }, []);
+}
 
-const U = (id, w = 900) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${w}&q=80`;
-const IM = { hero: "1524504388940-b1c1722653e1", a: "1522202176988-66273c2fd55f", b: "1534528741775-53994a69daeb", c: "1516321497487-e288fb19713f", d: "1542038784456-1ea8e935640e", e: "1540575467063-178a50c2df87", f: "1507003211169-0a1dd7228f2d", g: "1500648767791-00dcc994a43e", h: "1519085360753-af0119f7cbe7", i: "1517841905240-472988babdf9", j: "1506794778202-cad84cf45f1d", k: "1529626455594-4ff0802cfb7e" };
+
+
+// ---------- The ribbon: fine pink and purple threads that change shape from section to section ----------
+// Shapes: 0 silk wave, 1 tunnel, 2 ring, 3 curtain, 4 twist, 5 low wave, 6 halo.
+// A section picks one with data-k, its brightness with data-g and its sideways position with data-x. The journey uses RIB below.
+const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
+const VERT = `
+attribute vec3 a; uniform float T,A,M,K0,K1,G,X; uniform vec2 P; uniform vec3 C0,C1; varying vec4 v;
+vec2 shape(float k,float s,float t){
+  float c=s-.5;
+  if(k<.5){float w=t*4.2+T*.18;return vec2(mix(-1.3,1.3,t)*A+c*.5*sin(w),.42*sin(t*3.6-T*.13+.5)-.12+c*(.22+.72*cos(w+s*1.5))+.05*sin(s*9.+t*7.+T*.4));}
+  if(k<1.5){float g=s*6.2832+t*1.7+T*.06,r=exp(mix(-2.4,1.1,t));return vec2(cos(g)*r*A*.75,sin(g)*r);}
+  if(k<2.5){float g=t*6.2832+T*.07,r=.74+c*.46*sin(g*2.+T*.25+s*1.4)+c*.08;return vec2(cos(g)*r*max(A*.78,.72),sin(g)*r);}
+  if(k<3.5){return vec2(c*2.3*A+.07*sin(t*5.+s*16.+T*.3),mix(-1.1,1.1,t));}
+  if(k<4.5){float g=t*5.+T*.22;return vec2(c*1.15*cos(g+s*1.4)+.3*sin(t*2.6+T*.12),mix(1.15,-1.15,t)+c*.25*sin(g));}
+  if(k>5.5){float g=t*6.2832+T*.07,r=.8+c*.34*sin(g*2.+T*.25+s*1.4)+c*.06;return vec2(cos(g)*r,sin(g)*r);}
+  return vec2(mix(-1.2,1.2,t)*A,-.72+c*.55*cos(t*3.+T*.12+s*1.4)+.14*sin(t*5.+T*.18));
+}
+void main(){
+  float s=a.x,t=a.y,r=a.z,m=smoothstep(r*.45,r*.45+.55,M);
+  vec2 p=mix(shape(K0,s,t),shape(K1,s,t),m)+P*(.03+.07*s);
+  p.x+=X*A;
+  gl_Position=vec4(p.x/A,p.y,0.,1.);
+  float e=smoothstep(0.,.16,t)*smoothstep(1.,.84,t);
+  float ring=mix((K0>1.5&&K0<2.5)||K0>5.5?1.:0.,(K1>1.5&&K1<2.5)||K1>5.5?1.:0.,m);
+  float spark=pow(max(0.,sin(t*5.-T*.5+r*6.2832)),24.);
+  vec3 c=mix(C0,C1,clamp(s*.75+.35*sin(t*6.2832+T*.2)+.12,0.,1.));
+  float l=mix(e,1.,ring)*G*mix(1.,mix(.2,1.,smoothstep(-.35*A,.3*A,p.x)),mix(K0<.5?1.:0.,K1<.5?1.:0.,m))*(.15+.22*r+.55*spark);
+  v=vec4(mix(c,vec3(1.),spark*.35)*l,l);
+}`;
+const FRAG = "precision mediump float; varying vec4 v; void main(){ gl_FragColor=v; }";
+function makeRibbon(canvas) {
+  const gl = canvas.getContext("webgl", { antialias: true, alpha: true, powerPreference: "low-power" });
+  if (!gl) return null; // very old device: the page simply stays black behind the glass
+  const small = innerWidth < 900, S = small ? 64 : 170, N = 150;
+  const pts = new Float32Array(S * N * 3), ix = new Uint16Array(S * (N - 1) * 2);
+  let p = 0, q = 0;
+  for (let s = 0; s < S; s++) {
+    const r = (Math.sin(s * 127.1) * 43758.5453) % 1;
+    for (let t = 0; t < N; t++) { pts[p++] = s / (S - 1); pts[p++] = t / (N - 1); pts[p++] = Math.abs(r); if (t) { ix[q++] = s * N + t - 1; ix[q++] = s * N + t; } }
+  }
+  const pr = gl.createProgram();
+  [[gl.VERTEX_SHADER, VERT], [gl.FRAGMENT_SHADER, FRAG]].forEach(([type, src]) => { const sh = gl.createShader(type); gl.shaderSource(sh, src); gl.compileShader(sh); gl.attachShader(pr, sh); });
+  gl.linkProgram(pr);
+  if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return null;
+  gl.useProgram(pr);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, pts, gl.STATIC_DRAW);
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, ix, gl.STATIC_DRAW);
+  const at = gl.getAttribLocation(pr, "a"); gl.enableVertexAttribArray(at); gl.vertexAttribPointer(at, 3, gl.FLOAT, false, 0, 0);
+  const u = {}; ["T", "A", "M", "K0", "K1", "G", "X", "P", "C0", "C1"].forEach((n) => { u[n] = gl.getUniformLocation(pr, n); });
+  gl.uniform3fv(u.C0, rgb(BRAND.pink)); gl.uniform3fv(u.C1, rgb(BRAND.purple));
+  gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.clearColor(0, 0, 0, 0);
+  return (o) => {
+    const d = Math.min(devicePixelRatio || 1, innerWidth < 900 ? 1.25 : 1.5), w = Math.round(canvas.clientWidth * d), h = Math.round(canvas.clientHeight * d);
+    if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; gl.viewport(0, 0, w, h); }
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    if (o.G < 0.01) return;
+    gl.uniform1f(u.T, o.T); gl.uniform1f(u.A, w / h); gl.uniform1f(u.M, o.M); gl.uniform1f(u.K0, o.K0); gl.uniform1f(u.K1, o.K1); gl.uniform1f(u.G, o.G); gl.uniform1f(u.X, o.X); gl.uniform2f(u.P, o.x, o.y);
+    gl.drawElements(gl.LINES, ix.length, gl.UNSIGNED_SHORT, 0);
+  };
+}
 
 const CSS = `
-@import url('https://fonts.googleapis.com/css2?family=Anton&family=Plus+Jakarta+Sans:wght@400;500;700;800&family=Instrument+Serif:ital@0;1&display=swap');
-:root{--pk:#F2579A;--bl:#FFDCEA;--an:Anton,'Plus Jakarta Sans',sans-serif;--sf:'Instrument Serif',serif}
-*{box-sizing:border-box;margin:0;padding:0}html{scroll-behavior:smooth}
-body{background:#050505;color:#fff;font-family:'Plus Jakarta Sans',sans-serif;line-height:1.6;overflow-x:hidden}
-a{color:inherit;text-decoration:none}img{display:block;max-width:100%}button{font:inherit}
-:focus-visible{outline:3px solid var(--pk);outline-offset:3px}
-.pad{padding-inline:clamp(18px,4.5vw,64px)}.sx{padding-block:110px}
-h1.an,h2.an{font:400 clamp(2.6rem,6.4vw,5.4rem)/.95 var(--an);text-transform:uppercase;letter-spacing:-.005em}
-.btn{display:inline-flex;align-items:center;gap:10px;padding:14px 28px;border-radius:99px;background:var(--pk);color:#fff;font-weight:700;font-size:.9rem;border:2px solid var(--pk);transition:.3s;cursor:pointer}
-.btn:hover{background:#fff;color:#000;border-color:#fff;transform:translateY(-3px)}.btn.o{background:transparent;border-color:rgba(255,255,255,.5)}.btn.o:hover{background:#fff}.btn.k{background:#0f0b12;border-color:#0f0b12}.btn.k:hover{background:var(--pk);border-color:var(--pk)}
-.lab{display:inline-block;font-size:.7rem;letter-spacing:.26em;text-transform:uppercase;font-weight:700;color:var(--pk);margin-bottom:14px}
-.rv{opacity:0;transform:translateY(50px);transition:1s cubic-bezier(.2,.7,.2,1);transition-delay:var(--d,0s)}.rv.in{opacity:1;transform:none}
-@keyframes mq{to{transform:translateX(-50%)}}
+@font-face{font-family:Unbounded;src:url(/fonts/unbounded.woff2) format('woff2'),url(https://cdn.jsdelivr.net/fontsource/fonts/unbounded:vf@latest/latin-wght-normal.woff2) format('woff2');font-weight:200 900;font-display:swap}
+@font-face{font-family:'Plus Jakarta Sans';src:url(/fonts/jakarta.woff2) format('woff2'),url(https://cdn.jsdelivr.net/fontsource/fonts/plus-jakarta-sans:vf@latest/latin-wght-normal.woff2) format('woff2');font-weight:200 800;font-display:swap}
+.tp{--ink:#fff;--soft:rgba(255,255,255,.78);--line:rgba(255,255,255,.18);--disp:'Unbounded',sans-serif;--pad:clamp(20px,5vw,80px);
+ position:relative;isolation:isolate;overflow-x:clip;background:#000;color:var(--ink);font:400 1rem/1.65 'Plus Jakarta Sans',system-ui,sans-serif;-webkit-font-smoothing:antialiased;text-align:left}
+:where(.tp) *{box-sizing:border-box;margin:0;padding:0}
+:where(.tp) a{color:inherit;text-decoration:none}
+:where(.tp) ul,:where(.tp) ol{list-style:none}
+:where(.tp) button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-align:left}
+:where(.tp) img{display:block;max-width:none}
+.tp :focus-visible{outline:3px solid #fff;outline-offset:4px}
+.tp h1,.tp h2,.tp h3,.tp .disp{font-family:var(--disp);font-weight:300;letter-spacing:-.035em;line-height:1.14;text-wrap:balance}
+.tp h2{font-size:clamp(1.6rem,3.4vw,3.2rem)}
+.tp h3{font-size:clamp(1.2rem,2.1vw,2rem)}
+.tp p{text-wrap:pretty}
+.tp .sub{max-width:56ch;color:var(--soft);margin-top:20px}
+.tp .sec{position:relative;z-index:1;padding:clamp(80px,13vh,150px) var(--pad)}
+.tp .bg{position:absolute;inset:0;z-index:0;pointer-events:none}
+.tp .bg canvas{position:sticky;top:0;display:block;width:100%;height:100vh}
+.tp .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 
-/* hero: stage lights */
-.eh{position:relative;min-height:100vh;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;padding-block:130px 70px;background:#050505}
-.eh>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.42) saturate(1.1);transform:scale(1.08);animation:zm 20s ease-in-out infinite alternate}@keyframes zm{to{transform:scale(1.18)}}
-.eh:before{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#050505 3%,transparent 60%);z-index:2}
-.bm{position:absolute;top:-12%;width:38vw;height:125%;background:linear-gradient(180deg,rgba(255,255,255,.55),transparent 72%);clip-path:polygon(47% 0,53% 0,100% 100%,0 100%);transform-origin:50% 0;animation:sw var(--d) ease-in-out infinite alternate;mix-blend-mode:screen;opacity:.65;z-index:1;pointer-events:none}
-@keyframes sw{from{transform:rotate(var(--a))}to{transform:rotate(var(--b))}}
-.eh .c{position:relative;z-index:3}.eh h1{max-width:9em;margin:6px 0 20px}.eh p{max-width:52ch;opacity:.85;margin-bottom:28px}.eh .row{display:flex;gap:12px;flex-wrap:wrap}
-.tick{background:var(--pk);color:#000;overflow:hidden;padding:15px 0;position:relative;z-index:4}
-.tick div{display:flex;gap:40px;width:max-content;animation:mq 34s linear infinite;font:400 1.5rem var(--an);text-transform:uppercase}
+/* glass */
+.tp .gl{position:relative;border-radius:28px;background:linear-gradient(140deg,rgba(255,255,255,.17),rgba(255,255,255,.03) 38%,color-mix(in srgb,var(--pu) 16%,transparent)),rgba(8,2,16,.42);
+ -webkit-backdrop-filter:blur(22px) saturate(1.7);backdrop-filter:blur(22px) saturate(1.7);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 1px 0 0 rgba(255,255,255,.16),inset 0 0 0 1px rgba(255,255,255,.1),inset 0 -30px 60px -30px color-mix(in srgb,var(--pk) 40%,transparent),0 40px 80px -30px rgba(0,0,0,.8)}
+.tp .gl:after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .5s;background:radial-gradient(340px circle at var(--gx,50%) var(--gy,0%),rgba(255,255,255,.16),transparent 70%)}
+@media(hover:hover){.tp .gl:hover:after{opacity:1}}
+.tp .btn{position:relative;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;min-height:54px;padding:12px 30px;border-radius:99px;color:#fff;font-weight:700;font-size:.95rem;line-height:1.25;text-align:center;
+ background:linear-gradient(115deg,var(--b1),var(--b2));box-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 0 0 0 1px rgba(255,255,255,.18),inset 0 -12px 22px -10px rgba(255,255,255,.28),0 16px 40px -14px var(--b2);transition:filter .3s,box-shadow .3s}
+.tp .btn:before{content:"";position:absolute;top:0;bottom:0;left:-60%;width:45%;transform:skewX(-20deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.38),transparent);transition:left .7s;pointer-events:none}
+@media(hover:hover){.tp .btn:hover{filter:brightness(1.18)}.tp .btn:hover:before{left:120%}}
+.tp .btn.o{background:linear-gradient(115deg,rgba(255,255,255,.2),rgba(255,255,255,.05));-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 0 0 1px rgba(255,255,255,.2)}
+.tp .row{display:flex;gap:12px;flex-wrap:wrap}
+.tp .fo{opacity:0;filter:blur(18px);transform:scale(1.05);transform-origin:0 50%;transition:opacity 1.2s,filter 1.4s,transform 1.5s cubic-bezier(.16,.8,.2,1)}
+.tp .fo.in{opacity:1;filter:none;transform:none}
+.tp .rise{will-change:transform,opacity}
 
-/* bento */
-.bn{background:#050505}
-.bg{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:minmax(190px,25vh);grid-auto-flow:dense;gap:12px;margin-top:44px}
-.bt{position:relative;border-radius:20px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;padding:18px}
-.bt.w{grid-column:span 2}.bt.t{grid-row:span 2}.bt.b{grid-column:span 2;grid-row:span 2}
-.bt img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform 1.3s cubic-bezier(.2,.7,.2,1),filter .6s;filter:brightness(.8)}.bt:hover img{transform:scale(1.08);filter:none}
-.bt:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.88),transparent 58%)}
-.bt>*{position:relative;z-index:2}.bt small{font:700 .62rem 'Courier New',monospace;letter-spacing:.2em;color:var(--pk)}.bt h3{font:400 clamp(1.3rem,2vw,1.9rem)/1.02 var(--an);text-transform:uppercase;margin-top:4px}.bt.b h3{font-size:clamp(2rem,4vw,3.4rem)}
-.bt p{font-size:.78rem;opacity:0;max-height:0;transition:.4s;margin-top:0}.bt:hover p{opacity:.85;max-height:50px;margin-top:5px}
 
-/* led wall */
-.led{height:340vh;position:relative;background:#000}
-.led .st{position:sticky;top:0;height:100vh;overflow:hidden;display:grid;place-items:center;background:radial-gradient(60% 60% at 50% 50%,#1a0b14,#000)}
-.led .hd{position:absolute;top:10vh;left:0;right:0;text-align:center;z-index:3;padding:0 20px}
-.wl{position:relative;width:min(88vw,calc(66vh * 16 / 9));aspect-ratio:16/9;border:10px solid #151515;border-radius:10px;box-shadow:0 0 0 2px #333,0 0 120px rgba(242,87,154,.35);overflow:hidden;margin-top:6vh;background:#000}
-.wl canvas,.wl>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
-.wl>img{opacity:0;transition:opacity .8s}.wl>img.on{opacity:1}
-.wl:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 1px,transparent 1px 3px),linear-gradient(90deg,rgba(255,0,80,.05),rgba(0,255,200,.04));pointer-events:none;mix-blend-mode:multiply}
-.wl .cap{position:absolute;z-index:2;left:20px;bottom:16px;right:20px;display:flex;justify-content:space-between;align-items:flex-end;gap:10px}.wl .cap b{font:400 clamp(1.6rem,4vw,3.4rem)/1 var(--an);text-transform:uppercase;text-shadow:0 2px 20px #000}.wl .cap span{font:700 .66rem 'Courier New',monospace;letter-spacing:.16em;background:rgba(0,0,0,.65);padding:5px 10px;border-radius:4px;white-space:nowrap}
-.led .sub{position:absolute;bottom:8vh;left:0;right:0;text-align:center;font-size:.92rem;opacity:.75;z-index:3;padding:0 20px}
+.tp .last{padding-top:10px;padding-bottom:clamp(90px,16vh,170px)}
+.tp .last .gl{border-radius:40px;padding:clamp(36px,6.5vw,100px) clamp(22px,6vw,100px);text-align:center;display:grid;justify-items:center;gap:24px}
+.tp .last h2{font-size:clamp(1.7rem,4.2vw,4rem)}.tp .last p{color:var(--soft);max-width:62ch}.tp .last .row{justify-content:center}
+.tp .crumb ol{display:flex;flex-wrap:wrap;gap:6px 10px;font-size:.78rem;font-weight:600;color:var(--soft);margin-bottom:22px}
+.tp .crumb li+li:before{content:"›";margin-right:10px;color:var(--tx)}.tp .crumb a:hover{color:#fff;text-decoration:underline;text-underline-offset:4px}
+.tp h1 em{font-style:normal;font-weight:500;background:linear-gradient(100deg,#fff,var(--tx) 40%,var(--pk));-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+.tp .intro{max-width:56ch;margin:clamp(18px,2.4vw,26px) 0 clamp(22px,3vw,32px);color:var(--soft);font-size:clamp(.94rem,1.2vw,1.02rem)}
+.tp .bad{display:flex;flex-wrap:wrap;gap:6px 26px;font-weight:600;font-size:.86rem;margin-top:24px}
+.tp .tag{position:absolute;left:12px;right:12px;bottom:12px;padding:12px 18px;border-radius:16px;font-size:.88rem;line-height:1.4;background:rgba(10,2,18,.5);-webkit-backdrop-filter:blur(14px) saturate(1.6);backdrop-filter:blur(14px) saturate(1.6);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 0 0 1px rgba(255,255,255,.12)}
+.tp .tag b{display:block;font:400 1.05rem/1.35 var(--disp);letter-spacing:-.03em}
+.tp .fill{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.tp .q+.q{border-top:1px solid var(--line)}
 
-/* run of show clock */
-.rs{height:420vh;position:relative;background:#f4efea;color:#0f0b12}
-.rs .st{position:sticky;top:0;height:100vh;overflow:hidden;display:grid;place-items:center}
-.rs .bgs img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1s;filter:grayscale(1) contrast(.9)}.rs .bgs img.on{opacity:.16}
-.rs .hd{position:absolute;top:9vh;left:clamp(20px,5vw,64px);z-index:3}
-.dial{position:relative;width:min(76vh,84vw);aspect-ratio:1/1}
-.dial svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}.dial circle{fill:none}.dial .tr{stroke:rgba(15,11,18,.15);stroke-width:2}.dial .pg{stroke:var(--pk);stroke-width:5;stroke-linecap:round}
-.dial .hand{position:absolute;left:50%;top:50%;width:2px;height:43%;margin-left:-1px;background:#0f0b12;transform-origin:50% 0;transform:rotate(calc(var(--rot) + 180deg));transition:transform .8s cubic-bezier(.7,0,.2,1)}
-.dial .hand:after{content:"";position:absolute;bottom:-6px;left:-5px;width:12px;height:12px;border-radius:50%;background:var(--pk)}
-.nd{position:absolute;width:clamp(44px,6vh,58px);height:clamp(44px,6vh,58px);margin:calc(clamp(44px,6vh,58px) / -2);border-radius:50%;background:#fff;border:2px solid #0f0b12;display:grid;place-items:center;font:400 1.2rem var(--an);transition:.5s;cursor:pointer;color:#0f0b12}
-.nd.on{background:var(--pk);border-color:var(--pk);color:#fff;transform:scale(1.25)}.nd:focus-visible{outline:3px solid var(--pk)}
-.dial .ct{position:absolute;left:50%;top:50%;width:62%;transform:translate(-50%,-50%);text-align:center}
-.dial .ct small{font:700 .66rem 'Courier New',monospace;letter-spacing:.2em;color:#c2185b}.dial .ct h3{font:400 clamp(2.6rem,8vh,5rem)/1 var(--an);text-transform:uppercase;margin:6px 0 8px;animation:up .6s}.dial .ct p{font-size:clamp(.82rem,1.8vh,1rem);opacity:.75;animation:up .6s}@keyframes up{from{opacity:0;transform:translateY(14px)}}
+.tp .dv4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:40px}
+.tp .dv4 article{display:flex;flex-direction:column;gap:12px;padding:clamp(22px,2.4vw,30px);border-radius:30px}
+.tp .dv4 h3{font-size:clamp(1.15rem,1.6vw,1.5rem)}.tp .dv4 p{color:var(--soft);font-size:.92rem}
+.tp .dv4 ul{display:flex;flex-wrap:wrap;gap:6px}.tp .dv4 li{font-size:.72rem;font-weight:700;padding:5px 11px;border-radius:99px;background:rgba(255,255,255,.1)}
+.tp .dv4 a{margin-top:auto;font-weight:700;font-size:.9rem;color:var(--tx);text-decoration:underline;text-underline-offset:5px}
+/* hero: headline on top, a looping film strip underneath */
+.tp .hero{position:relative;z-index:1;min-height:100svh;display:flex;flex-direction:column;justify-content:center;gap:clamp(34px,6vh,64px);padding:clamp(100px,15vh,140px) 0 clamp(34px,6vh,70px)}
+.tp .hero .txt{padding-inline:var(--pad);max-width:1180px}
+.tp h1{font-size:clamp(1.9rem,4.6vw,4.4rem);line-height:1.1}
+.tp .hero .intro{max-width:64ch}
+.tp .film{position:relative;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+.tp .film ul{display:flex;gap:16px;width:max-content;list-style:none;margin:0;padding:6px 0;animation:ex-m 60s linear infinite}
+.tp .film:hover ul{animation-play-state:paused}
+@keyframes ex-m{to{transform:translateX(calc(-50% - 8px))}}
+.tp .fr{position:relative;flex:none;width:clamp(170px,18vw,250px);aspect-ratio:3/4;border-radius:22px;padding:22px 9px;overflow:hidden}
+.tp .fr:before,.tp .fr:after{content:"";position:absolute;left:10px;right:10px;height:8px;z-index:2;background:radial-gradient(circle at 5px 4px,rgba(0,0,0,.65) 2.6px,transparent 3.4px) 0 0/16px 8px repeat-x}
+.tp .fr:before{top:7px}.tp .fr:after{bottom:7px}
+.tp .fr .ph{position:relative;width:100%;height:100%;border-radius:12px;overflow:hidden;background:#000}
+.tp .fr .ph:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 45%,rgba(0,0,0,.72)),linear-gradient(160deg,color-mix(in srgb,var(--pu) 30%,transparent),transparent 50%)}
+.tp .fr b{position:absolute;left:14px;right:14px;bottom:14px;z-index:3;font:400 clamp(.9rem,1.2vw,1.1rem)/1.2 var(--disp);letter-spacing:-.02em;color:#fff}
+.tp .fr b small{display:block;font:600 .66rem 'Plus Jakarta Sans',sans-serif;letter-spacing:.08em;color:var(--tx);margin-bottom:4px}
 
-/* two ways */
-.tw{background:#050505}
-.tws{display:flex;gap:14px;height:min(70vh,560px);margin-top:44px}
-.pn{flex:1;position:relative;border-radius:26px;overflow:hidden;transition:flex .9s cubic-bezier(.2,.7,.2,1);display:flex;flex-direction:column;justify-content:flex-end;padding:30px;cursor:pointer}.pn.on{flex:2.2}
-.pn img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:grayscale(.8) brightness(.5);transition:filter .8s,transform 1.4s}.pn.on img{filter:none;transform:scale(1.05)}
-.pn:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.9),transparent 65%)}.pn>*{position:relative;z-index:2}
-.pn small{font:700 .7rem 'Courier New',monospace;letter-spacing:.2em;color:var(--pk)}.pn h3{font:400 clamp(2rem,3.6vw,3.2rem)/1 var(--an);text-transform:uppercase;margin:6px 0 8px}
-.pn .mo{max-height:0;opacity:0;overflow:hidden;transition:.7s}.pn.on .mo{max-height:220px;opacity:1}.pn .mo p{opacity:.85;max-width:44ch;margin-bottom:16px;font-size:.92rem}
+/* services: zig-zag rows with a photo window and detail chips */
+.tp .svc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.85fr);gap:clamp(28px,6vw,100px);align-items:center}
+.tp .svc.rev .vis{order:-1}
+.tp .svc .n{display:block;font:300 clamp(3rem,6vw,5.6rem)/1 var(--disp);letter-spacing:-.05em;color:transparent;-webkit-text-stroke:1.2px rgba(255,255,255,.42);margin-bottom:10px}
+.tp .svc h2{max-width:14em}
+.tp .svc .lead{margin-top:20px;color:var(--soft);max-width:54ch}
+.tp .grp{margin-top:26px}
+.tp .grp h3{font:700 .72rem 'Plus Jakarta Sans',sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--tx);margin-bottom:10px}
+.tp .grp ul{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:0;padding:0}
+.tp .grp li{padding:8px 15px;border-radius:99px;font-size:.85rem;font-weight:600;color:#fff;background:linear-gradient(140deg,rgba(255,255,255,.14),rgba(255,255,255,.04));box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 0 0 1px rgba(255,255,255,.1)}
+.tp .more{display:inline-block;margin-top:24px;font-weight:700;font-size:.92rem;color:var(--tx);text-decoration:underline;text-underline-offset:5px}
+.tp .vis{position:relative;aspect-ratio:4/5;border-radius:36px;padding:12px}
+.tp .vis .ph{position:relative;width:100%;height:100%;border-radius:26px;overflow:hidden;background:#000}
+.tp .vis .ph:after{content:"";position:absolute;inset:0;background:linear-gradient(170deg,rgba(255,255,255,.16),transparent 40%,color-mix(in srgb,var(--pk) 30%,transparent))}
+.tp .vis .tag2{position:absolute;z-index:3;left:-14px;bottom:34px;padding:12px 20px;border-radius:99px;font:500 .78rem var(--disp);letter-spacing:-.01em;animation:ex-f 7s ease-in-out infinite}
+.tp .svc.rev .vis .tag2{left:auto;right:-14px}
+@keyframes ex-f{50%{transform:translateY(-10px)}}
 
-/* call sheet */
-.cs{background:var(--bl);color:#0f0b12}
-.sheet{max-width:900px;margin:44px auto 0;background:#fffdf9;border:2px solid #0f0b12;border-radius:6px;box-shadow:14px 14px 0 var(--pk);overflow:hidden}
-.sheet .th{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:16px 22px;background:#0f0b12;color:#fff;font:700 .7rem 'Courier New',monospace;letter-spacing:.16em}.sheet .th b{color:var(--pk)}
-.rw{display:grid;grid-template-columns:90px 230px 1fr;gap:16px;align-items:center;padding:20px 22px;border-top:1px solid rgba(15,11,18,.2);transition:background .5s,color .5s}
-.rw .tm{font:400 1.7rem var(--an)}.rw .dp{font:400 1.2rem var(--an);text-transform:uppercase;color:#c2185b;transition:color .5s}.rw p{font-weight:600;font-size:.95rem}
-.rw.on{background:var(--pk);color:#fff}.rw.on .dp{color:#0f0b12}
-.cs .fn{max-width:900px;margin:18px auto 0;font-size:.8rem;opacity:.6;text-align:center}
+/* how we work: five columns on a glowing line */
+.tp .flow{position:relative;--p:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin-top:56px;padding-top:34px}
+.tp .flow:before,.tp .flow:after{content:"";position:absolute;left:0;right:0;top:9px;height:2px;background:rgba(255,255,255,.18)}
+.tp .flow:after{background:linear-gradient(90deg,var(--b1),var(--tx));box-shadow:0 0 14px var(--b1);transform-origin:0 50%;transform:scaleX(var(--p))}
+.tp .flow li{position:relative;list-style:none;padding:26px 22px 28px;border-radius:26px;display:flex;flex-direction:column;gap:8px}
+.tp .flow li:nth-child(even){margin-top:30px}
+.tp .flow li:before{content:"";position:absolute;left:24px;top:-31px;width:14px;height:14px;border-radius:50%;background:#000;border:3px solid var(--tx);box-shadow:0 0 0 7px rgba(0,0,0,.55)}
+.tp .flow li:nth-child(even):before{top:-61px}
+.tp .flow .k{font:300 1.9rem/1 var(--disp);letter-spacing:-.05em;color:var(--tx)}
+.tp .flow h3{font-size:clamp(1.05rem,1.4vw,1.3rem)}.tp .flow p{color:var(--soft);font-size:.9rem}
 
-/* drag gallery */
-.gal{background:#050505;overflow:hidden;position:relative}
-.gal .sc{display:flex;gap:16px;overflow-x:auto;padding-inline:clamp(18px,4.5vw,64px);margin-top:44px;scrollbar-width:none;cursor:grab;user-select:none}.gal .sc::-webkit-scrollbar{display:none}.gal .sc.dg{cursor:grabbing}
-.gi{flex:none;width:clamp(240px,28vw,380px);aspect-ratio:3/4;border-radius:22px;overflow:hidden;position:relative}.gi:nth-child(even){margin-top:50px}
-.gi img{width:100%;height:100%;object-fit:cover;pointer-events:none;transition:transform 1.2s}.gi:hover img{transform:scale(1.06)}.gi:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.8),transparent 55%)}
-.gi .cp{position:absolute;z-index:2;left:18px;right:18px;bottom:16px}.gi small{font-size:.62rem;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:#FFC2DB}.gi b{display:block;font:400 1.6rem/1.05 var(--an);text-transform:uppercase}
-.dgc{position:fixed;left:0;top:0;width:84px;height:84px;margin:-42px;border-radius:50%;background:var(--pk);color:#fff;display:grid;place-items:center;font:800 .72rem 'Plus Jakarta Sans';letter-spacing:.14em;pointer-events:none;z-index:50;opacity:0;scale:.4;transition:opacity .25s,scale .25s}.dgc.on{opacity:1;scale:1}.gal .nt{padding-inline:clamp(18px,4.5vw,64px);margin-top:26px;font-size:.78rem;opacity:.55}
+/* in-house: three joined panels */
+.tp .own{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:40px}
+.tp .own a,.tp .own div{position:relative;display:flex;flex-direction:column;gap:10px;padding:clamp(24px,2.6vw,36px);border-radius:30px;min-height:230px}
+.tp .own h3{font-size:clamp(1.15rem,1.7vw,1.6rem)}.tp .own p{color:var(--soft);font-size:.94rem}
+.tp .own em{margin-top:auto;font-style:normal;font-weight:700;font-size:.9rem;color:var(--tx);text-decoration:underline;text-underline-offset:5px}
+@media(hover:hover){.tp .own a{transition:transform .4s}.tp .own a:hover{transform:translateY(-6px)}}
 
-/* brands */
-.br{background:#fff;color:#0f0b12;overflow:hidden}
-.br .hd{display:flex;justify-content:space-between;align-items:flex-end;gap:30px;flex-wrap:wrap;margin-bottom:44px}.br .cnt{font:400 clamp(5rem,14vw,11rem)/.85 var(--an);color:var(--pk)}
-.mr{display:flex;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}.mr+.mr{margin-top:20px}
-.mr .trk{display:flex;width:max-content;animation:mq 60s linear infinite}.mr.r .trk{animation-direction:reverse;animation-duration:75s}.mr:hover .trk{animation-play-state:paused}
-.mr .grp{display:flex;gap:20px;padding-right:20px}
-.lg{width:170px;height:88px;flex:none;border:1.5px solid rgba(15,11,18,.18);border-radius:16px;display:grid;place-items:center;padding:14px;background:#fff;transition:.4s}.lg:hover{border-color:var(--pk);transform:translateY(-6px);box-shadow:0 14px 30px -14px rgba(242,87,154,.6)}
-.lg img{max-width:100%;max-height:100%;object-fit:contain;filter:grayscale(1);opacity:.7;transition:.4s;mix-blend-mode:multiply}.lg:hover img{filter:none;opacity:1}.lg .fb{display:none;font:400 1.05rem var(--an);text-transform:uppercase;text-align:center}
+/* past work gallery (shown only when PROJECTS has items) */
+.tp .gal{columns:3;column-gap:14px;margin-top:40px}
+.tp .gal figure{position:relative;margin:0 0 14px;overflow:hidden;border-radius:26px;padding:8px;break-inside:avoid;aspect-ratio:4/5}
+.tp .gal figure:nth-child(3n+2){aspect-ratio:1/1}.tp .gal figure:nth-child(3n){aspect-ratio:4/3}
+.tp .gal .ph{position:relative;width:100%;height:100%;border-radius:19px;overflow:hidden;background:#000}
+.tp .gal .ph:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 50%,rgba(0,0,0,.78))}
+.tp .gal figcaption{position:absolute;left:22px;right:22px;bottom:20px;z-index:3;font-size:.8rem;font-weight:600;line-height:1.4;color:#fff}
+.tp .gal figcaption b{display:block;font:400 1rem var(--disp);letter-spacing:-.02em}
 
-/* cta */
-.cta{position:relative;overflow:hidden;text-align:center;padding-block:150px;background:#050505}
-.cta>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.35}.cta:before{content:"";position:absolute;inset:0;background:radial-gradient(60% 70% at 50% 50%,rgba(5,5,5,.45),#050505 85%);z-index:1}
-.cta .bm{opacity:.4}.cta>*:not(img):not(.bm){position:relative;z-index:3}
-.cta h2{max-width:10em;margin:0 auto 22px}.cta p{max-width:50ch;margin:0 auto 30px;opacity:.82}.cta .row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+/* budget and brief: two panels side by side */
+.tp .bb{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:40px}
+.tp .bb>div{padding:clamp(26px,3.2vw,46px);border-radius:34px}
+.tp .bb h3{font-size:clamp(1.2rem,2vw,1.8rem)}.tp .bb p{color:var(--soft);margin-top:10px;font-size:.95rem}
+.tp .bb ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;list-style:none;margin:22px 0 0;padding:0}
+.tp .bb li{padding:14px 16px;border-radius:16px;font-weight:700;font-size:.9rem;background:rgba(255,255,255,.07);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 0 0 1px rgba(255,255,255,.08)}
+
+/* faq: 2 x 2 question cards */
+.tp .qa{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:40px}
+.tp .qa article{position:relative;overflow:hidden;padding:clamp(24px,2.8vw,38px);border-radius:30px}
+.tp .qa article:nth-child(even){margin-top:30px}
+.tp .qa .q{position:absolute;right:18px;top:-18px;font:300 7rem/1 var(--disp);letter-spacing:-.06em;color:transparent;-webkit-text-stroke:1.2px rgba(255,255,255,.22);pointer-events:none}
+.tp .qa h3{position:relative;font:700 1.08rem/1.4 'Plus Jakarta Sans',sans-serif;letter-spacing:0;max-width:92%}
+.tp .qa p{position:relative;margin-top:12px;color:var(--soft);font-size:.95rem}
+
+@media(max-width:1100px){.tp .flow{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:50px}.tp .flow li:nth-child(even){margin-top:0}.tp .flow li:nth-child(even):before{top:-31px}.tp .flow:before,.tp .flow:after{display:none}.tp .dv4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){
+ .tp .hero{padding:96px 0 40px;min-height:0}.tp .hero .txt{padding-inline:20px}
+ .tp h1{font-size:clamp(1.8rem,7.4vw,3rem)}
+ .tp .svc{grid-template-columns:minmax(0,1fr)}.tp .svc.rev .vis{order:0}.tp .vis{aspect-ratio:5/4}
+ .tp .vis .tag2,.tp .svc.rev .vis .tag2{left:14px;right:auto;bottom:24px}
+ .tp .own a,.tp .own div{min-height:0}.tp .own,.tp .bb,.tp .qa{grid-template-columns:minmax(0,1fr)}.tp .qa article:nth-child(even){margin-top:0}
+ .tp .gal{columns:2}
+}
+@media(max-width:640px){
+ .tp .flow{grid-template-columns:minmax(0,1fr);gap:14px;padding-top:0;margin-top:40px}.tp .flow:before,.tp .flow:after{display:block;left:6px;right:auto;top:8px;bottom:8px;width:2px;height:auto}.tp .flow:after{transform-origin:50% 0;transform:scaleY(var(--p))}
+ .tp .flow li{margin-left:34px}.tp .flow li:before,.tp .flow li:nth-child(even):before{left:-35px;top:26px;width:12px;height:12px}
+ .tp .bb ul,.tp .dv4.two{grid-template-columns:minmax(0,1fr)}
+ .tp .gal{columns:1}
+ .tp .qa .q{font-size:5rem}
+}
 
 @media(max-width:900px){
- .bg{grid-template-columns:1fr 1fr;grid-auto-rows:minmax(170px,24vh)}.bt.b{grid-column:span 2}.bt p{opacity:.85;max-height:50px}
- .tws{flex-direction:column;height:auto}.pn{flex:none;min-height:120px}.pn.on{min-height:380px}
- .rw{grid-template-columns:64px 1fr;gap:6px 12px}.rw p{grid-column:1/3}.rs .hd{top:6vh}.dgc{display:none}.wl{border-width:6px}
+ .tp .gl:not(.card,.gh){-webkit-backdrop-filter:blur(11px) saturate(1.5);backdrop-filter:blur(11px) saturate(1.5)}
+ .tp .fo{filter:none;transform:translateY(26px)}
+ .tp .sec{padding-inline:20px;padding-block:clamp(70px,11vh,110px)}
+ .tp h2{font-size:clamp(1.55rem,6.8vw,2.6rem)}
+ .tp .tag{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(10,2,18,.72)}
 }
-@media(prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}.eh>img,.bm,.tick div,.mr .trk{animation:none}}
-
-/* ── added for SEO content: new elements only, existing rules above are unchanged ── */
-.eh .bcr{position:absolute;z-index:4;top:clamp(80px,11vh,104px);left:clamp(18px,4.5vw,64px);font-size:.7rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
-.bcr ol{list-style:none;display:flex;gap:10px;align-items:center}.bcr li+li:before{content:"›";margin-right:10px;color:var(--pk)}.bcr a{opacity:.75;transition:opacity .3s}.bcr a:hover{opacity:1}
-.eh .slg{font:400 clamp(2.6rem,6.4vw,5.4rem)/.95 var(--an);text-transform:uppercase;letter-spacing:-.005em;max-width:9em;margin:6px 0 20px}
-.svc{background:#fff;color:#0f0b12}
-.svc .top{display:flex;justify-content:space-between;align-items:flex-end;gap:30px;flex-wrap:wrap;margin-bottom:30px}.svc .top p{max-width:44ch;opacity:.7}
-.svr{position:relative;display:grid;grid-template-columns:70px 1fr 1.15fr 150px;gap:28px;align-items:center;padding:30px 0;border-top:2px solid #0f0b12}.svr:last-child{border-bottom:2px solid #0f0b12}
-.svr:before{content:"";position:absolute;left:0;top:-2px;height:2px;width:100%;background:var(--pk);transform:scaleX(0);transform-origin:left;transition:transform .6s cubic-bezier(.7,0,.2,1)}.svr:hover:before{transform:none}
-.svr .n{font:400 2.6rem/.8 var(--an);color:var(--pk)}
-.svr h2{font:400 clamp(1.8rem,3.2vw,2.9rem)/1 var(--an);text-transform:uppercase}
-.svr p{font-size:.95rem;opacity:.8;max-width:56ch}.svr p a{font-weight:800;border-bottom:2px solid var(--pk)}.svr p a:hover{color:#c2185b}
-.svr .ph{aspect-ratio:4/3;border-radius:16px;overflow:hidden}.svr .ph img{width:100%;height:100%;object-fit:cover;filter:grayscale(.6);transition:filter .6s,transform 1s}.svr:hover .ph img{filter:none;transform:scale(1.06)}
-.dial .ct:not(.on){opacity:0;visibility:hidden}
-.fqs{background:#f4efea;color:#0f0b12}
-.fq{margin-top:40px;border-top:1px solid rgba(15,11,18,.2)}
-.fq details{border-bottom:1px solid rgba(15,11,18,.2)}
-.fq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:20px;padding:20px 0}
-.fq summary::-webkit-details-marker{display:none}
-.fq summary h3{font:400 clamp(1.3rem,2.4vw,1.9rem)/1.1 var(--an);text-transform:uppercase}
-.fq summary:after{content:"+";flex:none;font:800 1.5rem/1 'Plus Jakarta Sans',sans-serif;color:var(--pk);transition:transform .3s}
-.fq details[open] summary:after{transform:rotate(45deg)}
-.fq details p{max-width:62ch;padding-bottom:22px;opacity:.75}
-@media(max-width:900px){.svr{grid-template-columns:50px 1fr;gap:10px 16px}.svr p{grid-column:1/3}.svr .ph{display:none}}
+@media(max-width:560px){.tp .row .btn{width:100%}.tp .last .gl{border-radius:30px}}
+@media(prefers-reduced-motion:reduce){.tp *{transition-duration:.01s!important;animation:none!important}.tp .fo{opacity:1;filter:none;transform:none}}
 `;
 
-const BEN = [
-  ["Fashion shows & fashion week", "Concept, production and management.", IM.e, "b"],
-  ["Corporate events", "Brand-aligned events for organisations.", IM.c, ""],
-  ["Brand experiences", "Experiences built around your brand.", IM.d, ""],
-  ["On-ground activations", "Brands meeting people, in person.", IM.i, "t"],
-  ["Photoshoots", "Fashion, lifestyle and commercial.", IM.hero, "w"],
-  ["Ad films & branded content", "Advertising campaigns and productions.", IM.h, "t"],
-  ["Campaign concepts & proposals", "Creative ideas, scoped and costed.", IM.a, ""],
-  ["Brand launches & promotional events", "Experiential marketing that gets noticed.", IM.k, ""],
-  ["Celebrity, model & influencer campaigns", "Talent-led campaigns matched to the brief.", IM.b, "w"],
-  ["Production planning & coordination", "Creative direction, shoot coordination, client servicing.", IM.g, ""],
-];
-const LEDS = [[IM.e, "Brand launches", "FRAME 01"], [IM.c, "Promotional events", "FRAME 02"], [IM.d, "Experiential marketing", "FRAME 03"]];
-// "How we work" (PDF steps)
-const STEPS = [
-  ["Brief", "Your goals, audience, budget and dates.", IM.a],
-  ["Concept", "A creative concept, plan and cost estimate.", IM.b],
-  ["Talent and casting", "Models, actors, hosts, influencers and celebrities from our network.", IM.c],
-  ["Production", "Venue, sets, crew, shoot and show-day management.", IM.d],
-  ["Delivery", "Final films and photos, event coverage and a wrap report.", IM.k],
-];
-const ANG = 360 / STEPS.length; // dial spacing follows the number of steps
-
-// PDF service sections (each is an H2)
-const SERVICES = [
-  ["Fashion shows and fashion week", "We organise fashion shows from concept to curtain call: show theme, designer line-up, casting and fittings, choreography, set and lighting, backstage management and media. We produce standalone shows, designer showcases, college and pageant shows, and fashion week segments. [CONFIRM: 1–2 named shows with city and year.]", IM.e],
-  ["Ad film production", "We produce ad films, brand films and social-first video content. Our team handles the script, casting, location, shoot and post-production, and our talent divisions supply models, actors and influencers for the cast. Formats include TV and digital commercials, product films, reels and YouTube pre-roll.", IM.h],
-  ["Brand launch events and brand activations", "We plan product launches, store openings, press events and on-ground brand activations in Kochi and across India. That covers venue, design and production, hosts and performers, celebrity appearances, influencer invites and live coverage on Influserv Social.", IM.k],
-  ["Celebrity campaigns", null, IM.b],
-  ["Fashion photoshoots and commercial shoots", "We produce fashion, lifestyle, catalogue and commercial photoshoots with creative direction, styling, models, photographers and production planning, in studio or on location.", IM.hero],
-];
-const SHEET = [["09:00", "Experiences", "Concept, proposal and production plan agreed with the brand."], ["11:00", "Talent Management", "Models and creators shortlisted from the open market, availability coordinated."], ["11:30", "Talents", "An exclusive Influserv artist joins, where the campaign calls for one."], ["14:00", "Experiences", "The show, shoot or activation is executed and managed on the day."], ["18:00", "Social", "The campaign is documented and showcased on Influserv Social."]];
-const WORK = [["Fashion show", IM.e], ["Ad film", IM.h], ["Brand launch", IM.k], ["Photoshoot", IM.hero], ["Corporate event", IM.c], ["Activation", IM.i], ["Celebrity campaign", IM.b], ["Behind the scenes", IM.d]];
-const L = "/videos/logos/";
-const BRANDS = [["Amukti", "828c35e3-7d5d-46f0-b81f-ca6e1a071600_AMUKTI.jpg"], ["Brio", "14012020053719409_brio.png"], ["Caprese", "Caprese-Logo-Horizontal_1509x.webp"], ["De Moza", "De-Moza-Logo.png"], ["DHM", "DHM_Composite_Color.png"], ["GICW", "GICW (1) (1).jpg"], ["HiLite Mall", "HiLiteMall-Calicut-Logo (1).jpg"], ["Joyalukkas", "JOY_ALUKKAS (1).png"], ["LuLu Celebrate", "Lulu-celebrate (1).jpg"], ["LuLu Fashion Week", "lulu-fashion-week (1) (1).png"], ["Malabar Gold", "malabarloogooo.jpg"], ["American Tourister", "New-AT-Logo-with-red-patch-scaled.jpg"], ["NSE", "NSE_EQ_INE611L01021.png"], ["Peter England", "peter-england-logo-png_seeklogo-...png"], ["Viviana Mall", "Ruff-Viviana-Mall-Thane-Mumbai.w...png"], ["Safari", "Safari-1920-x1080-px.jpg"], ["Times of India", "TIMES OF INDIA (1).png"]].map(([n, f]) => [n, encodeURI(L + f)]);
-
-function Beams({ light }) {
-  return <>{[["10%", -22, 16, 11], ["38%", 18, -20, 14], ["64%", -14, 24, 9]].map(([l, a, b, d], i) => <i className="bm" key={i} style={{ left: l, "--a": a + "deg", "--b": b + "deg", "--d": d + "s", background: i === 1 ? "linear-gradient(180deg,rgba(242,87,154,.7),transparent 72%)" : undefined }} />)}</>;
-}
-
-export default function InfluservExperiences({ onOpenInquiry }) {
-  const root = useRef(null), cvs = useRef(null), gsc = useRef(null), cur = useRef(null);
-  const [li, setLi] = useState(0), [si, setSi] = useState(0), [pn, setPn] = useState(0), [rw, setRw] = useState(0);
-  const [fail, setFail] = useState(false), [dgOn, setDgOn] = useState(false), [dgg, setDgg] = useState(false);
-
-  useEffect(() => { const t = setInterval(() => setRw((v) => (v + 1) % SHEET.length), 2400); return () => clearInterval(t); }, []);
+export default function InfluservExperiences() {
+  const root = useRef(null), cv = useRef(null);
+  useSeo();
 
   useEffect(() => {
     const el = root.current, q = (s) => el.querySelector(s), qa = (s) => [...el.querySelectorAll(s)];
-    const io = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && e.target.classList.add("in")), { threshold: 0.2 });
-    qa(".rv").forEach((n) => io.observe(n));
-    const cl = (v) => Math.min(1, Math.max(0, v)), ease = (t) => 1 - Math.pow(1 - t, 3);
-    // LED wall images
-    const canvas = cvs.current, ctx = canvas.getContext("2d"), tiny = document.createElement("canvas"), tctx = tiny.getContext("2d");
-    const W = 1280, H = 720; canvas.width = W; canvas.height = H;
-    const imgs = LEDS.map(([im]) => { const i = new Image(); i.crossOrigin = "anonymous"; i.onerror = () => setFail(true); i.src = U(im, 1400); return i; });
-    const draw = (img, q) => {
-      if (!img.complete || !img.naturalWidth) return;
-      const s = 0.012 + 0.988 * q * q, w = Math.max(6, Math.round(W * s)), h = Math.max(4, Math.round(H * s));
-      tiny.width = w; tiny.height = h;
-      const r = Math.max(w / img.naturalWidth, h / img.naturalHeight), iw = w / r, ih = h / r;
-      tctx.drawImage(img, (img.naturalWidth - iw) / 2, (img.naturalHeight - ih) / 2, iw, ih, 0, 0, w, h);
-      ctx.imageSmoothingEnabled = false; ctx.drawImage(tiny, 0, 0, W, H);
-    };
-    let raf = 0, ll = -1, ls = -1;
-    const tick = () => {
+    const cl = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), sm = (t) => t * t * t * (t * (6 * t - 15) + 10), mix = (a, b, t) => a + (b - a) * t;
+    const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: 0.25 });
+    qa(".fo").forEach((n) => io.observe(n));
+    const draw = makeRibbon(cv.current);
+    const rises = qa(".rise").map((n) => ({ n, y: 0, p: -1 })), later = qa("[data-k]").map((n) => ({ n, v: [+n.dataset.k, +n.dataset.g, +(n.dataset.x || 0)] }));
+    const ptr = { x: 0, y: 0, sx: 0, sy: 0 };
+    let raf = 0, last = 0, ride = scrollY;
+    const t0 = performance.now();
+    const flow = q(".flow");
+    const frame = (now) => {
       raf = 0;
-      const vh = innerHeight, r1 = q(".led").getBoundingClientRect(), p = cl(-r1.top / (r1.height - vh)) * LEDS.length * 0.999, k = Math.floor(p), t = p - k;
-      const qv = t < 0.5 ? ease(t / 0.5) : t > 0.88 ? 1 - ease((t - 0.88) / 0.12) * 0.9 : 1;
-      draw(imgs[Math.min(k, LEDS.length - 1)], qv);
-      if (k !== ll) { ll = k; setLi(Math.min(k, LEDS.length - 1)); }
-      const r2 = q(".rs").getBoundingClientRect(), s = Math.min(STEPS.length - 1, Math.floor(cl(-r2.top / (r2.height - vh)) * STEPS.length * 0.999));
-      el.style.setProperty("--sp", cl(-r2.top / (r2.height - vh)));
-      if (s !== ls) { ls = s; setSi(s); }
+      const dt = Math.min(0.05, (now - last) / 1000); last = now;
+      const lite = innerWidth <= 900 || matchMedia("(pointer: coarse)").matches, k = calm ? 1 : 1 - Math.exp(-dt * (lite ? 9 : 4.6)), vh = innerHeight, s = calm ? 0 : (now - t0) / 1000;
+      const box = el.getBoundingClientRect();
+      if (box.bottom > 0 && box.top < vh && !document.hidden) {
+        ptr.sx += (ptr.x - ptr.sx) * k * 0.5; ptr.sy += (ptr.y - ptr.sy) * k * 0.5;
+        const fr = flow.getBoundingClientRect(); const mob = innerWidth <= 640; flow.style.setProperty("--p", cl(((vh * 0.65 - fr.top) / fr.height)).toFixed(3));
+        // panes of glass float up as they enter, tied to your scroll
+        rises.forEach((r) => {
+          if (calm) { r.n.style.setProperty("--fr", 0); return; }
+          const top = r.n.getBoundingClientRect().top - r.y; if (top > vh * 1.3 && r.p === 0) return;
+          const p = sm(cl((vh * 1.04 - top) / (vh * 0.5))); if (Math.abs(p - r.p) < 0.0005) return;
+          r.p = p; r.y = (1 - p) * 70; r.n.style.transform = p === 1 ? "none" : `translateY(${r.y}px) scale(${0.95 + 0.05 * p})`; r.n.style.opacity = 0.15 + 0.85 * p; r.n.style.setProperty("--fr", (1 - p).toFixed(3));
+        });
+        if (draw) {
+          let a = [4, 0.8, 0], b = a, m = 0;
+          later.forEach((l, n) => { const top = l.n.getBoundingClientRect().top; if (top < vh) { a = n ? later[n - 1].v : [4, 0.8, 0]; b = l.v; m = cl(1 - top / vh); } });
+          ride = mix(ride, scrollY, k); const big = innerWidth > 900;
+          draw({ T: s + ride * 0.0022 + 4, K0: a[0], K1: b[0], M: m, G: mix(a[1], b[1], m) * (big ? 1 : 0.6), X: big ? mix(a[2], b[2], m) : 0, x: ptr.sx, y: -ptr.sy });
+        }
+      }
+      if (!calm) raf = requestAnimationFrame(frame);
     };
-    const on = () => !raf && (raf = requestAnimationFrame(tick));
-    imgs.forEach((i) => (i.onload = on)); tick();
-    addEventListener("scroll", on, { passive: true }); addEventListener("resize", on);
-    return () => { io.disconnect(); removeEventListener("scroll", on); removeEventListener("resize", on); };
+    const wake = () => { if (!raf) raf = requestAnimationFrame(frame); };
+    const move = (e) => {
+      if (e.pointerType === "touch") return;
+      ptr.x = (e.clientX / innerWidth) * 2 - 1; ptr.y = (e.clientY / innerHeight) * 2 - 1;
+      const g = e.target.closest(".gl"); // light on the glass follows the cursor
+      if (g) { const r = g.getBoundingClientRect(); g.style.setProperty("--gx", e.clientX - r.left + "px"); g.style.setProperty("--gy", e.clientY - r.top + "px"); }
+    };
+    wake();
+    el.addEventListener("pointermove", move); addEventListener("scroll", wake, { passive: true }); addEventListener("resize", wake);
+    return () => { io.disconnect();  cancelAnimationFrame(raf); el.removeEventListener("pointermove", move); removeEventListener("scroll", wake); removeEventListener("resize", wake); };
   }, []);
-
-  // drag-to-explore gallery
-  useEffect(() => {
-    const sc = gsc.current; let down = false, sx = 0, sl = 0;
-    const d = (e) => { down = true; sx = e.clientX; sl = sc.scrollLeft; setDgg(true); };
-    const m = (e) => { if (cur.current) cur.current.style.transform = `translate(${e.clientX}px,${e.clientY}px)`; if (down) sc.scrollLeft = sl - (e.clientX - sx); };
-    const u = () => { down = false; setDgg(false); };
-    sc.addEventListener("pointerdown", d); addEventListener("pointermove", m); addEventListener("pointerup", u);
-    return () => { sc.removeEventListener("pointerdown", d); removeEventListener("pointermove", m); removeEventListener("pointerup", u); };
-  }, []);
-
-  const talk = () => (onOpenInquiry ? onOpenInquiry("Influserv Experiences") : (location.href = "mailto:hello@influserv.com"));
-  // "Plan your event" buttons are real links to /contact?type=brand (crawlable, per the PDF).
-  // If the inquiry modal is passed in, it opens instead and the link is not followed.
-  const brief = (e) => { if (onOpenInquiry) { e.preventDefault(); talk(); } };
-  const R = 41, circ = 2 * Math.PI * 46;
-  const prog = (si + 1) / STEPS.length;
 
   return (
-    <div ref={root}>
-      {/* SEO head tags (Step 3) */}
-      <title>{PAGE.title}</title>
-      <meta name="description" content={PAGE.description} />
-      <link rel="canonical" href={PAGE_URL} />
-      <meta property="og:type" content="website" />
-      <meta property="og:site_name" content="Influserv Collective" />
-      <meta property="og:title" content={PAGE.title} />
-      <meta property="og:description" content={PAGE.description} />
-      <meta property="og:url" content={PAGE_URL} />
-      <meta property="og:image" content={DOMAIN + PAGE.image} />
-      <meta property="og:locale" content="en_IN" />
-      <meta name="twitter:card" content="summary_large_image" />
-      {SCHEMA.map((d, i) => (
-        <script key={i} type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(d) }} />
-      ))}
+    <div className="tp" ref={root} style={{ "--pk": BRAND.pink, "--pu": BRAND.purple, "--b1": BRAND.btn1, "--b2": BRAND.btn2, "--tx": BRAND.text }}>
       <style>{CSS}</style>
+      <div className="bg" aria-hidden="true"><canvas ref={cv} /></div>
       <main>
         {/* HERO */}
-        <section className="eh pad">
-          <img src={U(IM.e, 1800)} alt="" aria-hidden="true" />
-          <Beams />
-          <nav className="bcr" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li aria-current="page">Influserv Experiences</li></ol></nav>
-          <div className="c">
-            <h1 className="lab" style={{ margin: "0 0 14px", maxWidth: "none" }}>Fashion Shows, Ad Films and Brand Events</h1>
-            <div className="slg">From idea to the main stage</div>
-            <p>Influserv Experiences is the events and production division of Influserv Collective. We are fashion show organisers, an ad film production team and an event management company in Kochi [CONFIRM], producing fashion shows, ad films, brand launch events, celebrity campaigns and photoshoots across India. We take each project from first idea to final delivery, with talent from our own roster and media coverage through Influserv Social.</p>
-            <div className="row"><a className="btn" href={BRIEF_URL} onClick={brief}>Plan your event with us →</a><a className="btn o" href="#past-work">See past work ↓</a></div>
-          </div>
-        </section>
-        <div className="tick" aria-hidden="true"><div>{[0, 1].map((k) => ["Fashion shows", "Corporate events", "Activations", "Photoshoots", "Ad films", "Brand launches", "Campaigns"].map((t) => <span key={t + k}>{t} ✦</span>))}</div></div>
-
-        {/* WHAT WE CREATE */}
-        <section className="sx pad bn" id="create">
-          <span className="lab">What we create</span>
-          <h2 className="an rv">Ten ways we bring brands to life</h2>
-          <div className="bg">{BEN.map(([t, d, im, c], i) => <div className={"bt " + c} key={t}><img src={U(im, 900)} alt={`${t}, Influserv Experiences`} loading="lazy" /><small>{String(i + 1).padStart(2, "0")}</small><h3>{t}</h3><p>{d}</p></div>)}</div>
-        </section>
-
-        {/* SERVICES (PDF H2 sections) */}
-        <section className="sx pad svc" id="services">
-          <div className="top"><span className="lab" style={{ color: "#c2185b" }}>Our services</span><p>Fashion show organisers, ad film production and an event management company, in Kochi and across India.</p></div>
-          {SERVICES.map(([t, d, im], i) => (
-            <article className="svr" key={t}>
-              <span className="n">0{i + 1}</span>
-              <h2>{t}</h2>
-              <p>{d ?? <>We run celebrity-, model- and influencer-led campaigns matched to your audience, combining endorsements, shoots and appearances into one coordinated campaign. See also <a href="/talent-management">Talent Management for celebrity bookings</a>.</>}</p>
-              <div className="ph"><img src={U(im, 500)} alt={`${t}, Influserv Experiences`} loading="lazy" /></div>
-            </article>))}
-        </section>
-
-        {/* LED WALL */}
-        <section className="led">
-          <div className="st">
-            <div className="hd"><span className="lab">On the big screen</span><h2 className="an">Launch day, resolved</h2></div>
-            <div className="wl">
-              {fail ? LEDS.map(([im], i) => <img key={i} className={li === i ? "on" : ""} src={U(im, 1400)} alt="" />) : <canvas ref={cvs} aria-hidden="true" />}
-              {fail && <canvas ref={cvs} hidden />}
-              <div className="cap"><b key={li}>{LEDS[li][1]}</b><span>{LEDS[li][2]}</span></div>
-            </div>
-            <div className="sub">Brand launches, promotional events and experiential marketing, planned to look sharp from the back row.</div>
-          </div>
-        </section>
-
-        {/* RUN OF SHOW */}
-        <section className="rs" id="approach">
-          <div className="st">
-            <div className="bgs" aria-hidden="true">{STEPS.map(([, , im], i) => <img key={i} className={si === i ? "on" : ""} src={U(im, 1200)} alt="" />)}</div>
-            <div className="hd"><span className="lab" style={{ color: "#c2185b" }}>Run of show</span><h2 className="an">How we work</h2></div>
-            <div className="dial">
-              <svg viewBox="0 0 100 100" aria-hidden="true"><circle className="tr" cx="50" cy="50" r="46" /><circle className="pg" cx="50" cy="50" r="46" strokeDasharray={circ} strokeDashoffset={circ * (1 - prog)} style={{ transition: "stroke-dashoffset .8s" }} /></svg>
-              <div className="hand" style={{ "--rot": si * ANG + "deg" }} aria-hidden="true" />
-              {STEPS.map((_, i) => { const a = (-90 + i * ANG) * Math.PI / 180; return <div className={"nd" + (si === i ? " on" : "")} key={i} style={{ left: 50 + R * Math.cos(a) + "%", top: 50 + R * Math.sin(a) + "%" }}>{i + 1}</div>; })}
-              {/* every step is in the HTML; only the active one is shown */}
-              {STEPS.map(([t, d], i) => <div className={"ct" + (si === i ? " on" : "")} key={t}><small>STEP 0{i + 1} / 0{STEPS.length}</small><h3>{t}</h3><p>{d}</p></div>)}
+        <section className="hero">
+          <div className="txt">
+            <nav className="crumb" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li aria-current="page">Influserv Experiences</li></ol></nav>
+            <h1>Fashion shows, ad films and <em>brand events</em></h1>
+            <p className="intro">Influserv Experiences is the events and production division of Influserv Collective. We are fashion show organisers, an ad film production team and an event management company in Kochi, producing fashion shows, ad films, brand launch events, celebrity campaigns and photoshoots across India. We take each project from first idea to final delivery, with talent from our own roster and media coverage through Influserv Social.</p>
+            <div className="row">
+              <a href="/contact?type=brand" className="btn">Plan your event with us →</a>
+              {PROJECTS.length > 0 && <a href="#past" className="btn o">See past work ↓</a>}
             </div>
           </div>
-        </section>
-
-        {/* TWO WAYS */}
-        <section className="sx pad tw">
-          <span className="lab">Two ways to start</span>
-          <h2 className="an rv">Bring a brief, or let us bring the idea</h2>
-          <div className="tws">
-            {[["01", "You have a brief", "Share your objectives and we respond with a creative concept, scope and commercial estimate.", "Share your brief →", IM.c], ["02", "You don't have one yet", "We work with our marketing and business development team to approach brands across India, understand their objectives and pitch relevant ideas.", "Start a conversation →", IM.hero]].map(([n, t, d, b, im], i) => (
-              <div className={"pn" + (pn === i ? " on" : "")} key={t} onMouseEnter={() => setPn(i)} onClick={() => setPn(i)}>
-                <img src={U(im, 1100)} alt="" loading="lazy" /><small>{n}</small><h3>{t}</h3>
-                <div className="mo"><p>{d}</p><a className="btn" href={BRIEF_URL} onClick={brief}>{b}</a></div>
-              </div>))}
+          <div className="film" aria-hidden="true">
+            <ul>{[0, 1].map((k) => REEL.map(([t, im], i) => (
+              <li className="gl fr" key={t + k}><div className="ph"><img className="fill" src={U(IM[im], 600)} alt="" width="600" height="800" loading={k ? "lazy" : "eager"} /></div><b><small>0{i + 1}</small>{t}</b></li>
+            )))}</ul>
           </div>
         </section>
 
-        {/* CALL SHEET */}
-        <section className="sx pad cs">
-          <span className="lab" style={{ color: "#c2185b" }}>One ecosystem on set</span>
-          <h2 className="an rv">How the divisions work together</h2>
-          <div className="sheet">
-            <div className="th"><span>CALL SHEET · <b>SAMPLE CAMPAIGN</b></span><span>INFLUSERV</span></div>
-            {SHEET.map(([tm, dp, t], i) => <div className={"rw" + (rw === i ? " on" : "")} key={tm}><span className="tm">{tm}</span><span className="dp">{dp}</span><p>{t}</p></div>)}
-          </div>
-          <p className="fn">Illustrative schedule. A campaign built by Experiences may use creators and models from Talent Management, or an exclusive artist from Talents, and is showcased on Influserv Social.</p>
-        </section>
-
-        {/* DRAG GALLERY */}
-        <section className="sx gal" id="past-work" onMouseEnter={() => setDgOn(true)} onMouseLeave={() => setDgOn(false)}>
-          <div className="pad"><span className="lab">Drag to explore</span><h2 className="an rv">Past work</h2></div>
-          <div className={"sc" + (dgg ? " dg" : "")} ref={gsc}>{WORK.map(([t, im], i) => <div className="gi" key={t}><img src={U(im, 800)} alt={`${t}, Influserv Experiences`} loading="lazy" draggable="false" /><div className="cp"><small>0{i + 1}</small><b>{t}</b></div></div>)}</div>
-          <p className="nt">[CONFIRM: gallery of 6–12 projects. Caption format: Project · Brand · City · Month Year. Alt text: "[What it shows], [project], Influserv Experiences".]</p>
-          <div className={"dgc" + (dgOn ? " on" : "")} ref={cur} aria-hidden="true">DRAG</div>
-        </section>
-
-        {/* BRANDS */}
-        <section className="sx pad br">
-          <div className="hd"><div className="cnt rv">{BRANDS.length}</div><h2 className="an rv">brands we've worked with</h2></div>
-          {[false, true].map((rv) => (
-            <div className={"mr" + (rv ? " r" : "")} key={String(rv)} aria-hidden={rv}>
-              <div className="trk">{[0, 1].map((k) => <div className="grp" key={k}>{(rv ? [...BRANDS].reverse() : BRANDS).map(([n, src]) => <div className="lg" key={n}><img src={src} alt={`${n} logo`} onError={(e) => { e.currentTarget.style.display = "none"; e.currentTarget.nextElementSibling.style.display = "block"; }} /><span className="fb">{n}</span></div>)}</div>)}</div>
+        {/* SERVICES */}
+        {SERVICES.map(([t, d, groups, link, im, tag], i) => (
+          <section className={"sec svc" + (i % 2 ? " rev" : "")} id={["fashion-shows", "ad-films", "brand-events", "celebrity-campaigns", "photoshoots"][i]} key={t} data-k={[3, 5, 1, 6, 2][i]} data-g={[.7, .6, .8, .9, .6][i]} data-x={i % 2 ? "-.5" : ".5"}>
+            <div>
+              <span className="n" aria-hidden="true">0{i + 1}</span>
+              <h2 className="fo">{t}</h2>
+              <p className="lead">{d}</p>
+              {groups.map(([gt, items]) => <div className="grp" key={gt}><h3>{gt}</h3><ul>{items.map((x) => <li key={x}>{x}</li>)}</ul></div>)}
+              {link && <a className="more" href={link[0]}>{link[1]} →</a>}
             </div>
-          ))}
+            <div className="gl vis rise"><div className="ph"><img className="fill" src={U(IM[im], 900)} alt="" width="900" height="1125" loading="lazy" /></div><span className="gl tag2">{tag}</span></div>
+          </section>
+        ))}
+
+        {/* HOW WE WORK */}
+        <section className="sec" id="how" data-k="4" data-g=".8">
+          <h2 className="fo">How we work</h2>
+          <p className="sub">Five steps from first call to final delivery.</p>
+          <ol className="flow">
+            {STEPS.map(([t, d], i) => <li className="gl rise" key={t}><span className="k">0{i + 1}</span><h3>{t}</h3><p>{d}</p></li>)}
+          </ol>
         </section>
 
-        {/* FAQ: answers stay in the HTML when collapsed; same FAQS array feeds the FAQPage schema */}
-        <section className="sx pad fqs">
-          <h2 className="an rv">Frequently asked questions</h2>
-          <div className="fq">
-            {FAQS.map(({ q, a }) => (
-              <details key={q}><summary><h3>{q}</h3></summary><p>{a}</p></details>
-            ))}
+        {/* IN-HOUSE */}
+        <section className="sec" id="inhouse" data-k="0" data-g=".7">
+          <h2 className="fo" style={{ maxWidth: "15em" }}>One connected team, on stage and online</h2>
+          <p className="sub">Every project draws on the other Influserv Collective divisions, so casting, coverage and delivery stay in one place.</p>
+          <div className="own">
+            <a className="gl rise" href="/talent-management"><h3>Talent from our own network</h3><p>Models, hosts, actors and influencers come from Influserv Talents and our Talent Management network, so casting is handled in-house.</p><em>Explore casting →</em></a>
+            <a className="gl rise" href="/social"><h3>Media coverage</h3><p>Live coverage and campaign reach through Influserv Social.</p><em>Explore influencer marketing →</em></a>
+            <a className="gl rise" href="/academy"><h3>Fresh faces for the runway</h3><p>Selected Talent Academy students may be introduced to runway slots at our fashion shows.</p><em>Explore the academy →</em></a>
           </div>
         </section>
 
-        {/* CTA */}
-        <section className="cta pad">
-          <img src={U(IM.e, 1600)} alt="" /><Beams />
-          <h2 className="an rv">Planning a show, shoot or launch?</h2>
-          <p className="rv">Tell us what you have in mind and we'll send ideas and a plan.</p>
-          <div className="row rv"><a className="btn" href={BRIEF_URL} onClick={brief}>Plan your event with us →</a><a className="btn o" href="/talent-management">Need talent? See Talent Management</a></div>
+        {/* PAST WORK */}
+        {PROJECTS.length > 0 && (
+          <section className="sec" id="past" data-k="3" data-g=".6">
+            <h2 className="fo">Past work</h2>
+            <div className="gal">{PROJECTS.map((p) => (
+              <figure className="gl rise" key={p.title}><div className="ph"><img className="fill" src={p.img} alt={p.alt} loading="lazy" /></div><figcaption><b>{p.title}</b>{p.brand} · {p.city} · {p.when}</figcaption></figure>
+            ))}</div>
+          </section>
+        )}
+
+        {/* BUDGET AND BRIEF */}
+        <section className="sec" id="plan" data-k="6" data-g=".8">
+          <h2 className="fo" style={{ maxWidth: "16em" }}>Planning a show? Here is what shapes the plan</h2>
+          <div className="bb">
+            <div className="gl rise"><h3>What shapes the cost of a fashion show</h3><p>A small showcase costs far less than a multi-day fashion week.</p><ul>{COST.map((x) => <li key={x}>{x}</li>)}</ul></div>
+            <div className="gl rise"><h3>What to share with us</h3><p>Share your date, city and budget, and we'll send a costed plan.</p><ul>{BRIEF.map((x) => <li key={x}>{x}</li>)}</ul></div>
+          </div>
+        </section>
+
+        {/* OTHER DIVISIONS */}
+        <section className="sec" id="divisions" data-k="2" data-g=".7">
+          <h2 className="fo" style={{ maxWidth: "16em" }}>Four more divisions, one connected team</h2>
+          <p className="sub">Influserv Collective has five divisions that cover the full journey of a creator, from first training to brand campaigns.</p>
+          <div className="dv4 two">{DIVS.filter(([n]) => n !== "Influserv Experiences").map(([n, t, tags, href, link]) => (
+            <article className="gl rise" key={n}><h3>{n}</h3><p>{t}</p><ul>{tags.map((x) => <li key={x}>{x}</li>)}</ul><a href={href}>{link} →</a></article>
+          ))}</div>
+        </section>
+
+        {/* FAQ */}
+        <section className="sec" id="faq" data-k="1" data-g=".6">
+          <h2 className="fo">Frequently asked questions</h2>
+          <div className="qa">{FAQ.map(([qq, a]) => (
+            <article className="gl rise" key={qq}><span className="q" aria-hidden="true">?</span><h3>{qq}</h3><p>{a}</p></article>
+          ))}</div>
+        </section>
+
+        {/* CLOSING CALL */}
+        <section className="sec last" id="start" data-k="6" data-g=".9">
+          <div className="gl rise">
+            <h2>Planning a show, shoot or launch?</h2>
+            <p>Tell us what you have in mind and we'll send ideas and a plan.</p>
+            <div className="row"><a href="/contact?type=brand" className="btn">Plan your event with us →</a></div>
+          </div>
         </section>
       </main>
     </div>
